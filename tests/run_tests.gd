@@ -707,6 +707,14 @@ func test_mechanic_crab() -> void:
 	_check(level.ball.linear_velocity.y < -400.0, "e joga no fim do caminho")
 
 
+func test_mechanic_web() -> void:
+	var level := await _open_mechanic("web", Vector2(100, -100))
+	await _shoot(level, Vector2(-200, -100), Vector2(1500, 0), 0.4)
+	_check(level.ball.holder != null and level.ball.linear_velocity == Vector2.ZERO, "a teia segura a bola")
+	await _seconds(1.2)
+	_check(level.ball.holder == null and absf(level.ball.position.x - 100.0) < 25.0, "e a solta no lugar: %s" % level.ball.position)
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))

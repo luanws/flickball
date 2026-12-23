@@ -12,6 +12,7 @@
 		{"type": "crate", "x": 400, "y": 150},
 		{"type": "coin_bronze", "x": 306, "y": 145},
 		{"type": "coin_silver", "x": -206, "y": 105},
-		{"type": "coin_gold", "x": -51, "y": -272}
+		{"type": "coin_gold", "x": -51, "y": -272},
+		{"type": "web", "x": -150, "y": -250}
 	]
 }
