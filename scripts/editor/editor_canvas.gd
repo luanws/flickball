@@ -43,7 +43,7 @@ func _ready() -> void:
 func refresh() -> void:
 	_background.texture = data.background_texture()
 	_background.queue_redraw()
-	_terrain.show_cells(data.terrain)
+	_terrain.show_cells(data.terrain, data.ground_id())
 	_ball.position = data.ball
 	_goal.position = data.goal
 	for node in _objects.get_children():

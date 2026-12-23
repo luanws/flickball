@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8v7rbxmfjaio"
-path="res://.godot/imported/GrassHillRight2.png-21da36874adc10750aa749acb52d94f8.ctex"
+uid="uid://cat3nxtsmgbb0"
+path="res://.godot/imported/city.webp-8f52c22086dacec2cbd0f0ceace4dc7f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tiles/GrassHillRight2.png"
-dest_files=["res://.godot/imported/GrassHillRight2.png-21da36874adc10750aa749acb52d94f8.ctex"]
+source_file="res://assets/tiles/city.webp"
+dest_files=["res://.godot/imported/city.webp-8f52c22086dacec2cbd0f0ceace4dc7f.ctex"]
 
 [params]
 

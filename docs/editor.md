@@ -2,7 +2,7 @@
 
 [Voltar ao README](../README.md)
 
-Abra pelo menu do jogo. Escolha uma ferramenta no painel e clique na fase, ou arraste para pintar terreno. No cartão "Fase" ficam o nome, o cenário, a largura e o número de tentativas. Selecione uma serra ou um espeto para mudar o percurso, a velocidade e a direção.
+Abra pelo menu do jogo. Escolha uma ferramenta no painel e clique na fase, ou arraste para pintar terreno. No cartão "Fase" ficam o nome, o cenário, o piso, a largura e o número de tentativas. O piso acompanha o cenário, a menos que você escolha outro. Selecione uma serra ou um espeto para mudar o percurso, a velocidade e a direção.
 
 | Ação | Atalho |
 | --- | --- |

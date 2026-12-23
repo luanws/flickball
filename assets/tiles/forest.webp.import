@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dxj52rc3n762c"
-path="res://.godot/imported/GrassHillRight.png-35ad56f786cc0716215cf1cc8518cf1c.ctex"
+uid="uid://c5l85b0ywqb63"
+path="res://.godot/imported/forest.webp-f4e20b36ee31bc3a6df171b51bc65bff.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tiles/GrassHillRight.png"
-dest_files=["res://.godot/imported/GrassHillRight.png-35ad56f786cc0716215cf1cc8518cf1c.ctex"]
+source_file="res://assets/tiles/forest.webp"
+dest_files=["res://.godot/imported/forest.webp-f4e20b36ee31bc3a6df171b51bc65bff.ctex"]
 
 [params]
 
