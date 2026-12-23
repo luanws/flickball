@@ -10,9 +10,9 @@
 	"objects": [
 		{"range": 0, "speed": 250, "type": "saw", "vertical": false, "x": 100, "y": 200},
 		{"range": 400, "speed": 150, "type": "saw", "vertical": true, "x": -200, "y": 0},
-		{"range": 300, "speed": 400, "type": "saw", "vertical": true, "x": 450, "y": -250},
-		{"type": "coin_bronze", "x": 131, "y": -47},
+		{"type": "coin_bronze", "x": -324, "y": 124},
 		{"type": "coin_silver", "x": -110, "y": -150},
-		{"type": "coin_gold", "x": -563, "y": -117}
+		{"type": "coin_gold", "x": -563, "y": -117},
+		{"angle": 60, "type": "crystal", "x": 100, "y": -100}
 	]
 }
