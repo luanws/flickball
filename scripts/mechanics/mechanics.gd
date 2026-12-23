@@ -52,6 +52,7 @@ const ALL := {
 		size = Vector2(320, 111), angle = 90.0},
 	"gate": {name = "Portão", world = "village", script = "gate", kind = "gate", sprite = "gate",
 		size = Vector2(100, 300), grounded = true, link = 1},
+	"key": {name = "Chave", world = "village", script = "key", kind = "key", sprite = "key", size = Vector2(66, 110)},
 	"cart": {name = "Carroça", world = "village", script = "mover", kind = "cart", sprite = "cart",
 		size = Vector2(260, 81), grounded = true, range = 400.0, speed = 420.0, from_start = true, mover = true},
 	"goose": {name = "Ganso bravo", world = "village", script = "patrol", kind = "patrol", sprite = "goose",
