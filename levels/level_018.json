@@ -11,6 +11,7 @@
 		{"type": "tnt", "x": 150, "y": 238},
 		{"type": "coin_bronze", "x": -396, "y": 153},
 		{"type": "coin_silver", "x": 496, "y": -2},
-		{"type": "coin_gold", "x": -150, "y": 251}
+		{"type": "coin_gold", "x": -150, "y": 251},
+		{"type": "beehive", "x": -200, "y": -100}
 	]
 }
