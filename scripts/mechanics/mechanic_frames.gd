@@ -47,6 +47,7 @@ const ALL := {
 	"macaw": {fill = Vector2(0.789, 0.719), fps = 11.0},
 	"pigeon": {fill = Vector2(0.865, 0.717), fps = 11.0},
 	"dark_eye": {fill = Vector2(0.982, 0.96), fps = 3.0},
+	"ostrich": {fill = Vector2(0.95, 0.97)},
 	"fireball": {fill = Vector2(0.9, 0.833), fps = 9.0},
 }
 

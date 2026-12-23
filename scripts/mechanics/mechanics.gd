@@ -99,6 +99,8 @@ const ALL := {
 		size = Vector2(170, 98), grounded = true, range = 900.0, speed = 700.0, mover = true},
 	"giraffe": {name = "Girafa", world = "savanna", script = "mover", kind = "giraffe", sprite = "giraffe_neck",
 		size = Vector2(300, 320), grounded = true, mover = true},
+	"ostrich": {name = "Avestruz", world = "savanna", script = "ostrich", kind = "ostrich", sprite = "ostrich",
+		size = Vector2(150, 164), grounded = true, range = 900.0, speed = 480.0, from_start = true},
 	"tsetse": {name = "Mosca tsé-tsé", world = "savanna", script = "patrol", kind = "patrol", sprite = "tsetse",
 		size = Vector2(122, 114), faces = true, sway = 35.0, range = 250.0, speed = 250.0, vertical = true,
 		from_start = true, mover = true},
