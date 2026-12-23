@@ -19,6 +19,7 @@ const ALL := {
 	"keeper": {fill = Vector2(0.682, 0.99), fps = 5.0},
 	"defender": {fill = Vector2(0.758, 0.992)},
 	"beaver": {fill = Vector2(0.686, 0.952), fps = 7.0},
+	"firefly": {fill = Vector2(0.897, 0.972), fps = 12.0},
 }
 
 
