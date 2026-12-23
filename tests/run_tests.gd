@@ -465,14 +465,15 @@ func test_music_follows_scenery() -> void:
 	await _open_level(6)
 	await _seconds(0.6)
 	_check(playing.call() == "meadow" and Audio._music.playing, "a fase 6 muda a música")
-	_check(is_equal_approx(Audio._music.volume_db, Audio.SCENERY_VOLUME_DB), "o volume volta depois da troca")
+	_check(is_equal_approx(Audio._music.volume_db, Audio.MUSIC_VOLUME_DB), "o volume volta depois da troca")
 	await _open(LEVEL_SELECT)
 	await _seconds(0.6)
-	_check(Audio._music.stream in Audio.MENU_TRACKS and Audio._music.playing, "a seleção de fases volta à música do menu")
-	var menu_track: AudioStream = Audio._music.stream
+	_check(Audio._music.stream == Audio.MENU_TRACK and Audio._music.playing, "a seleção de fases volta à música do menu")
+	_check(Audio.MENU_TRACK.loop, "a música do menu toca em laço")
+	var position: float = Audio._music.get_playback_position()
 	await _open(MENU)
 	await _seconds(0.6)
-	_check(Audio._music.stream == menu_track, "a música do menu não recomeça entre as telas")
+	_check(Audio._music.stream == Audio.MENU_TRACK and Audio._music.get_playback_position() > position, "a música do menu não recomeça entre as telas")
 
 
 func test_falling_into_pit_kills_ball() -> void:

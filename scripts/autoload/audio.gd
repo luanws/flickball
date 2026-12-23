@@ -3,14 +3,8 @@ extends Node
 
 ## Quantos efeitos podem tocar juntos sem cortar o anterior.
 const EFFECT_PLAYERS := 8
-const MENU_TRACKS: Array[AudioStream] = [
-	preload("res://assets/audio/bensound-cute.mp3"),
-	preload("res://assets/audio/bensound-ukulele.mp3"),
-]
-
-## As músicas do menu são gravadas mais altas que as dos cenários.
-const MENU_VOLUME_DB := -12.0
-const SCENERY_VOLUME_DB := -7.0
+const MENU_TRACK := preload("res://assets/audio/menu.ogg")
+const MUSIC_VOLUME_DB := -7.0
 const SILENCE_DB := -60.0
 const FADE_TIME := 0.4
 
@@ -28,9 +22,8 @@ func _ready() -> void:
 	for i in EFFECT_PLAYERS:
 		_effects.append(AudioStreamPlayer.new())
 		add_child(_effects[i])
-	_music.finished.connect(_play_menu_track)
 	apply_sound_setting()
-	_play_menu_track()
+	_play_track(MENU_TRACK)
 
 
 func play(stream: AudioStream, volume_db := 0.0, pitch := 1.0) -> void:
@@ -42,18 +35,18 @@ func play(stream: AudioStream, volume_db := 0.0, pitch := 1.0) -> void:
 	player.play()
 
 
-## Volta às músicas do menu. Se uma delas já toca, continua.
+## Volta à música do menu. Se ela já toca, continua.
 func play_menu_music() -> void:
 	if _scenery:
 		_scenery = ""
-		_fade_to(_play_menu_track)
+		_fade_to(_play_track.bind(MENU_TRACK))
 
 
 ## Toca a música do cenário em laço. Entre fases do mesmo cenário, ela continua de onde está.
 func play_scenery_music(scenery: String) -> void:
 	if _scenery != scenery:
 		_scenery = scenery
-		_fade_to(_play_track.bind(load(scenery_track_path(scenery)), SCENERY_VOLUME_DB))
+		_fade_to(_play_track.bind(load(scenery_track_path(scenery))))
 
 
 static func scenery_track_path(scenery: String) -> String:
@@ -72,11 +65,7 @@ func _fade_to(start_next: Callable) -> void:
 	_fade.tween_callback(start_next)
 
 
-func _play_menu_track() -> void:
-	_play_track(MENU_TRACKS.pick_random(), MENU_VOLUME_DB)
-
-
-func _play_track(track: AudioStream, volume_db: float) -> void:
+func _play_track(track: AudioStream) -> void:
 	_music.stream = track
-	_music.volume_db = volume_db
+	_music.volume_db = MUSIC_VOLUME_DB
 	_music.play()
