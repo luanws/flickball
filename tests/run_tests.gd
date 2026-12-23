@@ -801,7 +801,7 @@ func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
 		_check(count == 0 or count >= 4, "%s tem ao menos quatro mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 87, "são 86 mecânicas e o botão")
+	_check(Mechanics.ALL.size() == 88, "são 87 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -937,6 +937,24 @@ func test_mechanic_mole() -> void:
 	await _until(func() -> bool: return mole.position.y < 1.0, 3.0)
 	await _shoot(level, Vector2(-50, 230), Vector2(900, 0), 0.2)
 	_check(level.ball.linear_velocity.x < -500.0, "a toupeira rebate a bola")
+
+
+func test_mechanic_balloon() -> void:
+	var level := await _open_mechanic("balloon", Vector2(0, 100))
+	var balloon: Mechanic = level.get_node("Balloon")
+	await _shoot(level, Vector2(-250, 100), Vector2(1000, -100), 0.6)
+	_check(level.ball.holder == balloon, "o balão pega a bola")
+	var start := level.ball.position
+	await _seconds(0.5)
+	_check(level.ball.position.y < start.y - 100.0 and level.ball.position.x > start.x, "e sobe com um pouco do embalo dela")
+	await _click(Vector2(400, 300))
+	_check(level.ball.holder == null and balloon._popped, "o toque estoura o balão")
+	level.ball.die()
+	await _seconds(0.8)
+	_check(not balloon._popped, "a bola nova encontra o balão cheio")
+	await _shoot(level, Vector2(-250, 100), Vector2(1000, -100), 0.6)
+	await _until(func() -> bool: return level.ball.holder == null, 4.0)
+	_check(level.ball.position.y < -300.0, "sem o toque, ele estoura no fim da subida")
 
 
 func test_mechanic_windmill() -> void:
