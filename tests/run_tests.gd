@@ -801,7 +801,7 @@ func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
 		_check(count == 0 or count >= 4, "%s tem ao menos quatro mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 91, "são 90 mecânicas e o botão")
+	_check(Mechanics.ALL.size() == 92, "são 91 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -1265,6 +1265,28 @@ func test_mechanic_giraffe() -> void:
 	_check(turns[0] < -0.7 and turns[1] > 0.3, "o pescoço sobe e desce: %s" % [turns])
 	await _shoot(level, neck.global_position + Vector2.from_angle(neck.rotation) * 130 + Vector2(0, -120), Vector2.ZERO, 0.4)
 	_check(level.ball.position.y < 200.0, "e segura a bola")
+
+
+func test_mechanic_ostrich() -> void:
+	var data := LevelData.create_empty()
+	data.objects.append(LevelData.new_object("ostrich", Vector2(-400, 218)).merged({range = 800.0}, true))
+	data.terrain[Vector2i(1, 2)] = Terrain.BLOCK
+	var level := await _open_custom(data)
+	var ostrich: Mechanic = level.get_node("Ostrich")
+	await _shoot(level, Vector2(-400, 0), Vector2.ZERO, 0.6)
+	_check(level.ball.holder == ostrich, "a bola cai nas costas da avestruz")
+	await _until(func() -> bool: return level.ball.holder == null, 3.0)
+	_check(ostrich._run.x < 500.0 and level.ball.linear_velocity.x < 0.0, "ela joga a bola para trás ao bater na parede")
+	level.ball.die()
+	await _seconds(0.8)
+	_check(ostrich._run == Vector2.ZERO, "ela volta para o começo com a bola nova")
+	await _shoot(level, Vector2(-400, 0), Vector2.ZERO, 0.3)
+	await _until(func() -> bool: return ostrich._run.x > 300.0, 3.0)
+	await _click(Vector2(400, 300))
+	await _seconds(0.2)
+	_check(ostrich._run.y < -100.0, "o toque faz pular")
+	await _until(func() -> bool: return level.ball.holder == null, 3.0)
+	_check(ostrich._run.x >= 800.0 and level.ball.linear_velocity.x > 500.0, "no fim do percurso ela joga a bola para a frente")
 
 
 func test_mechanic_leaf_pile() -> void:
