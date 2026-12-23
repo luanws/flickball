@@ -12,6 +12,8 @@ const ALL := {
 		size = Vector2(116, 116), grounded = true},
 	"seesaw": {name = "Gangorra", world = "mountains", script = "physical", kind = "seesaw", sprite = "seesaw_plank",
 		base_sprite = "seesaw_base", size = Vector2(360, 100), grounded = true},
+	"echo_rock": {name = "Pedra do eco", world = "mountains", script = "bouncer", kind = "echo", sprite = "echo_rock",
+		size = Vector2(130, 124), grounded = true},
 }
 
 

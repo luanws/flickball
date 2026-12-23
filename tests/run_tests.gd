@@ -642,6 +642,14 @@ func test_mechanic_seesaw() -> void:
 	_check(plank.rotation > 0.15 and plank.position.length() < 60.0, "a gangorra inclina com o peso: %.2f" % plank.rotation)
 
 
+func test_mechanic_echo_rock() -> void:
+	var level := await _open_mechanic("echo_rock", Vector2(100, 238))
+	await _shoot(level, Vector2(-100, 240), Vector2(800, 0), 0.25)
+	_check(level.ball.linear_velocity.x < -950.0, "o primeiro quique volta mais forte: %s" % level.ball.linear_velocity)
+	await _shoot(level, Vector2(-100, 240), Vector2(800, 0), 0.25)
+	_check(level.ball.linear_velocity.x > -300.0, "o segundo não: %s" % level.ball.linear_velocity)
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
