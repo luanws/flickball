@@ -2,8 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ball.png" id="3_ball"]
-[ext_resource type="Texture2D" path="res://assets/sprites/coin_gold.png" id="4_coins"]
-[ext_resource type="Script" path="res://scripts/ui/coins_label.gd" id="5_coins_label"]
+[ext_resource type="PackedScene" path="res://scenes/ui/coins_badge.tscn" id="coins_badge"]
 [ext_resource type="Texture2D" path="res://assets/ui/pause.png" id="6_pause"]
 [ext_resource type="Script" path="res://scripts/ui/tint_button.gd" id="7_tint_button"]
 [ext_resource type="Texture2D" path="res://assets/ui/panel.png" id="8_panel"]
@@ -26,24 +25,6 @@ border_width_top = 5
 border_width_right = 5
 border_width_bottom = 5
 border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 39
-corner_radius_top_right = 39
-corner_radius_bottom_right = 39
-corner_radius_bottom_left = 39
-corner_detail = 16
-shadow_color = Color(0, 0.08, 0.2, 0.35)
-shadow_size = 5
-shadow_offset = Vector2(0, 5)
-
-[sub_resource type="StyleBoxFlat" id="coins_badge"]
-content_margin_left = 84.0
-content_margin_right = 30.0
-bg_color = Color(0.05, 0.2, 0.4, 0.88)
-border_width_left = 5
-border_width_top = 5
-border_width_right = 5
-border_width_bottom = 5
-border_color = Color(1, 0.79, 0.16, 1)
 corner_radius_top_left = 39
 corner_radius_top_right = 39
 corner_radius_bottom_right = 39
@@ -111,7 +92,7 @@ texture = ExtResource("3_ball")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Coins" type="PanelContainer" parent="TopBar"]
+[node name="Coins" parent="TopBar" instance=ExtResource("coins_badge")]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
@@ -120,35 +101,6 @@ offset_left = 120
 offset_top = 31
 offset_right = 390
 offset_bottom = 109
-mouse_filter = 2
-theme_override_styles/panel = SubResource("coins_badge")
-
-[node name="Amount" type="Label" parent="TopBar/Coins"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.02, 0.1, 0.22, 1)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 52
-text = "100"
-horizontal_alignment = 1
-vertical_alignment = 1
-script = ExtResource("5_coins_label")
-
-[node name="Coin" type="TextureRect" parent="TopBar"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = 90
-offset_top = 18
-offset_right = 194
-offset_bottom = 122
-pivot_offset = Vector2(52, 52)
-mouse_filter = 2
-texture = ExtResource("4_coins")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="PauseButton" type="TextureButton" parent="TopBar"]
 unique_name_in_owner = true

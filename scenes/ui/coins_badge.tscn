@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/coins_label.gd" id="1_coins_label"]
+[ext_resource type="Texture2D" path="res://assets/sprites/coin_gold.png" id="2_coin"]
+
+[sub_resource type="StyleBoxFlat" id="coins_badge"]
+content_margin_left = 84.0
+content_margin_right = 30.0
+bg_color = Color(0.05, 0.2, 0.4, 0.88)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(1, 0.79, 0.16, 1)
+corner_radius_top_left = 39
+corner_radius_top_right = 39
+corner_radius_bottom_right = 39
+corner_radius_bottom_left = 39
+corner_detail = 16
+shadow_color = Color(0, 0.08, 0.2, 0.35)
+shadow_size = 5
+shadow_offset = Vector2(0, 5)
+
+[node name="Coins" type="PanelContainer"]
+offset_right = 270.0
+offset_bottom = 78.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("coins_badge")
+
+[node name="Amount" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.1, 0.22, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 52
+text = "100"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("1_coins_label")
+
+[node name="Icon" type="TextureRect" parent="Amount"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -114.0
+offset_top = -52.0
+offset_right = -10.0
+offset_bottom = 52.0
+pivot_offset = Vector2(52, 52)
+mouse_filter = 2
+texture = ExtResource("2_coin")
+expand_mode = 1
+stretch_mode = 5
