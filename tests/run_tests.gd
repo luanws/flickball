@@ -1098,6 +1098,13 @@ func test_mechanic_darkness() -> void:
 	_check(dark.material.get_shader_parameter("center").distance_to(level.ball.position) < 5.0, "a luz segue a bola")
 
 
+func test_mechanic_bats() -> void:
+	var level := await _open_mechanic("bats", Vector2(100, 0))
+	var bats: Mechanic = level.get_node("Bats")
+	await _shoot(level, bats._area.global_position + Vector2(-150, 0), Vector2(1000, 0), 0.2)
+	_check(level.ball.linear_velocity.y < -300.0, "os morcegos desviam a bola: %s" % level.ball.linear_velocity)
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
