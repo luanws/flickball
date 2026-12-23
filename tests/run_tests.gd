@@ -848,6 +848,14 @@ func test_mechanic_leaf_pile() -> void:
 	_check(level.ball.linear_velocity.x < 350.0, "as folhas freiam a bola: %s" % level.ball.linear_velocity)
 
 
+func test_mechanic_leaf_whirl() -> void:
+	var level := await _open_mechanic("leaf_whirl", Vector2(100, 0))
+	await _shoot(level, Vector2(-100, 0), Vector2(900, 0), 0.4)
+	_check(level.ball.holder != null, "o redemoinho pega a bola")
+	await _until(func() -> bool: return level.ball.holder == null, 2.0)
+	_check(level.ball.linear_velocity.angle_to(Vector2(1, -1)) < 0.1 and level.ball.linear_velocity.length() > 900.0, "e a arremessa")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
