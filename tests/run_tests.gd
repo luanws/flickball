@@ -979,6 +979,14 @@ func test_mechanic_tombstone() -> void:
 	_check(level.ball.linear_velocity.x > 900.0, "na mesma direção")
 
 
+func test_mechanic_plant() -> void:
+	var level := await _open_mechanic("plant", Vector2(100, 206))
+	await _shoot(level, Vector2(-100, 200), Vector2(1000, 0), 0.3)
+	_check(level.ball.holder != null, "a planta engole a bola")
+	await _until(func() -> bool: return level.ball.holder == null, 2.0)
+	_check(level.ball.linear_velocity.x < -900.0, "e cospe para trás")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
