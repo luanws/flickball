@@ -40,6 +40,8 @@ const ALL := {
 		size = Vector2(320, 111), angle = 90.0},
 	"gate": {name = "Portão", world = "village", script = "gate", kind = "gate", sprite = "gate",
 		size = Vector2(100, 300), grounded = true, link = 1},
+	"cart": {name = "Carroça", world = "village", script = "mover", kind = "cart", sprite = "cart",
+		size = Vector2(260, 81), grounded = true, range = 400.0, speed = 420.0, from_start = true, mover = true},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},

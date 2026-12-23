@@ -754,6 +754,12 @@ func test_mechanic_gate() -> void:
 	_check(level.ball.position.x > 300.0, "o portão aberto deixa passar")
 
 
+func test_mechanic_cart() -> void:
+	var level := await _open_mechanic("cart", Vector2(0, 260))
+	await _shoot(level, Vector2(0, 80), Vector2.ZERO, 1.6)
+	_check(level.get_node("Cart")._body.position.x > 200.0, "a carroça anda quando atingida")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
