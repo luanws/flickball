@@ -793,6 +793,20 @@ func test_mechanic_breeze() -> void:
 	_check(level.ball.linear_velocity.x < -200.0, "e depois para a esquerda")
 
 
+func test_mechanic_gong() -> void:
+	var data := LevelData.create_empty()
+	data.objects.append(LevelData.new_object("gong", Vector2(100, -100)))
+	data.objects.append(LevelData.new_object("saw", Vector2(500, -200)))
+	var level := await _open_custom(data)
+	var saw: Node2D = level.get_node("Saw")
+	await _shoot(level, Vector2(-100, -100), Vector2(1200, -100), 0.3)
+	var stopped := saw.position
+	await _seconds(0.5)
+	_check(saw.position == stopped, "o gongo para a serra")
+	await _seconds(3.0)
+	_check(saw.position != stopped, "que depois volta a andar")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
