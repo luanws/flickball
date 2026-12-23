@@ -7,7 +7,7 @@ Abra pelo menu do jogo. Escolha uma ferramenta no painel e clique na fase, ou ar
 O cartão "Mecânicas" mostra as do cenário da fase, e a lista ao lado do título troca de mundo. Qualquer mecânica funciona em qualquer cenário. Duas opções merecem explicação:
 
 - **Ângulo:** para onde a mecânica empurra ou arremessa. 0 é para a direita e 90 é para cima.
-- **Ligação:** o botão abre os portões e as pontes levadiças com o mesmo número. Lápides e buracos de minhoca com o mesmo número formam um par.
+- **Ligação:** o botão abre os portões e as pontes levadiças com o mesmo número. Lápides e buracos de minhoca com o mesmo número formam um par. Nos alvos, é a ordem em que a bola precisa passar por eles.
 
 | Ação | Atalho |
 | --- | --- |
