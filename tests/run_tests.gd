@@ -711,7 +711,7 @@ func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
 		_check(count == 0 or count >= 4, "%s tem ao menos quatro mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 83, "são 82 mecânicas e o botão")
+	_check(Mechanics.ALL.size() == 84, "são 83 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -1088,6 +1088,26 @@ func test_mechanic_barrier() -> void:
 		await get_tree().physics_frame
 		top = minf(top, barrier.position.y)
 	_check(top < -120.0, "a barreira pula")
+
+
+func test_mechanic_target() -> void:
+	var data := LevelData.create_empty()
+	for i in 2:
+		data.objects.append(LevelData.new_object("target", Vector2(300 * i, 0)).merged({link = i + 1}, true))
+	var level := await _open_custom(data)
+	var goal: Goal = level.get_node("Goal")
+	var first: Mechanic = level.get_node("Target")
+	var second: Mechanic = level.get_node("Target2")
+	_check(goal.is_locked(), "a fase com alvos começa com o gol trancado")
+	await _shoot(level, Vector2(150, 0), Vector2(1000, 0), 0.2)
+	_check(not second.lit, "o alvo 2 não vale antes do 1")
+	await _shoot(level, Vector2(-150, 0), Vector2(1000, 0), 0.15)
+	_check(first.lit and goal.is_locked(), "o alvo 1 acende e ainda falta o 2")
+	await _seconds(0.3)
+	_check(second.lit and not goal.is_locked(), "na ordem, o gol abre")
+	level.ball.die()
+	await _seconds(0.8)
+	_check(not first.lit and not second.lit and goal.is_locked(), "a bola nova começa do zero")
 
 
 func test_mechanic_goal_rail() -> void:
