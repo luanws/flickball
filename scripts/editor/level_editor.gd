@@ -54,6 +54,10 @@ var _space_held := false
 var _updating_fields := false
 var _status_serial := 0
 var _tool_buttons := {}
+var _tool_group := ButtonGroup.new()
+## Mundos que têm mecânicas, na ordem das fases.
+var _worlds: Array[String] = []
+var _shown_background := ""
 var _confirmed_action := Callable()
 var _listed_paths: PackedStringArray = []
 
@@ -67,9 +71,17 @@ var _listed_paths: PackedStringArray = []
 @onready var _columns: SpinBox = %ColumnsSpin
 @onready var _attempts: SpinBox = %AttemptsSpin
 @onready var _object_card: Control = %ObjectCard
+@onready var _world: OptionButton = %WorldOption
+@onready var _mechanic_grid: Container = %MechanicGrid
 @onready var _range: SpinBox = %RangeSpin
 @onready var _speed: SpinBox = %SpeedSpin
 @onready var _vertical: CheckBox = %VerticalCheck
+@onready var _angle: SpinBox = %AngleSpin
+@onready var _link: SpinBox = %LinkSpin
+## O que mostrar no cartão do objeto para cada opção dele.
+@onready var _option_rows := {
+	"range": %RangeRow, "speed": %SpeedRow, "vertical": _vertical, "angle": %AngleRow, "link": %LinkRow,
+}
 @onready var _status: Label = %Status
 @onready var _undo_button: Button = %UndoButton
 @onready var _redo_button: Button = %RedoButton
@@ -104,28 +116,50 @@ func _ready() -> void:
 
 
 func _build_tools() -> void:
-	var group := ButtonGroup.new()
 	for id: String in TOOLS:
 		var info: Array = TOOLS[id]
-		var button := Button.new()
-		button.name = id
-		button.text = info[0]
-		if info[1]:
-			button.icon = load(info[1])
-		button.tooltip_text = "%s (%s)" % [info[0], OS.get_keycode_string(info[2])]
-		button.toggle_mode = true
-		button.button_group = group
-		button.focus_mode = Control.FOCUS_NONE
-		button.expand_icon = true
-		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		button.custom_minimum_size = Vector2(0.0, 94.0)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.clip_text = true
-		button.add_theme_font_size_override(&"font_size", 20)
-		button.pressed.connect(_select_tool.bind(id))
-		_tool_grid.add_child(button)
-		_tool_buttons[id] = button
+		var icon: Texture2D = load(info[1]) if info[1] else null
+		_add_tool_button(_tool_grid, id, info[0], icon, "%s (%s)" % [info[0], OS.get_keycode_string(info[2])])
+	for id: String in Mechanics.ALL:
+		if Mechanics.ALL[id].world not in _worlds:
+			_worlds.append(Mechanics.ALL[id].world)
+			_world.add_item(LevelData.BACKGROUNDS[_worlds[-1]])
+	_world.item_selected.connect(_show_mechanics)
+	_show_mechanics(0)
+
+
+func _add_tool_button(grid: Container, id: String, text: String, icon: Texture2D, tooltip: String) -> void:
+	var button := Button.new()
+	button.name = id
+	button.text = text
+	button.icon = icon
+	button.tooltip_text = tooltip
+	button.toggle_mode = true
+	button.button_group = _tool_group
+	button.focus_mode = Control.FOCUS_NONE
+	button.expand_icon = true
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	button.custom_minimum_size = Vector2(0.0, 94.0)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.clip_text = true
+	button.add_theme_font_size_override(&"font_size", 20)
+	button.pressed.connect(_select_tool.bind(id))
+	grid.add_child(button)
+	_tool_buttons[id] = button
+
+
+## Troca as mecânicas do painel pelas do mundo escolhido.
+func _show_mechanics(world: int) -> void:
+	for button in _mechanic_grid.get_children():
+		_tool_buttons.erase(String(button.name))
+		_mechanic_grid.remove_child(button)
+		button.queue_free()
+	for id: String in Mechanics.of_world(_worlds[world]):
+		var title: String = Mechanics.ALL[id].name
+		_add_tool_button(_mechanic_grid, id, title, Mechanics.icon(id), title)
+	if tool in Mechanics.ALL and tool not in _tool_buttons:
+		_select_tool(SELECT)
 
 
 func _setup_fields() -> void:
@@ -153,9 +187,11 @@ func _setup_fields() -> void:
 			data.resize(int(value))))
 	_attempts.value_changed.connect(func(value: float) -> void:
 		_edit_field(func() -> void: data.attempts = int(value)))
-	_range.value_changed.connect(func(value: float) -> void: _edit_moving_objects("range", value))
-	_speed.value_changed.connect(func(value: float) -> void: _edit_moving_objects("speed", value))
-	_vertical.toggled.connect(func(value: bool) -> void: _edit_moving_objects("vertical", value))
+	_range.value_changed.connect(func(value: float) -> void: _edit_option("range", value))
+	_speed.value_changed.connect(func(value: float) -> void: _edit_option("speed", value))
+	_vertical.toggled.connect(func(value: bool) -> void: _edit_option("vertical", value))
+	_angle.value_changed.connect(func(value: float) -> void: _edit_option("angle", value))
+	_link.value_changed.connect(func(value: float) -> void: _edit_option("link", int(value)))
 
 
 func _connect_buttons() -> void:
@@ -195,12 +231,23 @@ func _refresh() -> void:
 		_tool_buttons[id].icon = Terrain.icon(data.ground_id(), TERRAIN_ICONS[id])
 	_columns.value = data.columns
 	_attempts.value = data.attempts
-	var moving := _moving_objects()
-	_object_card.visible = not moving.is_empty()
-	if moving:
-		_range.value = moving[0].range
-		_speed.value = moving[0].speed
-		_vertical.button_pressed = moving[0].vertical
+	if _shown_background != data.background:
+		_shown_background = data.background
+		if data.background in _worlds:
+			_world.select(_worlds.find(data.background))
+			_show_mechanics(_world.selected)
+	_object_card.visible = false
+	for key in LevelData.OPTIONS:
+		var objects := _objects_with(key)
+		_option_rows[key].visible = not objects.is_empty()
+		if objects.is_empty():
+			continue
+		_object_card.visible = true
+		if key == "vertical":
+			_vertical.button_pressed = objects[0].vertical
+		else:
+			var field: SpinBox = {"range": _range, "speed": _speed, "angle": _angle, "link": _link}[key]
+			field.value = objects[0][key]
 	_updating_fields = false
 	_undo_button.disabled = EditorSession.undo_history.size() < 2
 	_redo_button.disabled = EditorSession.redo_history.is_empty()
@@ -236,14 +283,15 @@ func _edit_field(edit: Callable) -> void:
 		_commit()
 
 
-func _edit_moving_objects(key: String, value: Variant) -> void:
+func _edit_option(key: String, value: Variant) -> void:
 	_edit_field(func() -> void:
-		for object in _moving_objects():
+		for object in _objects_with(key):
 			object[key] = value)
 
 
-func _moving_objects() -> Array:
-	return _canvas.selection.filter(func(id: int) -> bool: return id >= 0 and "range" in data.objects[id]) \
+## Objetos selecionados que têm a opção.
+func _objects_with(key: String) -> Array:
+	return _canvas.selection.filter(func(id: int) -> bool: return id >= 0 and key in data.objects[id]) \
 			.map(func(id: int) -> Dictionary: return data.objects[id])
 
 #endregion
