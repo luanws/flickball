@@ -21,6 +21,9 @@ const ALL := {
 		size = Vector2(100, 144), grounded = true, bounce = 0.9, mover = true},
 	"windmill": {name = "Moinho", world = "meadow", script = "mover", kind = "windmill", sprite = "windmill_blades",
 		size = Vector2(340, 334), speed = 90.0, mover = true},
+	# Praia
+	"wave": {name = "Onda", world = "beach", script = "surface", kind = "wave", sprite = "wave",
+		size = Vector2(230, 129), grounded = true, range = 500.0, speed = 300.0, mover = true},
 }
 
 
