@@ -137,6 +137,10 @@ const ALL := {
 		size = Vector2(80, 109), range = 420.0},
 	"bats": {name = "Morcegos", world = "cave", script = "bouncer", kind = "bats", sprite = "bat",
 		size = Vector2(170, 130), range = 200.0, speed = 200.0, vertical = false, mover = true},
+	# Vulcão
+	"geyser": {name = "Gêiser", world = "volcano", script = "wind", kind = "geyser", sprite = "geyser",
+		size = Vector2(180, 65), grounded = true, width = 120.0, force = 9000.0, on = 1.0, off = 1.4,
+		range = 500.0, speed = 1000.0, angle = 90.0, color = Color(1.0, 0.55, 0.15, 0.9)},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},

@@ -1105,6 +1105,14 @@ func test_mechanic_bats() -> void:
 	_check(level.ball.linear_velocity.y < -300.0, "os morcegos desviam a bola: %s" % level.ball.linear_velocity)
 
 
+func test_mechanic_geyser() -> void:
+	var level := await _open_mechanic("geyser", Vector2(100, 267))
+	var geyser: Mechanic = level.get_node("Geyser")
+	await _until(func() -> bool: return geyser.is_blowing(), 3.0)
+	await _shoot(level, Vector2(100, 200), Vector2.ZERO, 0.4)
+	_check(level.ball.position.y < 0.0, "o gêiser lança a bola")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
