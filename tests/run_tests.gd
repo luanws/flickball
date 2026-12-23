@@ -912,6 +912,17 @@ func test_mechanic_beaver() -> void:
 	_check(standing.call() == 0, "e depois o derruba")
 
 
+func test_mechanic_fireflies() -> void:
+	var level := await _open_mechanic("fireflies", Vector2(100, 50))
+	var platform: Mechanic = level.get_node("Fireflies")
+	await _until(func() -> bool: return platform._sprite.modulate.a < 0.1, 3.0)
+	_check(platform._sprite.modulate.a < 0.1, "a plataforma some no escuro")
+	await _shoot(level, Vector2(100, -80), Vector2.ZERO, 0.6)
+	_check(level.ball.position.y < 10.0, "mas continua sólida")
+	await _until(func() -> bool: return platform._sprite.modulate.a > 0.9, 3.0)
+	_check(platform._sprite.modulate.a > 0.9, "e os vaga-lumes a revelam")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
