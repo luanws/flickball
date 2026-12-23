@@ -134,6 +134,17 @@ func add_sprite(file: String, area: Vector2, parent: Node = self, at := Vector2.
 	return sprite
 
 
+## Pendura o sprite em uma corda ou cipó que desce de fora da tela. `joint` é onde a corda acaba,
+## em pixels da imagem a partir do centro. Ela é filha do sprite para acompanhar cada movimento.
+func hang(sprite: Sprite2D, file: String, joint: Vector2) -> void:
+	var rope := Sprite2D.new()
+	rope.texture = load(SPRITES % file)
+	rope.flip_h = sprite.flip_h
+	var side := -1.0 if sprite.flip_h else 1.0
+	rope.position = Vector2(joint.x * side, joint.y - rope.texture.get_height() / 2.0)
+	sprite.add_child(rope)
+
+
 ## Corpo sólido. Os que se mexem precisam ser `moving` para empurrarem a bola.
 func add_solid(shape: Shape2D, moving := false, at := Vector2.ZERO, friction := FRICTION) -> StaticBody2D:
 	# Parado no editor, um corpo animado perderia a posição e a rotação iniciais.

@@ -42,17 +42,7 @@ func _build() -> void:
 		_sprite.flip_h = true
 	if info.kind == "monkey":
 		_sprite.flip_h = direction.x > 0.0
-		_hang_vine()
-
-
-## O cipó desce de fora da tela até a mão do macaco. É filho do sprite para acompanhar cada movimento.
-func _hang_vine() -> void:
-	var vine := Sprite2D.new()
-	vine.texture = load(SPRITES % "monkey_vine")
-	vine.flip_h = _sprite.flip_h
-	var side := -1.0 if vine.flip_h else 1.0
-	vine.position = Vector2(VINE_JOINT.x * side, VINE_JOINT.y - vine.texture.get_height() / 2.0)
-	_sprite.add_child(vine)
+		hang(_sprite, "monkey_vine", VINE_JOINT)
 
 
 func _on_new_ball() -> void:
