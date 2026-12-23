@@ -768,6 +768,12 @@ func test_mechanic_bridge() -> void:
 	_check(level.ball.position.y > 100.0, "e cai depois do toque")
 
 
+func test_mechanic_updraft() -> void:
+	var level := await _open_mechanic("updraft", Vector2(100, 280))
+	await _shoot(level, Vector2(100, 200), Vector2.ZERO, 0.7)
+	_check(level.ball.position.y < 50.0, "a corrente de ar levanta a bola")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
