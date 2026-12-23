@@ -11,10 +11,9 @@
 		{"type": "crate", "x": -250, "y": 250},
 		{"type": "crate", "x": -250, "y": 150},
 		{"range": 250, "speed": 350, "type": "small_skewer", "vertical": true, "x": -400, "y": -50},
-		{"type": "tnt", "x": 400, "y": 38},
-		{"range": 250, "speed": 350, "type": "small_skewer", "vertical": true, "x": 200, "y": -150},
 		{"type": "coin_bronze", "x": -526, "y": -168},
 		{"type": "coin_silver", "x": 427, "y": -217},
-		{"type": "coin_gold", "x": -88, "y": 252}
+		{"type": "coin_gold", "x": -88, "y": 252},
+		{"angle": 270, "range": 700, "type": "waterfall", "x": 100, "y": -500}
 	]
 }
