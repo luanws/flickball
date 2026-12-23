@@ -656,6 +656,19 @@ func test_mechanic_mushroom() -> void:
 	_check(level.ball.position.y < 100.0 and level.ball.linear_velocity.y < 0.0, "o cogumelo joga a bola para cima")
 
 
+func test_mechanic_mole() -> void:
+	var level := await _open_mechanic("mole", Vector2(100, 228))
+	var mole: Node2D = level.get_node("Mole")._body
+	var heights := [INF, -INF]
+	for i in 330:
+		await get_tree().physics_frame
+		heights = [minf(heights[0], mole.position.y), maxf(heights[1], mole.position.y)]
+	_check(heights[0] < 5.0 and heights[1] > 140.0, "a toupeira sai e se esconde: %s" % [heights])
+	await _until(func() -> bool: return mole.position.y < 1.0, 3.0)
+	await _shoot(level, Vector2(-50, 230), Vector2(900, 0), 0.2)
+	_check(level.ball.linear_velocity.x < -500.0, "a toupeira rebate a bola")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))

@@ -11,6 +11,8 @@
 		{"type": "tnt", "x": 50, "y": 238},
 		{"type": "coin_bronze", "x": -169, "y": 119},
 		{"type": "coin_silver", "x": 368, "y": 251},
-		{"type": "coin_gold", "x": 132, "y": -62}
+		{"type": "coin_gold", "x": 132, "y": -62},
+		{"angle": 60, "speed": 950, "type": "mushroom", "x": 400, "y": 255},
+		{"type": "mole", "x": -300, "y": 228}
 	]
 }
