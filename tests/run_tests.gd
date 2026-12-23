@@ -395,6 +395,38 @@ func test_bounce_makes_sound() -> void:
 	_check(played.call(), "a bola faz som ao bater no chão")
 
 
+func test_each_scenery_has_its_music() -> void:
+	var tracks := {}
+	for scenery: String in LevelData.BACKGROUNDS:
+		var path: String = Audio.scenery_track_path(scenery)
+		var track: AudioStreamOggVorbis = load(path)
+		_check(track and track.loop and track.get_length() > 30.0, "%s tem música em laço" % scenery)
+		tracks[FileAccess.get_md5(path)] = true
+	_check(tracks.size() == LevelData.BACKGROUNDS.size(), "nenhuma música se repete")
+
+
+func test_music_follows_scenery() -> void:
+	var playing := func() -> String: return Audio._music.stream.resource_path.get_file().get_basename()
+	await _open_level(1)
+	await _seconds(0.6)
+	_check(playing.call() == "mountains" and Audio._music.playing, "a fase 1 toca a música das montanhas")
+	var started: float = Audio._music.get_playback_position()
+	await _open_level(5)
+	await _seconds(0.6)
+	_check(playing.call() == "mountains" and Audio._music.get_playback_position() >= started, "a música continua até a fase 5")
+	await _open_level(6)
+	await _seconds(0.6)
+	_check(playing.call() == "meadow" and Audio._music.playing, "a fase 6 muda a música")
+	_check(is_equal_approx(Audio._music.volume_db, Audio.SCENERY_VOLUME_DB), "o volume volta depois da troca")
+	await _open(LEVEL_SELECT)
+	await _seconds(0.6)
+	_check(Audio._music.stream in Audio.MENU_TRACKS and Audio._music.playing, "a seleção de fases volta à música do menu")
+	var menu_track: AudioStream = Audio._music.stream
+	await _open(MENU)
+	await _seconds(0.6)
+	_check(Audio._music.stream == menu_track, "a música do menu não recomeça entre as telas")
+
+
 func test_falling_into_pit_kills_ball() -> void:
 	var data := LevelData.create_empty()
 	for column in range(-4, 4):

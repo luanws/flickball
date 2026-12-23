@@ -79,6 +79,7 @@ var _listed_paths: PackedStringArray = []
 #region Preparação
 
 func _ready() -> void:
+	Audio.play_menu_music()
 	RenderingServer.set_default_clear_color(Color(0.13, 0.16, 0.2))
 	_build_tools()
 	_setup_fields()

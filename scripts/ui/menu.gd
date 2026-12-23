@@ -10,6 +10,7 @@ const SOUND_ON_TINT := Color(0.4074, 0.7925, 0.4592)
 
 
 func _ready() -> void:
+	Audio.play_menu_music()
 	_update_sound_button()
 	var final_y := _options.position.y
 	_options.position.y = final_y + 229.5

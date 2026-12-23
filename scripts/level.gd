@@ -115,6 +115,7 @@ func _build(data: LevelData) -> void:
 	follow_ball = data.columns > LevelData.MIN_COLUMNS
 	var backdrop: Backdrop = $Background
 	backdrop.texture = data.background_texture()
+	Audio.play_scenery_music(data.background)
 	backdrop.parallax = 0.7 if follow_ball else 0.0
 	var terrain: Terrain = $Terrain
 	terrain.show_cells(_with_edges(data))

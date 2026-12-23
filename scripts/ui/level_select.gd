@@ -15,6 +15,7 @@ var _page := 0
 
 
 func _ready() -> void:
+	Audio.play_menu_music()
 	_total_stars.text = "%d/%d" % [Progress.total_stars(), Progress.LEVEL_COUNT * 3]
 	var level := Level.selected if Level.selected else Progress.last_unlocked_level()
 	_show_page((level - 1) / LEVELS_PER_PAGE)

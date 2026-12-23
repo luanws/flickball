@@ -9,6 +9,7 @@ var _confirming := ""
 
 
 func _ready() -> void:
+	Audio.play_menu_music()
 	for id: String in BallSkins.ALL:
 		var card: ShopCard = CARD.instantiate()
 		card.name = id
