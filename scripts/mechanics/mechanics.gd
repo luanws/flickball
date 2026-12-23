@@ -45,6 +45,9 @@ const ALL := {
 	# Cânion
 	"bridge": {name = "Ponte frágil", world = "canyon", script = "breakable", kind = "bridge", sprite = "bridge",
 		size = Vector2(300, 50)},
+	"updraft": {name = "Corrente de ar", world = "canyon", script = "wind", kind = "updraft", flow_sprite = "dust_swirl",
+		flow_alpha = 0.75, size = Vector2(150, 40), grounded = true, width = 170.0, force = 2100.0,
+		range = 500.0, angle = 90.0, color = Color(1.0, 0.85, 0.6, 0.6)},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
