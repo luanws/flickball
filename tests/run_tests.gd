@@ -676,6 +676,16 @@ func test_mechanic_windmill() -> void:
 	_check(level.ball.linear_velocity.length() > 200.0, "as pás empurram a bola: %s" % level.ball.linear_velocity)
 
 
+func test_mechanic_wave() -> void:
+	var level := await _open_mechanic("wave", Vector2(100, 235))
+	await _shoot(level, Vector2(280, 250), Vector2.ZERO, 0.1)
+	var fastest := 0.0
+	for i in 480:
+		await get_tree().physics_frame
+		fastest = maxf(fastest, level.ball.linear_velocity.x)
+	_check(fastest > 250.0, "a onda arrasta a bola: %.0f" % fastest)
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
