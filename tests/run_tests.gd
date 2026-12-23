@@ -801,7 +801,7 @@ func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
 		_check(count == 0 or count >= 4, "%s tem ao menos quatro mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 86, "são 85 mecânicas e o botão")
+	_check(Mechanics.ALL.size() == 87, "são 86 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -901,6 +901,23 @@ func test_mechanic_echo_rock() -> void:
 	_check(level.ball.linear_velocity.x < -950.0, "o primeiro quique volta mais forte: %s" % level.ball.linear_velocity)
 	await _shoot(level, Vector2(-100, 240), Vector2(800, 0), 0.25)
 	_check(level.ball.linear_velocity.x > -300.0, "o segundo não: %s" % level.ball.linear_velocity)
+
+
+func test_mechanic_zipline() -> void:
+	var level := await _open_mechanic("zipline", Vector2(-400, -100), {range = 800.0})
+	var zipline: Mechanic = level.get_node("Zipline")
+	await _shoot(level, Vector2(-400, 100), Vector2(150, -700), 0.6)
+	_check(level.ball.holder == zipline and zipline._hint.visible, "a bola engancha no cabo")
+	var start := level.ball.position
+	await _seconds(0.3)
+	_check(level.ball.position.x > start.x + 100.0 and level.ball.position.y > start.y, "e desliza por ele")
+	await _click(Vector2(400, 300))
+	_check(level.ball.holder == null and level.ball.linear_velocity.x > 400.0, "o toque solta a bola no embalo")
+	level.ball.die()
+	await _seconds(0.8)
+	await _shoot(level, Vector2(-400, 100), Vector2(150, -700), 0.6)
+	await _until(func() -> bool: return level.ball.holder == null, 3.0)
+	_check(level.ball.position.x > 300.0, "sem o toque, ela só solta no fim do cabo")
 
 
 func test_mechanic_mushroom() -> void:
@@ -1648,11 +1665,35 @@ func _act(level: Level, action: Array) -> void:
 	await _seconds(action[0] if action[0] else 0.0)
 	match action[1]:
 		"tap":
-			await _click(Vector2(400, 300))
+			await _click(_finger(action, 2))
+		"hold":
+			_mouse_button(_finger(action, 3), true)
+			await _seconds(action[2])
+			_mouse_button(_finger(action, 3), false)
+		"draw":
+			_draw_line(action.slice(2))
 		"kick":
 			await _kick(level, action[2], action[3])
 		"drag":
 			_drag(level.get_node(action[2])._body.global_position, Vector2(action[3], action[4]))
+
+
+## Ponto da tela em que o dedo toca: o ponto da fase dado a partir de `index`, ou qualquer lugar.
+func _finger(action: Array, index: int) -> Vector2:
+	if action.size() <= index:
+		return Vector2(400, 300)
+	return get_viewport().get_canvas_transform() * Vector2(action[index], action[index + 1])
+
+
+## Passa o dedo pelos pontos da fase, dados como x e y alternados.
+func _draw_line(numbers: Array) -> void:
+	var to_screen := get_viewport().get_canvas_transform()
+	var last := Vector2(numbers[0], numbers[1])
+	_mouse_button(to_screen * last, true)
+	for i in range(2, numbers.size(), 2):
+		last = Vector2(numbers[i], numbers[i + 1])
+		_mouse_motion(to_screen * last)
+	_mouse_button(to_screen * last, false)
 
 
 ## Arrasta de um ponto da fase até outro.

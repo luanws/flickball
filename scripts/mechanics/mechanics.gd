@@ -14,6 +14,8 @@ const ALL := {
 		base_sprite = "seesaw_base", size = Vector2(360, 100), grounded = true},
 	"echo_rock": {name = "Pedra do eco", world = "mountains", script = "bouncer", kind = "echo", sprite = "echo_rock",
 		size = Vector2(130, 124), grounded = true},
+	"zipline": {name = "Tirolesa", world = "mountains", script = "zipline", kind = "zipline", sprite = "zipline_pulley",
+		size = Vector2(90, 120), range = 700.0, speed = 750.0, angle = 345.0},
 	"eagle": {name = "Águia", world = "mountains", script = "patrol", kind = "patrol", sprite = "eagle",
 		size = Vector2(140, 124), faces = true, range = 250.0, speed = 250.0, vertical = true,
 		from_start = true, mover = true},

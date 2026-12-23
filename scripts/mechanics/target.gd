@@ -40,7 +40,7 @@ func _step(_delta: float, ball: Ball) -> void:
 	_inside = inside
 	if not entered or lit:
 		return
-	var targets := _targets()
+	var targets := same_kind()
 	if targets.any(func(other: Mechanic) -> bool: return not other.lit and other.link < link):
 		for target in targets:
 			target.set_lit(false)
@@ -58,8 +58,3 @@ func set_lit(value: bool) -> void:
 		goal().unlock(self)
 	else:
 		goal().lock(self)
-
-
-func _targets() -> Array[Node]:
-	return get_parent().get_children().filter(func(node: Node) -> bool:
-		return node is Mechanic and node.info == info)

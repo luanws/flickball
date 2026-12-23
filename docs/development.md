@@ -33,7 +33,7 @@ As fases só usam as mecânicas do próprio mundo, e um teste confere isso. O TN
 
 ## Testes
 
-Os testes abrem as cenas reais e jogam com eventos de mouse, sem alterar o progresso salvo. Eles também vencem as 100 fases com os chutes de `tests/solutions.json` (ângulo em graus, força de 0 a 1 e segundos de espera). Fases que pedem mais do que um chute têm um quarto item com as outras ações, na ordem: `[segundos, "tap"]` toca na tela, contando os segundos desde a ação anterior. `[segundos, "kick", graus, força]` dá outro chute. `[null, "drag", "Spring", x, y]` arrasta uma mecânica até um ponto da fase antes do chute. Quem mudar uma fase precisa conferir o chute dela.
+Os testes abrem as cenas reais e jogam com eventos de mouse, sem alterar o progresso salvo. Eles também vencem as 100 fases com os chutes de `tests/solutions.json` (ângulo em graus, força de 0 a 1 e segundos de espera). Fases que pedem mais do que um chute têm um quarto item com as outras ações, na ordem: `[segundos, "tap"]` toca na tela, contando os segundos desde a ação anterior. Com `x, y` no fim, o toque é naquele ponto da fase. `[segundos, "hold", duração]` segura o dedo na tela, também com um ponto opcional. `[segundos, "kick", graus, força]` dá outro chute. `[null, "drag", "Spring", x, y]` arrasta uma mecânica até um ponto da fase antes do chute. `[null, "draw", x, y, x, y, ...]` desenha uma linha antes do chute. Quem mudar uma fase precisa conferir o chute dela.
 
 ```shell
 godot --headless --path . --import
