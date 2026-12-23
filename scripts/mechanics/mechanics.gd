@@ -24,6 +24,8 @@ const ALL := {
 	# Praia
 	"wave": {name = "Onda", world = "beach", script = "surface", kind = "wave", sprite = "wave",
 		size = Vector2(230, 129), grounded = true, range = 500.0, speed = 300.0, mover = true},
+	"parasol": {name = "Guarda-sol", world = "beach", script = "toggler", kind = "parasol", sprite = "parasol_open",
+		size = Vector2(280, 248), grounded = true, on = 2.0, off = 1.4},
 }
 
 
