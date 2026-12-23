@@ -118,6 +118,8 @@ const ALL := {
 	# Cidade
 	"traffic_light": {name = "Semáforo", world = "city", script = "toggler", kind = "traffic", sprite = "barrier",
 		size = Vector2(44, 260), grounded = true, on = 1.8, off = 1.6},
+	"elevator": {name = "Elevador", world = "city", script = "mover", kind = "elevator", sprite = "elevator",
+		size = Vector2(240, 122), range = 350.0, speed = 200.0, vertical = true, mover = true},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
