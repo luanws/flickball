@@ -891,6 +891,14 @@ func test_mechanic_goal_rail() -> void:
 	_check(absf(goal.position.y - before) > 40.0, "o gol muda de lugar")
 
 
+func test_mechanic_vine() -> void:
+	var level := await _open_mechanic("vine", Vector2(100, -300))
+	await _shoot(level, Vector2(-150, 60), Vector2(900, -200), 0.35)
+	_check(level.ball.holder != null, "a bola agarra o cipó")
+	await _until(func() -> bool: return level.ball.holder == null, 2.0)
+	_check(level.ball.position.x > 200.0 and level.ball.linear_velocity.y < -300.0, "e é solta do outro lado: %s" % level.ball.position)
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
