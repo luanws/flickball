@@ -962,6 +962,16 @@ func test_mechanic_ghost() -> void:
 	_check(level.ball.position.x < 20.0, "visível, ele bloqueia")
 
 
+func test_mechanic_zombie_hand() -> void:
+	var level := await _open_mechanic("zombie_hand", Vector2(100, 228))
+	await _shoot(level, Vector2(-100, 200), Vector2(1200, 0), 0.4)
+	_check(level.attempts == 3 and level.ball.position.x > 250.0, "a mão não pega a bola rápida")
+	await _shoot(level, Vector2(-50, 230), Vector2(350, 0), 0.6)
+	_check(level.ball.holder != null, "mas agarra a lenta")
+	await _until(func() -> bool: return level.attempts < 3, 2.0)
+	_check(level.attempts == 2, "e a leva embora")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))

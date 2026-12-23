@@ -96,6 +96,8 @@ const ALL := {
 	# Cemitério
 	"ghost": {name = "Fantasma", world = "haunted", script = "toggler", kind = "ghost", sprite = "ghost",
 		size = Vector2(160, 128), on = 1.5, off = 1.4},
+	"zombie_hand": {name = "Mão de zumbi", world = "haunted", script = "captor", kind = "zombie", sprite = "zombie_hand",
+		size = Vector2(120, 144), grounded = true, hold = 0.9},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
