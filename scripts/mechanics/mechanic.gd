@@ -26,6 +26,10 @@ var axis := Vector2.RIGHT
 var direction := Vector2.UP
 var link := 1
 var time := 0.0
+## O dedo está na tela desde um toque dado com a bola em jogo.
+var pressing := false
+## Onde o dedo está, ou esteve por último, em pontos da fase.
+var pointer := Vector2.ZERO
 
 var _seen_ball: Ball
 ## Sprites que repetem os quadros sozinhos, com os quadros por segundo de cada um.
@@ -59,8 +63,51 @@ func _physics_process(delta: float) -> void:
 	var ball := current_ball()
 	if ball != _seen_ball:
 		_seen_ball = ball
+		pressing = false
 		_on_new_ball()
 	_step(delta, ball if ball and ball.kicked else null)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button == null or button.button_index != MOUSE_BUTTON_LEFT or not button.pressed:
+		return
+	var ball := current_ball()
+	if ball and ball.kicked and not level().finished:
+		pressing = true
+		pointer = to_world(button.position)
+		_pressed()
+
+
+# O soltar precisa valer em qualquer lugar da tela, inclusive sobre a interface.
+func _input(event: InputEvent) -> void:
+	if not pressing or not event is InputEventMouse:
+		return
+	pointer = to_world((event as InputEventMouse).position)
+	var button := event as InputEventMouseButton
+	if button and button.button_index == MOUSE_BUTTON_LEFT and not button.pressed:
+		_lift()
+
+
+func _notification(what: int) -> void:
+	# Durante a pausa, o jogo não vê o dedo sair da tela.
+	if what == NOTIFICATION_PAUSED and pressing:
+		_lift()
+
+
+func _lift() -> void:
+	pressing = false
+	_released()
+
+
+## O jogador encostou o dedo na tela com a bola em jogo.
+func _pressed() -> void:
+	pass
+
+
+## O jogador tirou o dedo da tela.
+func _released() -> void:
+	pass
 
 
 ## Monta desenhos e colisões.
@@ -106,6 +153,12 @@ func current_ball() -> Ball:
 	if parent and is_instance_valid(parent.ball) and not parent.ball.is_queued_for_deletion():
 		return parent.ball
 	return null
+
+
+## As mecânicas da fase iguais a esta, com ela junto.
+func same_kind() -> Array[Node]:
+	return get_parent().get_children().filter(func(node: Node) -> bool:
+		return node is Mechanic and node.info == info)
 
 
 ## Mecânica dona de um corpo, ou null.
@@ -170,6 +223,9 @@ func add_hint(text: String) -> Label:
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hint.size = Vector2(600.0, 60.0)
 	hint.position = Vector2(-300.0, -size.y / 2.0 - 110.0)
+	# No alto da fase, a dica ficaria atrás do placar.
+	if position.y + hint.position.y < -370.0:
+		hint.position.y = size.y / 2.0 + 50.0
 	hint.z_index = 4
 	hint.hide()
 	add_child(hint)
@@ -231,6 +287,19 @@ static func circle(radius: float) -> CircleShape2D:
 ## A bola está livre e dentro da área.
 func touches(area: Area2D, ball: Ball) -> bool:
 	return ball != null and ball.holder == null and area.overlaps_body(ball)
+
+
+## A bola cabe neste ponto sem entrar em nada sólido.
+func fits(at: Vector2) -> bool:
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = circle(Ball.RADIUS * 0.9)
+	query.transform = Transform2D(0.0, at)
+	query.collision_mask = WORLD_LAYER
+	return get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+func to_world(screen_position: Vector2) -> Vector2:
+	return get_canvas_transform().affine_inverse() * screen_position
 
 
 func use(sound: AudioStream = HIT_SOUND, pitch := 1.0) -> void:

@@ -251,7 +251,7 @@ static func path_of(object: Dictionary) -> PackedVector2Array:
 	var info: Dictionary = OBJECTS[object.type]
 	var start := Vector2(object.x, object.y)
 	var direction := Vector2.DOWN if object.get("vertical", false) or info.get("hanging", false) else Vector2.RIGHT
-	if info.get("script") == "wind" and "angle" in object:
+	if info.get("script") in ["wind", "vent", "zipline"] and "angle" in object:
 		direction = Vector2.from_angle(-deg_to_rad(object.angle))
 	elif info.get("rises", false):
 		direction = Vector2.UP

@@ -42,7 +42,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var ball := current_ball()
 	if ball == null or ball.kicked or ball.is_aiming():
 		return
-	var point := _to_world(button.position)
+	var point := to_world(button.position)
 	var local := (point - _body.global_position).rotated(-_body.global_rotation).abs()
 	if local.x <= size.x / 2.0 + GRAB_MARGIN and local.y <= size.y / 2.0 + GRAB_MARGIN:
 		_dragging = true
@@ -54,7 +54,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _input(event: InputEvent) -> void:
 	if not _dragging or not event is InputEventMouse:
 		return
-	_move_to(_to_world((event as InputEventMouse).position) + _grab_offset)
+	_move_to(to_world((event as InputEventMouse).position) + _grab_offset)
 	var button := event as InputEventMouseButton
 	if button and button.button_index == MOUSE_BUTTON_LEFT and not button.pressed:
 		_dragging = false
@@ -68,10 +68,6 @@ func _move_to(point: Vector2) -> void:
 		return
 	_body.position = axis * along
 	_hint.hide()
-
-
-func _to_world(screen_position: Vector2) -> Vector2:
-	return get_canvas_transform().affine_inverse() * screen_position
 
 
 func ball_hit(ball: Ball, velocity: Vector2) -> void:
