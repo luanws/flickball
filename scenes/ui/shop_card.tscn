@@ -13,6 +13,13 @@ ignore_texture_size = true
 stretch_mode = 0
 script = ExtResource("2_shop_card")
 
+[node name="Trail" type="Line2D" parent="."]
+unique_name_in_owner = true
+visible = false
+width = 88.0
+texture_mode = 2
+joint_mode = 2
+
 [node name="Ball" type="TextureRect" parent="."]
 unique_name_in_owner = true
 layout_mode = 1

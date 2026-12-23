@@ -1,5 +1,5 @@
 extends Node
-## Progresso salvo do jogador: moedas, bolas compradas, fases desbloqueadas e volumes.
+## Progresso salvo do jogador: moedas, bolas e rastros comprados, fases desbloqueadas e volumes.
 
 signal coins_changed(coins: int)
 signal sound_changed
@@ -7,7 +7,13 @@ signal sound_changed
 const LEVEL_COUNT := 100
 const INITIAL_COINS := 100
 ## Moedas ganhas por estrela nova.
-const STAR_REWARD := 25
+const STAR_REWARD := 75
+## Quanto cada estrela pagava antes de existirem os rastros.
+const OLD_STAR_REWARD := 25
+## O que a loja vende. Cada chave é também o nome da propriedade com o item em uso.
+const SHOP_ITEMS := {&"ball": BallSkins.ALL, &"trail": BallTrails.ALL}
+## Onde ficam salvos os itens comprados de cada tipo.
+const OWNED_KEYS := {&"ball": "owned", &"trail": "owned_trails"}
 
 ## Estrelas de uma fase, cada uma com a própria meta. Somadas, formam a máscara salva.
 enum Star { GOAL = 1, FIRST_TRY = 2, ALL_COINS = 4 }
@@ -40,6 +46,13 @@ var ball: String:
 	set(value):
 		_store("shop", "ball", value)
 
+## Rastro em uso, uma chave de BallTrails.ALL.
+var trail: String:
+	get:
+		return _config.get_value("shop", "trail", BallTrails.DEFAULT)
+	set(value):
+		_store("shop", "trail", value)
+
 
 func _ready() -> void:
 	reload()
@@ -51,6 +64,7 @@ func reload() -> void:
 	var error := _config.load(save_path)
 	if error != OK and error != ERR_FILE_NOT_FOUND:
 		push_warning("Não foi possível ler o progresso: %s" % error_string(error))
+	_pay_old_stars()
 
 
 ## Volume de 0 a 1 de um canal de áudio: Master, Music ou Effects.
@@ -76,16 +90,17 @@ func unlock_level(number: int) -> void:
 		_store("levels", str(number), true)
 
 
-func is_ball_owned(id: String) -> bool:
-	return id == BallSkins.DEFAULT or id in _config.get_value("shop", "owned", [])
+## O primeiro item de cada tipo já vem com o jogador.
+func is_owned(kind: StringName, id: String) -> bool:
+	return id == SHOP_ITEMS[kind].keys()[0] or id in _config.get_value("shop", OWNED_KEYS[kind], [])
 
 
-## Compra a bola e devolve se havia moedas para isso.
-func buy_ball(id: String) -> bool:
-	var price: int = BallSkins.ALL[id].price
-	if is_ball_owned(id) or coins < price:
+## Compra o item e devolve se havia moedas para isso.
+func buy(kind: StringName, id: String) -> bool:
+	var price: int = SHOP_ITEMS[kind][id].price
+	if is_owned(kind, id) or coins < price:
 		return false
-	_store("shop", "owned", _config.get_value("shop", "owned", []) + [id])
+	_store("shop", OWNED_KEYS[kind], _config.get_value("shop", OWNED_KEYS[kind], []) + [id])
 	coins -= price
 	return true
 
@@ -119,7 +134,18 @@ func total_stars() -> int:
 func earn_stars(level: int, earned: int) -> void:
 	var before := star_count(level)
 	_store("stars", str(level), stars(level) | earned)
+	_store("player", "star_reward", STAR_REWARD)
 	coins += (star_count(level) - before) * STAR_REWARD
+
+
+## Paga a diferença das estrelas ganhas quando valiam menos, uma única vez.
+func _pay_old_stars() -> void:
+	var paid: int = _config.get_value("player", "star_reward", OLD_STAR_REWARD)
+	var earned := total_stars()
+	if earned == 0 or paid >= STAR_REWARD:
+		return
+	_store("player", "star_reward", STAR_REWARD)
+	coins += earned * (STAR_REWARD - paid)
 
 
 func _is_level_earned(number: int) -> bool:
