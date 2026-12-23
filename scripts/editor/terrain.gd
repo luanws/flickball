@@ -6,15 +6,19 @@ const BLOCK := "#"
 const RAMP_UP := "/"
 const RAMP_DOWN := "\\"
 
+## Cada cenário tem um piso com o próprio nome.
 const GROUNDS := {
-	"grass": "Grama",
+	"mountains": "Capim da serra",
+	"meadow": "Grama florida",
 	"beach": "Areia da praia",
-	"forest": "Musgo",
+	"grove": "Grama do bosque",
+	"village": "Paralelepípedo",
 	"canyon": "Barro",
 	"blossom": "Pétalas",
 	"savanna": "Capim seco",
 	"autumn": "Folhas secas",
 	"stadium": "Gramado",
+	"forest": "Musgo",
 	"desert": "Areia e arenito",
 	"haunted": "Terra sombria",
 	"jungle": "Mata",
@@ -22,6 +26,7 @@ const GROUNDS := {
 	"city": "Calçada",
 	"castle": "Pedra",
 	"ruins": "Pedra antiga",
+	"sunset": "Grama ao entardecer",
 	"swamp": "Lodo",
 	"neon_city": "Metal e neon",
 	"cave": "Cristal",

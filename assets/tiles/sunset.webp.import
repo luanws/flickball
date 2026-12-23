@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cjjlsxwdi8t2l"
-path="res://.godot/imported/grass.webp-2a87bdbe096af2d3d5e645b03d7642e3.ctex"
+uid="uid://woiiffdoi4q7"
+path="res://.godot/imported/sunset.webp-f0173fc140aca37ce2d497fbc673eb81.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tiles/grass.webp"
-dest_files=["res://.godot/imported/grass.webp-2a87bdbe096af2d3d5e645b03d7642e3.ctex"]
+source_file="res://assets/tiles/sunset.webp"
+dest_files=["res://.godot/imported/sunset.webp-f0173fc140aca37ce2d497fbc673eb81.ctex"]
 
 [params]
 
