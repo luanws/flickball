@@ -732,6 +732,12 @@ func test_mechanic_beehive() -> void:
 	_check(level.attempts == 2, "e elas matam a bola")
 
 
+func test_mechanic_clothesline() -> void:
+	var level := await _open_mechanic("clothesline", Vector2(100, 100))
+	await _shoot(level, Vector2(100, -100), Vector2(0, 700), 0.3)
+	_check(level.ball.linear_velocity.y < -300.0, "o varal devolve a bola")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))

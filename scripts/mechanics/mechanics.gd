@@ -35,6 +35,9 @@ const ALL := {
 		size = Vector2(280, 116), hold = 0.35, speed = 900.0, angle = 0.0},
 	"beehive": {name = "Colmeia", world = "grove", script = "hazards", kind = "beehive", sprite = "beehive",
 		size = Vector2(110, 134)},
+	# Vilarejo
+	"clothesline": {name = "Varal", world = "village", script = "bouncer", kind = "line", sprite = "clothesline",
+		size = Vector2(320, 111), angle = 90.0},
 }
 
 
