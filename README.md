@@ -16,7 +16,7 @@ O botão "Editor de fases" do menu abre o editor. Escolha uma ferramenta no pain
 
 | Ação | Atalho |
 | --- | --- |
-| Testar a fase e voltar | F5, e depois Esc |
+| Testar a fase | F5 (o botão de menu da pausa volta ao editor) |
 | Salvar | Ctrl+S |
 | Desfazer e refazer | Ctrl+Z e Ctrl+Y |
 | Copiar, recortar e colar | Ctrl+C, Ctrl+X e Ctrl+V |

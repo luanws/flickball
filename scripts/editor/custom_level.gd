@@ -3,6 +3,8 @@ extends Level
 ## Fase montada a partir dos dados do editor. Não dá moedas nem desbloqueia fases.
 
 const EDITOR_SCENE := "res://scenes/editor/level_editor.tscn"
+## Colunas a mais de cada lado, que só aparecem em telas largas.
+const EDGE_COLUMNS := 8
 
 var _missing_coins := 0
 
@@ -35,11 +37,27 @@ func _build(data: LevelData) -> void:
 	backdrop.texture = load("res://assets/sprites/backgrounds/%s.webp" % data.background)
 	backdrop.parallax = 0.7 if follow_ball else 0.0
 	var terrain: Terrain = $Terrain
-	terrain.show_cells(data.terrain)
+	terrain.show_cells(_with_edges(data))
 	$BallSpawn.position = data.ball
 	$Goal.position = data.goal
 	for object in data.objects:
 		add_child(data.instantiate_object(object))
+
+
+## Repete os blocos das bordas para fora do campo, para o chão não acabar no meio da tela.
+func _with_edges(data: LevelData) -> Dictionary:
+	var cells := data.terrain.duplicate()
+	var first := roundi(LevelData.LEFT / LevelData.CELL)
+	var last := first + data.columns - 1
+	for cell: Vector2i in data.terrain:
+		if data.terrain[cell] != Terrain.BLOCK:
+			continue
+		for i in range(1, EDGE_COLUMNS + 1):
+			if cell.x == first:
+				cells[cell + Vector2i.LEFT * i] = Terrain.BLOCK
+			if cell.x == last:
+				cells[cell + Vector2i.RIGHT * i] = Terrain.BLOCK
+	return cells
 
 
 func _setup_coins() -> void:

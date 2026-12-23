@@ -194,6 +194,15 @@ func test_editor_saves_plays_and_returns() -> void:
 	_check(_scene().data.objects.size() == 1, "Abrir recupera a fase salva")
 
 
+func test_editor_level_fills_wide_screens() -> void:
+	EditorSession.open(LevelData.create_empty(), "")
+	await _open(CustomLevel.EDITOR_SCENE.get_base_dir() + "/custom_level.tscn")
+	var terrain: Terrain = _scene().get_node("Terrain")
+	for column: int in [-10, 9]:
+		_check(terrain.get_cell_source_id(Vector2i(column, LevelData.GROUND_ROW)) == Terrain.Tile.GRASS,
+				"o chão continua fora do campo na coluna %d" % column)
+
+
 func test_level_data_rejects_bad_files() -> void:
 	for text: String in ["", "oi", "[]", "{}", '{"version": 99, "ball": [0, 0], "goal": [1, 1], "terrain": [], "objects": []}',
 			'{"version": 1, "ball": "x", "goal": [1, 1], "terrain": [], "objects": []}']:
