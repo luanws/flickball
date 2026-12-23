@@ -25,6 +25,8 @@ const DEATH_SHAKE := 10.0
 
 var ball: Ball
 var finished := false
+## Máscara de Progress.Star a mostrar no painel de vitória.
+var earned_stars := 0
 
 var _camera_offset := 0.0
 var _first_attempts := 0
@@ -59,6 +61,19 @@ func _process(delta: float) -> void:
 func _physics_process(_delta: float) -> void:
 	if is_instance_valid(ball) and _is_outside(ball.position):
 		ball.die()
+
+
+## Cenas abertas pelos botões da interface.
+func restart_scene() -> String:
+	return Progress.level_path(number)
+
+
+func next_scene() -> String:
+	return Progress.level_path(number + 1) if number < Progress.LEVEL_COUNT else "res://scenes/ui/level_select.tscn"
+
+
+func menu_scene() -> String:
+	return "res://scenes/ui/menu.tscn"
 
 
 ## Treme a câmera por um instante. A força é o deslocamento máximo em pixels.
@@ -104,8 +119,8 @@ func _on_goal_scored(scorer: Ball) -> void:
 		return
 	finished = true
 	scorer.immortal = true
-	Progress.unlock_level(number + 1)
-	Progress.earn_stars(number, _earned_stars())
+	earned_stars = _stars_of_this_run()
+	_save_victory()
 	_goal.celebrate()
 	won.emit()
 
@@ -114,11 +129,21 @@ func _is_outside(point: Vector2) -> bool:
 	return point.x < limit_left or point.x > limit_right or point.y > limit_bottom
 
 
-func _earned_stars() -> int:
+func _save_victory() -> void:
+	Progress.unlock_level(number + 1)
+	Progress.earn_stars(number, earned_stars)
+	earned_stars = Progress.stars(number)
+
+
+func _all_coins_taken() -> bool:
+	return _coins.all(func(coin: String) -> bool: return Progress.is_coin_taken(number, coin))
+
+
+func _stars_of_this_run() -> int:
 	var earned: int = Progress.Star.GOAL
 	if attempts == _first_attempts:
 		earned |= Progress.Star.FIRST_TRY
-	if _coins.all(func(coin: String) -> bool: return Progress.is_coin_taken(number, coin)):
+	if _all_coins_taken():
 		earned |= Progress.Star.ALL_COINS
 	return earned
 

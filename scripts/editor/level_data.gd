@@ -1,0 +1,220 @@
+class_name LevelData
+extends RefCounted
+## Fase criada no editor, salva em JSON. As posições estão em pixels do mundo e o terreno em células.
+
+const VERSION := 1
+const CELL := 100
+const LEFT := -900.0
+const MIN_COLUMNS := 18
+const MAX_COLUMNS := 60
+const TOP_ROW := -5
+const BOTTOM_ROW := 4
+const GROUND_ROW := 3
+const MAX_ATTEMPTS := 9
+const MAX_OBJECTS := 200
+const MAX_NAME_LENGTH := 40
+const MAX_RANGE := 1000.0
+const MIN_SPEED := 20.0
+const MAX_SPEED := 1000.0
+
+const TERRAIN_KINDS: Array[String] = [Terrain.BLOCK, Terrain.RAMP_UP, Terrain.RAMP_DOWN]
+const BACKGROUNDS := {
+	"meadow": "Campo",
+	"sunset": "Pôr do sol",
+	"forest": "Floresta",
+	"canyon": "Cânion",
+	"snow": "Neve",
+	"beach": "Praia",
+	"stadium": "Estádio",
+}
+## Objetos que podem ser colocados. Os que têm `range` se movem: percurso em pixels,
+## velocidade em pixels por segundo e direção.
+const OBJECTS := {
+	"crate": {name = "Caixa", scene = "res://scenes/objects/crate.tscn", size = Vector2(100, 100), grounded = true},
+	"tnt": {name = "TNT", scene = "res://scenes/objects/tnt.tscn", size = Vector2(86, 124), grounded = true},
+	"saw": {name = "Serra", scene = "res://scenes/objects/saw.tscn", size = Vector2(100, 100),
+		range = 250.0, speed = 250.0, vertical = true},
+	"skewer": {name = "Espeto", scene = "res://scenes/objects/skewer.tscn", size = Vector2(220, 70),
+		range = 200.0, speed = 300.0, vertical = false},
+	"small_skewer": {name = "Espeto pequeno", scene = "res://scenes/objects/small_skewer.tscn", size = Vector2(51, 107),
+		range = 150.0, speed = 300.0, vertical = true},
+	"coin_gold": {name = "Moeda de ouro", scene = "res://scenes/objects/coin_gold.tscn", size = Vector2(82, 82)},
+	"coin_silver": {name = "Moeda de prata", scene = "res://scenes/objects/coin_silver.tscn", size = Vector2(82, 82)},
+	"coin_bronze": {name = "Moeda de bronze", scene = "res://scenes/objects/coin_bronze.tscn", size = Vector2(82, 82)},
+}
+
+var name := "Minha fase"
+var background := "meadow"
+var columns := MIN_COLUMNS
+var attempts := 3
+var ball := Vector2(-650.0, 250.0)
+var goal := Vector2(700.0, 169.0)
+## Célula (Vector2i) para tipo de terreno.
+var terrain := {}
+## Cada objeto tem `type`, `x`, `y` e, se ele se move, `range`, `speed` e `vertical`.
+var objects: Array[Dictionary] = []
+
+
+static func create_empty() -> LevelData:
+	var data := LevelData.new()
+	data.fill_ground(0)
+	return data
+
+
+## Lê o texto de uma fase. Devolve null se ele não for uma fase válida.
+static func from_json(text: String) -> LevelData:
+	var json := JSON.new()
+	if json.parse(text) != OK or not json.data is Dictionary:
+		return null
+	var source: Dictionary = json.data
+	if not _is_number(source.get("version")) or int(source.version) > VERSION:
+		return null
+	if not _is_point(source.get("ball")) or not _is_point(source.get("goal")):
+		return null
+	if not source.get("terrain") is Array or not source.get("objects") is Array:
+		return null
+	var data := LevelData.new()
+	data.name = str(source.get("name", data.name)).left(MAX_NAME_LENGTH)
+	if source.get("background") in BACKGROUNDS:
+		data.background = source.background
+	if _is_number(source.get("columns")):
+		data.columns = clampi(int(source.columns), MIN_COLUMNS, MAX_COLUMNS)
+	if _is_number(source.get("attempts")):
+		data.attempts = clampi(int(source.attempts), 1, MAX_ATTEMPTS)
+	data.ball = data.clamp_point(Vector2(source.ball[0], source.ball[1]))
+	data.goal = data.clamp_point(Vector2(source.goal[0], source.goal[1]))
+	for entry: Variant in source.terrain:
+		if entry is Array and entry.size() == 3 and _is_number(entry[0]) and _is_number(entry[1]) \
+				and entry[2] in TERRAIN_KINDS:
+			data.set_terrain(Vector2i(int(entry[0]), int(entry[1])), entry[2])
+	for entry: Variant in source.objects:
+		if entry is Dictionary and entry.get("type") in OBJECTS and _is_number(entry.get("x")) \
+				and _is_number(entry.get("y")) and data.objects.size() < MAX_OBJECTS:
+			data.objects.append(data._read_object(entry))
+	return data
+
+
+static func new_object(type: String, position: Vector2) -> Dictionary:
+	var object := {type = type, x = position.x, y = position.y}
+	for key: String in ["range", "speed", "vertical"]:
+		if key in OBJECTS[type]:
+			object[key] = OBJECTS[type][key]
+	return object
+
+
+func to_json() -> String:
+	var cells := []
+	for cell: Vector2i in terrain:
+		cells.append([cell.x, cell.y, terrain[cell]])
+	cells.sort()
+	return JSON.stringify({
+		version = VERSION, name = name, background = background, columns = columns, attempts = attempts,
+		ball = [ball.x, ball.y], goal = [goal.x, goal.y], terrain = cells, objects = objects,
+	})
+
+
+func right() -> float:
+	return LEFT + columns * CELL
+
+
+## Área editável em pixels do mundo.
+func bounds() -> Rect2:
+	return Rect2(LEFT, TOP_ROW * CELL, columns * CELL, (BOTTOM_ROW - TOP_ROW + 1) * CELL)
+
+
+func clamp_point(point: Vector2) -> Vector2:
+	var area := bounds()
+	return point.clamp(area.position, area.end)
+
+
+func has_cell(cell: Vector2i) -> bool:
+	return bounds().has_point(Vector2(cell * CELL) + Vector2.ONE * CELL / 2.0)
+
+
+## Com `kind` vazio, apaga a célula.
+func set_terrain(cell: Vector2i, kind: String) -> void:
+	if kind.is_empty() or not has_cell(cell):
+		terrain.erase(cell)
+	else:
+		terrain[cell] = kind
+
+
+## Muda a largura. O que ficar de fora some, e a bola e o gol voltam para dentro.
+func resize(new_columns: int) -> void:
+	var old_columns := columns
+	columns = clampi(new_columns, MIN_COLUMNS, MAX_COLUMNS)
+	for cell: Vector2i in terrain.keys():
+		if not has_cell(cell):
+			terrain.erase(cell)
+	objects.assign(objects.filter(func(object: Dictionary) -> bool: return object.x <= right()))
+	ball.x = minf(ball.x, right() - CELL)
+	goal.x = minf(goal.x, right() - 2 * CELL)
+	fill_ground(old_columns)
+
+
+## Preenche o chão a partir da coluna dada.
+func fill_ground(from_column: int) -> void:
+	for column in range(from_column, columns):
+		for row in range(GROUND_ROW, BOTTOM_ROW + 1):
+			set_terrain(Vector2i(int(LEFT) / CELL + column, row), Terrain.BLOCK)
+
+
+func coin_count() -> int:
+	return objects.filter(func(object: Dictionary) -> bool: return object.type.begins_with("coin_")).size()
+
+
+## Explica por que a fase não pode ser jogada, ou devolve vazio se está tudo certo.
+func problem() -> String:
+	if terrain.has(cell_at(ball)):
+		return "A bola está dentro do terreno."
+	if ball.distance_to(goal) < 2 * CELL:
+		return "A bola está perto demais do gol."
+	return ""
+
+
+static func cell_at(point: Vector2) -> Vector2i:
+	return Vector2i((point / CELL).floor())
+
+
+func instantiate_object(object: Dictionary) -> Node2D:
+	var node: Node2D = load(OBJECTS[object.type].scene).instantiate()
+	node.position = Vector2(object.x, object.y)
+	if "range" in object:
+		var direction := Vector2.DOWN if object.vertical else Vector2.RIGHT
+		if object.type == "saw":
+			node.travel = direction * object.range
+			node.period = maxf(2.0 * object.range / object.speed, 0.1)
+		else:
+			node.axis = direction
+			node.reach = maxf(object.range / 2.0, 0.1)
+			node.speed = object.speed
+	return node
+
+
+## Trecho percorrido por um objeto que se move.
+static func path_of(object: Dictionary) -> PackedVector2Array:
+	var start := Vector2(object.x, object.y)
+	var direction := Vector2.DOWN if object.vertical else Vector2.RIGHT
+	if object.type != "saw":
+		start -= direction * object.range / 2.0
+	return [start, start + direction * object.range]
+
+
+func _read_object(entry: Dictionary) -> Dictionary:
+	var object := new_object(entry.type, clamp_point(Vector2(entry.x, entry.y)))
+	if "range" in object:
+		if _is_number(entry.get("range")):
+			object.range = clampf(entry.range, 0.0, MAX_RANGE)
+		if _is_number(entry.get("speed")):
+			object.speed = clampf(entry.speed, MIN_SPEED, MAX_SPEED)
+		if entry.get("vertical") is bool:
+			object.vertical = entry.vertical
+	return object
+
+
+static func _is_number(value: Variant) -> bool:
+	return (value is float or value is int) and is_finite(value)
+
+
+static func _is_point(value: Variant) -> bool:
+	return value is Array and value.size() == 2 and _is_number(value[0]) and _is_number(value[1])

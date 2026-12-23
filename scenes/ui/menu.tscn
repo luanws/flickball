@@ -133,9 +133,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -245.7
-offset_top = 153.825
+offset_top = 133.825
 offset_right = 245.7
-offset_bottom = 302.175
+offset_bottom = 282.175
 grow_horizontal = 2
 grow_vertical = 2
 texture_normal = ExtResource("5_button")
@@ -154,6 +154,36 @@ grow_vertical = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 90
 text = "Jogar"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EditorButton" type="TextureButton" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -190.0
+offset_top = 318.0
+offset_right = 190.0
+offset_bottom = 418.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("5_button")
+ignore_texture_size = true
+stretch_mode = 0
+script = ExtResource("6_tint_button")
+tint = Color(0.1417, 0.6672, 0.8585, 1)
+
+[node name="Text" type="Label" parent="EditorButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 50
+text = "Editor de fases"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -373,3 +403,4 @@ script = ExtResource("n_back_action")
 [connection signal="pressed" from="Settings/OptionsMask/Options/InfoButton" to="." method="_on_info_pressed"]
 [connection signal="pressed" from="InfoPanel/Panel/CloseButton" to="." method="_on_close_info_pressed"]
 [connection signal="requested" from="BackAction" to="." method="_on_back_requested"]
+[connection signal="pressed" from="EditorButton" to="." method="_on_editor_pressed"]

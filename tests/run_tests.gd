@@ -6,6 +6,7 @@ extends Node
 
 const FPS := 120
 const MENU := "res://scenes/ui/menu.tscn"
+const EDITOR := "res://scenes/editor/level_editor.tscn"
 const LEVEL_SELECT := "res://scenes/ui/level_select.tscn"
 const SHOP := "res://scenes/ui/shop.tscn"
 
@@ -17,6 +18,7 @@ func _ready() -> void:
 	var filters := OS.get_cmdline_user_args()
 	# Nunca mexe no progresso real do jogador.
 	Progress.save_path = "user://test_progress_%d.cfg" % OS.get_process_id()
+	LevelFiles.folder = "user://test_levels_%d" % OS.get_process_id()
 	# Sai do papel de cena atual para sobreviver às trocas de cena.
 	get_tree().current_scene = null
 	await get_tree().process_frame
@@ -33,6 +35,7 @@ func _ready() -> void:
 		ran += 1
 		print("%s %s" % ["ok    " if _failures == failures_before else "FALHOU", test])
 	_reset_progress()
+	DirAccess.remove_absolute(LevelFiles.folder)
 	print("%d testes, %d verificações, %d falhas" % [ran, _checks, _failures])
 	get_tree().quit(1 if _failures or ran == 0 else 0)
 
@@ -99,6 +102,107 @@ func test_narrow_screen_shows_whole_level() -> void:
 		_check(screen.has_point(to_screen * point), "%s aparece em 4:3: %s em %s" % [point, to_screen * point, screen])
 	window.size = old_size
 	await _seconds(0.1)
+
+
+func test_editor_places_and_undoes() -> void:
+	await _open(MENU)
+	await _click_control("EditorButton")
+	await _scene_change()
+	_check(_scene().name == "LevelEditor", "o menu abre o editor")
+	var editor := _scene()
+	editor._select_tool("saw")
+	await _click(_editor_point(Vector2(10, -110)))
+	_check(editor.data.objects.size() == 1, "clicar coloca a serra")
+	_check(Vector2(editor.data.objects[0].x, editor.data.objects[0].y) == Vector2(0, -100), "a serra encaixa na grade")
+	editor._select_tool("block")
+	_mouse_button(_editor_point(Vector2(-250, 50)), true)
+	for x in range(-250, 100, 50):
+		_mouse_motion(_editor_point(Vector2(x, 50)))
+	_mouse_button(_editor_point(Vector2(50, 50)), false)
+	var painted := range(-3, 1).all(func(x: int) -> bool: return editor.data.terrain.has(Vector2i(x, 0)))
+	_check(painted, "arrastar pinta o terreno")
+	_check(EditorSession.undo_history.size() == 3, "cada clique ou arrasto vira um passo do histórico")
+	editor._undo()
+	_check(not editor.data.terrain.has(Vector2i(0, 0)) and editor.data.objects.size() == 1, "desfazer tira só o terreno")
+	editor._redo()
+	_check(editor.data.terrain.has(Vector2i(0, 0)), "refazer devolve o terreno")
+	_mouse_button(_editor_point(Vector2(0, -100)), true, MOUSE_BUTTON_RIGHT)
+	_mouse_button(_editor_point(Vector2(0, -100)), false, MOUSE_BUTTON_RIGHT)
+	_check(editor.data.objects.is_empty(), "o botão direito apaga")
+
+
+func test_editor_selection() -> void:
+	await _open(EDITOR)
+	var editor := _scene()
+	editor._select_tool("crate")
+	await _click(_editor_point(Vector2(0, 250)))
+	editor._select_tool("skewer")
+	await _click(_editor_point(Vector2(200, 0)))
+	editor._select_tool("select")
+	_mouse_button(_editor_point(Vector2(0, 250)), true)
+	_mouse_motion(_editor_point(Vector2(100, 150)))
+	_mouse_button(_editor_point(Vector2(100, 150)), false)
+	_check(editor.data.objects[0].x == 100.0 and editor.data.objects[0].y == 150.0, "arrastar move a caixa")
+	_check(not editor.get_node("%ObjectCard").visible, "a caixa não tem percurso")
+	await _click(_editor_point(Vector2(200, 0)))
+	_check(editor.get_node("%ObjectCard").visible, "o espeto mostra o percurso")
+	editor.get_node("%RangeSpin").value = 400.0
+	_check(editor.data.objects[1].range == 400.0, "o campo muda o percurso")
+	_mouse_button(_editor_point(Vector2(-300, -300)), true)
+	_mouse_motion(_editor_point(Vector2(400, 260)))
+	_mouse_button(_editor_point(Vector2(400, 260)), false)
+	_check(editor.get_node("Canvas").selection.size() == 2, "arrastar no vazio seleciona a área")
+	editor._copy()
+	editor._paste(Vector2(-300, -200))
+	_check(editor.data.objects.size() == 4 and editor.data.objects[3].range == 400.0, "colar duplica com as opções")
+	editor._delete_selection()
+	_check(editor.data.objects.size() == 2, "apagar remove só o que foi colado")
+	editor._canvas.selection = [EditorCanvas.BALL, EditorCanvas.GOAL] as Array[int]
+	editor._delete_selection()
+	_check(editor.data.objects.size() == 2, "a bola e o gol não podem ser apagados")
+
+
+func test_editor_saves_plays_and_returns() -> void:
+	await _open(EDITOR)
+	var editor := _scene()
+	editor._select_tool("coin_gold")
+	await _click(_editor_point(Vector2(-300, 250)))
+	editor.get_node("%NameEdit").text = "Fase de Teste"
+	editor.get_node("%NameEdit").text_changed.emit("Fase de Teste")
+	_check(EditorSession.has_unsaved_changes(), "editar deixa mudanças pendentes")
+	await _click_control("Ui/Panel/Scroll/Cards/FileCard/Box/Buttons/SaveButton")
+	_check(LevelFiles.list().size() == 1 and not EditorSession.has_unsaved_changes(), "Salvar grava a fase")
+	var saved := LevelFiles.read(LevelFiles.list()[0])
+	_check(saved.name == "Fase de Teste" and saved.to_json() == editor.data.to_json(), "o arquivo guarda a fase inteira")
+	await _click_control("Ui/Panel/Scroll/Cards/FileCard/Box/Buttons/TestButton")
+	await _scene_change()
+	_check(_scene().name == "CustomLevel", "Testar abre a fase")
+	await _seconds(0.8)
+	var level := _scene() as Level
+	await _kick(level, 0.0, 0.7)
+	await _until(func() -> bool: return level.finished, 4.0)
+	_check(level.finished and level.earned_stars == 7, "a fase criada pode ser vencida com três estrelas")
+	_check(Progress.coins == 100 and Progress.total_stars() == 0, "fase criada não dá moedas nem estrelas")
+	await _seconds(1.5)
+	await _click_control("Hud/WinPanel/NextButton")
+	await _scene_change()
+	_check(_scene().name == "LevelEditor" and _scene().data.name == "Fase de Teste", "avançar volta ao editor com a fase")
+	_scene()._new_level()
+	_check(_scene().data.objects.is_empty(), "Nova começa do zero")
+	_scene()._show_open_dialog()
+	_scene()._open_selected()
+	_check(_scene().data.objects.size() == 1, "Abrir recupera a fase salva")
+
+
+func test_level_data_rejects_bad_files() -> void:
+	for text: String in ["", "oi", "[]", "{}", '{"version": 99, "ball": [0, 0], "goal": [1, 1], "terrain": [], "objects": []}',
+			'{"version": 1, "ball": "x", "goal": [1, 1], "terrain": [], "objects": []}']:
+		_check(LevelData.from_json(text) == null, "recusa %s" % text)
+	var data := LevelData.from_json('{"version": 1, "ball": [0, 99999], "goal": [500, 169], "columns": 900, "terrain": [[0, 3, "#"], [1], 7],'
+			+ '"objects": [{"type": "saw", "x": 0, "y": 0, "range": -5, "speed": 0}, {"type": "nada", "x": 0, "y": 0}, 3]}')
+	_check(data != null and data.columns == LevelData.MAX_COLUMNS and data.ball.y <= 500.0, "traz valores exagerados para o limite")
+	_check(data.terrain.size() == 1 and data.objects.size() == 1, "ignora itens desconhecidos")
+	_check(data.objects[0].speed >= LevelData.MIN_SPEED, "a velocidade nunca é zero")
 
 
 func test_shop_navigation() -> void:
@@ -431,17 +535,26 @@ func _click_control(path: String) -> void:
 
 
 func _click(screen_position: Vector2) -> void:
-	var motion := InputEventMouseMotion.new()
-	motion.position = screen_position
-	motion.global_position = screen_position
-	get_viewport().push_input(motion, true)
+	_mouse_motion(screen_position)
 	_mouse_button(screen_position, true)
 	_mouse_button(screen_position, false)
 
 
-func _mouse_button(screen_position: Vector2, pressed: bool) -> void:
+## Converte um ponto da fase aberta no editor para a tela.
+func _editor_point(point: Vector2) -> Vector2:
+	return get_viewport().get_canvas_transform() * point
+
+
+func _mouse_motion(screen_position: Vector2) -> void:
+	var event := InputEventMouseMotion.new()
+	event.position = screen_position
+	event.global_position = screen_position
+	get_viewport().push_input(event, true)
+
+
+func _mouse_button(screen_position: Vector2, pressed: bool, button := MOUSE_BUTTON_LEFT) -> void:
 	var event := InputEventMouseButton.new()
-	event.button_index = MOUSE_BUTTON_LEFT
+	event.button_index = button
 	event.pressed = pressed
 	event.position = screen_position
 	event.global_position = screen_position
@@ -469,6 +582,9 @@ func _until(condition: Callable, timeout: float) -> void:
 
 func _reset_progress() -> void:
 	DirAccess.remove_absolute(Progress.save_path)
+	for path in LevelFiles.list():
+		LevelFiles.remove(path)
+	EditorSession.data = null
 	Progress.reload()
 
 

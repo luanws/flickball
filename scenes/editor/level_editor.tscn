@@ -1,0 +1,350 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/editor/level_editor.gd" id="1_level_editor"]
+[ext_resource type="Script" path="res://scripts/editor/editor_canvas.gd" id="2_editor_canvas"]
+[ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/meadow.webp" id="3_meadow"]
+[ext_resource type="Script" path="res://scripts/backdrop.gd" id="4_backdrop"]
+[ext_resource type="Resource" path="res://assets/tiles/grass_tileset.tres" id="5_grass_tileset"]
+[ext_resource type="Script" path="res://scripts/editor/terrain.gd" id="6_terrain"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ball.png" id="7_ball"]
+[ext_resource type="PackedScene" path="res://scenes/objects/goal.tscn" id="8_goal"]
+[ext_resource type="Script" path="res://scripts/ui/back_action.gd" id="9_back_action"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1"]
+content_margin_left = 12
+content_margin_top = 8
+content_margin_right = 12
+content_margin_bottom = 8
+bg_color = Color(0.1, 0.13, 0.18, 0.96)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2"]
+content_margin_left = 14
+content_margin_top = 10
+content_margin_right = 14
+content_margin_bottom = 10
+bg_color = Color(0.17, 0.21, 0.28, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3"]
+content_margin_left = 8
+content_margin_top = 4
+content_margin_right = 8
+content_margin_bottom = 4
+bg_color = Color(0.25, 0.31, 0.41, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4"]
+content_margin_left = 8
+content_margin_top = 4
+content_margin_right = 8
+content_margin_bottom = 4
+bg_color = Color(0.32, 0.39, 0.51, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5"]
+content_margin_left = 8
+content_margin_top = 4
+content_margin_right = 8
+content_margin_bottom = 4
+bg_color = Color(0, 0.51, 0.8, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6"]
+content_margin_left = 8
+content_margin_top = 4
+content_margin_right = 8
+content_margin_bottom = 4
+bg_color = Color(0.2, 0.24, 0.3, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="Theme" id="Theme_7"]
+default_font_size = 26
+Button/colors/font_disabled_color = Color(1, 1, 1, 0.35)
+Button/styles/normal = SubResource("StyleBoxFlat_3")
+Button/styles/hover = SubResource("StyleBoxFlat_4")
+Button/styles/pressed = SubResource("StyleBoxFlat_5")
+Button/styles/hover_pressed = SubResource("StyleBoxFlat_5")
+Button/styles/disabled = SubResource("StyleBoxFlat_6")
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_2")
+
+[node name="LevelEditor" type="Node2D"]
+script = ExtResource("1_level_editor")
+
+[node name="Camera" type="Camera2D" parent="."]
+
+[node name="Canvas" type="Node2D" parent="."]
+script = ExtResource("2_editor_canvas")
+
+[node name="Background" type="Sprite2D" parent="Canvas"]
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("3_meadow")
+script = ExtResource("4_backdrop")
+
+[node name="Terrain" type="TileMapLayer" parent="Canvas"]
+scale = Vector2(0.1953125, 0.1953125)
+tile_set = ExtResource("5_grass_tileset")
+collision_enabled = false
+script = ExtResource("6_terrain")
+
+[node name="Objects" type="Node2D" parent="Canvas"]
+process_mode = 4
+
+[node name="Ball" type="Sprite2D" parent="Canvas"]
+texture = ExtResource("7_ball")
+
+[node name="Goal" parent="Canvas" instance=ExtResource("8_goal")]
+process_mode = 4
+
+[node name="Overlay" type="Node2D" parent="Canvas"]
+z_index = 5
+
+[node name="Ui" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="Ui"]
+unique_name_in_owner = true
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 470.0
+grow_vertical = 2
+theme = SubResource("Theme_7")
+theme_override_styles/panel = SubResource("StyleBoxFlat_1")
+
+[node name="Scroll" type="ScrollContainer" parent="Ui/Panel"]
+custom_minimum_size = Vector2(446, 0)
+horizontal_scroll_mode = 0
+
+[node name="Cards" type="VBoxContainer" parent="Ui/Panel/Scroll"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="FileCard" type="PanelContainer" parent="Ui/Panel/Scroll/Cards"]
+
+[node name="Box" type="VBoxContainer" parent="Ui/Panel/Scroll/Cards/FileCard"]
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Ui/Panel/Scroll/Cards/FileCard/Box"]
+theme_override_colors/font_color = Color(0.55, 0.78, 1, 1)
+text = "Editor de fases"
+
+[node name="Buttons" type="GridContainer" parent="Ui/Panel/Scroll/Cards/FileCard/Box"]
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 3
+
+[node name="NewButton" type="Button" parent="Ui/Panel/Scroll/Cards/FileCard/Box/Buttons"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+focus_mode = 0
+text = "Nova"
+
+[node name="OpenButton" type="Button" parent="Ui/Panel/Scroll/Cards/FileCard/Box/Buttons"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+focus_mode = 0
+text = "Abrir"
+
+[node name="SaveButton" type="Button" parent="Ui/Panel/Scroll/Cards/FileCard/Box/Buttons"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+focus_mode = 0
+text = "Salvar"
+
+[node name="UndoButton" type="Button" parent="Ui/Panel/Scroll/Cards/FileCard/Box/Buttons"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+focus_mode = 0
+text = "Desfazer"
+theme_override_font_sizes/font_size = 22
+
+[node name="RedoButton" type="Button" parent="Ui/Panel/Scroll/Cards/FileCard/Box/Buttons"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+focus_mode = 0
+text = "Refazer"
+theme_override_font_sizes/font_size = 22
+
+[node name="TestButton" type="Button" parent="Ui/Panel/Scroll/Cards/FileCard/Box/Buttons"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+focus_mode = 0
+text = "Testar"
+
+[node name="BackButton" type="Button" parent="Ui/Panel/Scroll/Cards/FileCard/Box"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+focus_mode = 0
+text = "Voltar ao menu"
+
+[node name="Status" type="Label" parent="Ui/Panel/Scroll/Cards/FileCard/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 22
+autowrap_mode = 2
+
+[node name="ToolCard" type="PanelContainer" parent="Ui/Panel/Scroll/Cards"]
+
+[node name="Box" type="VBoxContainer" parent="Ui/Panel/Scroll/Cards/ToolCard"]
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Ui/Panel/Scroll/Cards/ToolCard/Box"]
+theme_override_colors/font_color = Color(0.55, 0.78, 1, 1)
+text = "Ferramentas"
+
+[node name="ToolGrid" type="GridContainer" parent="Ui/Panel/Scroll/Cards/ToolCard/Box"]
+unique_name_in_owner = true
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 4
+
+[node name="View" type="HBoxContainer" parent="Ui/Panel/Scroll/Cards/ToolCard/Box"]
+theme_override_constants/separation = 8
+
+[node name="ZoomOutButton" type="Button" parent="Ui/Panel/Scroll/Cards/ToolCard/Box/View"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+focus_mode = 0
+text = "-"
+
+[node name="ZoomInButton" type="Button" parent="Ui/Panel/Scroll/Cards/ToolCard/Box/View"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+focus_mode = 0
+text = "+"
+
+[node name="FitButton" type="Button" parent="Ui/Panel/Scroll/Cards/ToolCard/Box/View"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 52)
+focus_mode = 0
+text = "Ajustar"
+
+[node name="ObjectCard" type="PanelContainer" parent="Ui/Panel/Scroll/Cards"]
+unique_name_in_owner = true
+
+[node name="Box" type="VBoxContainer" parent="Ui/Panel/Scroll/Cards/ObjectCard"]
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box"]
+theme_override_colors/font_color = Color(0.55, 0.78, 1, 1)
+text = "Objeto selecionado"
+
+[node name="Range" type="HBoxContainer" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box"]
+
+[node name="Label" type="Label" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box/Range"]
+size_flags_horizontal = 3
+text = "Percurso"
+
+[node name="RangeSpin" type="SpinBox" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box/Range"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 0)
+step = 10.0
+
+[node name="Speed" type="HBoxContainer" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box"]
+
+[node name="Label" type="Label" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box/Speed"]
+size_flags_horizontal = 3
+text = "Velocidade"
+
+[node name="SpeedSpin" type="SpinBox" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box/Speed"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 0)
+step = 10.0
+
+[node name="VerticalCheck" type="CheckBox" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box"]
+unique_name_in_owner = true
+text = "Move na vertical"
+
+[node name="LevelCard" type="PanelContainer" parent="Ui/Panel/Scroll/Cards"]
+
+[node name="Box" type="VBoxContainer" parent="Ui/Panel/Scroll/Cards/LevelCard"]
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Ui/Panel/Scroll/Cards/LevelCard/Box"]
+theme_override_colors/font_color = Color(0.55, 0.78, 1, 1)
+text = "Fase"
+
+[node name="NameEdit" type="LineEdit" parent="Ui/Panel/Scroll/Cards/LevelCard/Box"]
+unique_name_in_owner = true
+placeholder_text = "Nome da fase"
+
+[node name="BackgroundOption" type="OptionButton" parent="Ui/Panel/Scroll/Cards/LevelCard/Box"]
+unique_name_in_owner = true
+
+[node name="Columns" type="HBoxContainer" parent="Ui/Panel/Scroll/Cards/LevelCard/Box"]
+
+[node name="Label" type="Label" parent="Ui/Panel/Scroll/Cards/LevelCard/Box/Columns"]
+size_flags_horizontal = 3
+text = "Largura"
+
+[node name="ColumnsSpin" type="SpinBox" parent="Ui/Panel/Scroll/Cards/LevelCard/Box/Columns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 0)
+
+[node name="Attempts" type="HBoxContainer" parent="Ui/Panel/Scroll/Cards/LevelCard/Box"]
+
+[node name="Label" type="Label" parent="Ui/Panel/Scroll/Cards/LevelCard/Box/Attempts"]
+size_flags_horizontal = 3
+text = "Tentativas"
+
+[node name="AttemptsSpin" type="SpinBox" parent="Ui/Panel/Scroll/Cards/LevelCard/Box/Attempts"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 0)
+min_value = 1.0
+value = 1.0
+
+[node name="ConfirmDialog" type="ConfirmationDialog" parent="Ui"]
+unique_name_in_owner = true
+title = "Confirmar"
+initial_position = 2
+size = Vector2i(760, 240)
+theme = SubResource("Theme_7")
+dialog_autowrap = true
+
+[node name="OpenDialog" type="ConfirmationDialog" parent="Ui"]
+unique_name_in_owner = true
+title = "Minhas fases"
+initial_position = 2
+size = Vector2i(760, 620)
+ok_button_text = "Abrir"
+theme = SubResource("Theme_7")
+
+[node name="LevelList" type="ItemList" parent="Ui/OpenDialog"]
+unique_name_in_owner = true
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 752.0
+offset_bottom = 560.0
+
+[node name="BackAction" type="Node" parent="."]
+script = ExtResource("9_back_action")
+
+[connection signal="requested" from="BackAction" to="." method="_on_back_requested"]

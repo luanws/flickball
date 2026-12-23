@@ -1,8 +1,6 @@
 extends CanvasLayer
 ## Barra superior e painéis de vitória, derrota e pausa de uma fase.
 
-const MENU_SCENE := "res://scenes/ui/menu.tscn"
-const LEVEL_SELECT_SCENE := "res://scenes/ui/level_select.tscn"
 const PANEL_DROP := 572.0
 const PANEL_TIME := 0.5
 ## Espera antes do painel final, para dar tempo de ver o gol ou a última bola.
@@ -32,7 +30,7 @@ func _finish(panel: Control, delay: float) -> void:
 	await get_tree().create_timer(delay).timeout
 	_open(panel)
 	if panel == _win_panel:
-		_stars.show_stars(Progress.stars(_level.number), true)
+		_stars.show_stars(_level.earned_stars, true)
 
 
 func _open(panel: Control) -> void:
@@ -69,18 +67,15 @@ func _on_back_requested() -> void:
 
 
 func _on_restart_pressed() -> void:
-	_go_to(Progress.level_path(_level.number))
+	_go_to(_level.restart_scene())
 
 
 func _on_next_pressed() -> void:
-	if _level.number < Progress.LEVEL_COUNT:
-		_go_to(Progress.level_path(_level.number + 1))
-	else:
-		_go_to(LEVEL_SELECT_SCENE)
+	_go_to(_level.next_scene())
 
 
 func _on_menu_pressed() -> void:
-	_go_to(MENU_SCENE)
+	_go_to(_level.menu_scene())
 
 
 func _go_to(scene_path: String) -> void:

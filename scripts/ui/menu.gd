@@ -21,6 +21,10 @@ func _on_play_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/ui/level_select.tscn")
 
 
+func _on_editor_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/editor/level_editor.tscn")
+
+
 func _on_info_pressed() -> void:
 	_info_panel.show()
 
