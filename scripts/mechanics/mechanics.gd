@@ -172,6 +172,8 @@ const ALL := {
 	"waterfall": {name = "Cachoeira", world = "jungle", script = "wind", kind = "waterfall", flow_sprite = "waterfall",
 		flow_alpha = 0.8, size = Vector2(150, 40), width = 160.0, force = 2600.0, range = 500.0, angle = 270.0,
 		color = Color(0.85, 0.95, 1.0, 0.8)},
+	"totem": {name = "Totem giratório", world = "jungle", script = "totem", kind = "totem", sprite = "totem",
+		size = Vector2(300, 63), angle = 45.0},
 	"macaw": {name = "Arara brava", world = "jungle", script = "patrol", kind = "patrol", sprite = "macaw",
 		size = Vector2(140, 120), faces = true, range = 250.0, speed = 250.0, vertical = true,
 		from_start = true, mover = true},
