@@ -801,7 +801,7 @@ func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
 		_check(count == 0 or count >= 4, "%s tem ao menos quatro mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 99, "são 98 mecânicas e o botão")
+	_check(Mechanics.ALL.size() == 100, "são 99 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -1759,6 +1759,22 @@ func test_mechanic_geyser() -> void:
 	await _until(func() -> bool: return geyser.is_blowing(), 3.0)
 	await _shoot(level, Vector2(100, 200), Vector2.ZERO, 0.4)
 	_check(level.ball.position.y < 0.0, "o gêiser lança a bola")
+
+
+func test_mechanic_vent() -> void:
+	var level := await _open_mechanic("vent", Vector2(100, 262))
+	var vent: Mechanic = level.get_node("Vent")
+	await _shoot(level, Vector2(100, 0), Vector2.ZERO, 0.4)
+	_check(not vent.is_blowing() and level.ball.linear_velocity.y > 100.0, "o gêiser espera o toque")
+	await _click(Vector2(400, 300))
+	await _seconds(0.2)
+	_check(vent.is_blowing() and level.ball.linear_velocity.y < -500.0, "o toque solta o jato")
+	await _seconds(0.4)
+	await _click(Vector2(400, 300))
+	_check(not vent.is_blowing(), "ele precisa de um tempo entre os jatos")
+	await _seconds(0.5)
+	await _click(Vector2(400, 300))
+	_check(vent.is_blowing(), "e depois funciona de novo")
 
 
 func test_mechanic_lava() -> void:
