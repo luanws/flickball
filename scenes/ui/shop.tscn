@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/stadium.webp" id="n_stadium"]
 [ext_resource type="Script" path="res://scripts/ui/back_action.gd" id="n_back_action"]
 [ext_resource type="Texture2D" path="res://assets/ui/icon_resume.png" id="n_arrow"]
+[ext_resource type="Texture2D" path="res://assets/ui/button.png" id="n_button"]
 
 [node name="Shop" type="Control"]
 layout_mode = 3
@@ -45,6 +46,64 @@ offset_top = 25
 offset_right = 115
 offset_bottom = 103
 scale = Vector2(1.27, 1.27)
+
+[node name="BallsTab" type="TextureButton" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -870.0
+offset_top = 20.0
+offset_right = -555.0
+offset_bottom = 133.0
+texture_normal = ExtResource("n_button")
+ignore_texture_size = true
+stretch_mode = 0
+script = ExtResource("5_tint_button")
+tint = Color(0.1417, 0.6672, 0.8585, 1)
+
+[node name="Text" type="Label" parent="BallsTab"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 68
+text = "Bolas"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TrailsTab" type="TextureButton" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -525.0
+offset_top = 20.0
+offset_right = -210.0
+offset_bottom = 133.0
+texture_normal = ExtResource("n_button")
+ignore_texture_size = true
+stretch_mode = 0
+script = ExtResource("5_tint_button")
+tint = Color(0.1417, 0.6672, 0.8585, 1)
+
+[node name="Text" type="Label" parent="TrailsTab"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 68
+text = "Rastros"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Grid" type="GridContainer" parent="."]
 unique_name_in_owner = true
@@ -145,6 +204,8 @@ tint = Color(0.8118, 0, 0.1961, 1)
 script = ExtResource("n_back_action")
 
 [connection signal="pressed" from="BackButton" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="BallsTab" to="." method="_show_kind" binds= [&"ball"]]
+[connection signal="pressed" from="TrailsTab" to="." method="_show_kind" binds= [&"trail"]]
 [connection signal="requested" from="BackAction" to="." method="_on_back_pressed"]
 [connection signal="pressed" from="PreviousButton" to="." method="_on_previous_pressed"]
 [connection signal="pressed" from="NextButton" to="." method="_on_next_pressed"]

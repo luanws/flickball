@@ -672,9 +672,9 @@ func test_shop_pages() -> void:
 	var seen := []
 	for page in 10:
 		for card: ShopCard in _scene().get_node("%Grid").get_children():
-			seen.append(card.ball_id)
+			seen.append(card.item_id)
 			var texture: Texture2D = card.get_node("%Ball").texture
-			_check(texture == BallSkins.texture(card.ball_id) and texture.get_width() >= 256, "%s tem desenho próprio" % card.ball_id)
+			_check(texture == BallSkins.texture(card.item_id) and texture.get_width() >= 256, "%s tem desenho próprio" % card.item_id)
 			var title: Label = card.get_node("%Title")
 			_check(title.get_minimum_size().x <= 262.0, "o nome %s cabe no cartão" % title.text)
 		if page < 9:
@@ -685,31 +685,32 @@ func test_shop_pages() -> void:
 	_check(_scene().get_node("%PageLabel").text == "81 a 90", "a seta volta uma página")
 
 
-## Todas as moedas e estrelas do jogo precisam pagar todas as bolas.
-func test_all_balls_are_affordable() -> void:
+## Todas as moedas e estrelas do jogo precisam pagar todas as bolas e rastros.
+func test_whole_shop_is_affordable() -> void:
 	var income := Progress.INITIAL_COINS + Progress.LEVEL_COUNT * 3 * Progress.STAR_REWARD
 	for number in range(1, Progress.LEVEL_COUNT + 1):
 		for object in LevelFiles.read(Level.data_path(number)).objects:
 			if object.type.begins_with("coin_"):
 				income += {"coin_gold": 100, "coin_silver": 50, "coin_bronze": 10}[object.type]
 	var total := 0
-	for id: String in BallSkins.ALL:
-		total += BallSkins.ALL[id].price
-	_check(total <= income, "as bolas custam %d e o jogo paga %d" % [total, income])
+	for items: Dictionary in Progress.SHOP_ITEMS.values():
+		for id: String in items:
+			total += items[id].price
+	_check(total <= income, "a loja custa %d e o jogo paga %d" % [total, income])
 
 
 func test_buy_and_use_ball() -> void:
 	Progress.coins = 200
 	await _open(SHOP)
-	await _show_ball("gold")
+	await _show_item(&"ball", "gold")
 	await _click_control("Grid/gold")
 	await _click_control("Grid/gold")
-	_check(Progress.coins == 200 and not Progress.is_ball_owned("gold"), "sem moedas suficientes não compra")
-	await _show_ball("brazil")
+	_check(Progress.coins == 200 and not Progress.is_owned(&"ball", "gold"), "sem moedas suficientes não compra")
+	await _show_item(&"ball", "brazil")
 	await _click_control("Grid/brazil")
-	_check(not Progress.is_ball_owned("brazil"), "o primeiro toque só pede confirmação")
+	_check(not Progress.is_owned(&"ball", "brazil"), "o primeiro toque só pede confirmação")
 	await _click_control("Grid/brazil")
-	_check(Progress.is_ball_owned("brazil") and Progress.coins == 50, "o segundo toque compra e desconta")
+	_check(Progress.is_owned(&"ball", "brazil") and Progress.coins == 50, "o segundo toque compra e desconta")
 	_check(Progress.ball == "brazil", "a bola comprada passa a ser usada")
 	_check(_scene().get_node("Coins/Amount").text == "50", "a loja mostra o novo saldo")
 	Progress.reload()
@@ -717,12 +718,83 @@ func test_buy_and_use_ball() -> void:
 	_check(level.ball.get_node("Sprite").texture == BallSkins.texture("brazil"), "a fase usa a bola comprada")
 	await _open(SHOP)
 	_check(_scene().get_node("%Grid").has_node("brazil"), "a loja abre na página da bola em uso")
-	await _show_ball("classic")
+	await _show_item(&"ball", "classic")
 	await _click_control("Grid/classic")
 	_check(Progress.ball == "classic" and Progress.coins == 50, "voltar para a clássica é grátis")
-	await _show_ball("brazil")
+	await _show_item(&"ball", "brazil")
 	await _click_control("Grid/brazil")
 	_check(Progress.ball == "brazil" and Progress.coins == 50, "bola comprada não é cobrada de novo")
+
+
+func test_trail_pages() -> void:
+	await _open(SHOP)
+	await _click_control("TrailsTab")
+	await get_tree().process_frame
+	_check(BallTrails.ALL.size() == 100, "a loja tem 100 rastros")
+	var seen := []
+	var names := {}
+	var looks := {}
+	for page in 10:
+		for card: ShopCard in _scene().get_node("%Grid").get_children():
+			seen.append(card.item_id)
+			names[card.get_node("%Title").text] = true
+			var material: ShaderMaterial = card.get_node("%Trail").material
+			looks[[material.get_shader_parameter(&"style"), material.get_shader_parameter(&"palette")]] = true
+			_check(card.get_node("%Title").get_minimum_size().x <= 262.0, "o nome %s cabe no cartão" % card.item_id)
+			var ball: Control = card.get_node("%Ball")
+			var gap := (ball.position + ball.size / 2.0).distance_to(card.get_node("%Trail").get_point_position(0))
+			_check(gap < 1.0, "o rastro %s sai do centro da bola" % card.item_id)
+		if page < 9:
+			await _click_control("NextButton")
+	_check(seen == BallTrails.ALL.keys(), "as páginas mostram todos os rastros, sem repetir")
+	_check(names.size() == 100 and looks.size() == 100, "cada rastro tem nome e desenho próprios")
+	_check(not _scene().get_node("%NextButton").visible, "a última página não avança")
+
+
+func test_buy_and_use_trail() -> void:
+	Progress.coins = 200
+	await _open(SHOP)
+	await _click_control("TrailsTab")
+	await _show_item(&"trail", "galaxy")
+	await _click_control("Grid/galaxy")
+	await _click_control("Grid/galaxy")
+	_check(Progress.coins == 200 and not Progress.is_owned(&"trail", "galaxy"), "sem moedas suficientes não compra")
+	await _show_item(&"trail", "hearts")
+	await _click_control("Grid/hearts")
+	_check(not Progress.is_owned(&"trail", "hearts"), "o primeiro toque só pede confirmação")
+	await _click_control("Grid/hearts")
+	_check(Progress.is_owned(&"trail", "hearts") and Progress.coins == 50, "o segundo toque compra e desconta")
+	Progress.reload()
+	_check(Progress.trail == "hearts" and Progress.ball == "classic", "o rastro fica salvo e a bola não muda")
+	var level := await _open_level(1)
+	var style: int = level.ball.get_node("Trail").material.get_shader_parameter(&"style")
+	_check(BallTrails.STYLES.keys()[style] == "hearts", "a fase usa o rastro comprado")
+	await _open(SHOP)
+	await _click_control("TrailsTab")
+	_check(_scene().get_node("%Grid").has_node("hearts"), "a aba abre na página do rastro em uso")
+	await _show_item(&"trail", "classic")
+	await _click_control("Grid/classic")
+	_check(Progress.trail == "classic" and Progress.coins == 50, "voltar para o clássico é grátis")
+	await _show_item(&"trail", "hearts")
+	await _click_control("Grid/hearts")
+	_check(Progress.trail == "hearts" and Progress.coins == 50, "rastro comprado não é cobrado de novo")
+	await _click_control("BallsTab")
+	_check(_scene().get_node("%Grid").has_node("portugal"), "a outra aba volta para as bolas")
+
+
+## Quem ganhou estrelas quando elas valiam menos recebe a diferença, uma vez só.
+func test_old_stars_are_paid() -> void:
+	Progress.earn_stars(1, 7)
+	_check(Progress.coins == Progress.INITIAL_COINS + 3 * Progress.STAR_REWARD, "estrela nova já paga o valor atual")
+	Progress.reload()
+	_check(Progress.coins == Progress.INITIAL_COINS + 3 * Progress.STAR_REWARD, "e não é paga de novo")
+	var old := ConfigFile.new()
+	old.set_value("player", "coins", 40)
+	old.set_value("stars", "1", 7)
+	old.save(Progress.save_path)
+	Progress.reload()
+	Progress.reload()
+	_check(Progress.coins == 40 + 3 * (Progress.STAR_REWARD - Progress.OLD_STAR_REWARD), "o progresso antigo recebe a diferença uma vez")
 
 
 func test_mechanics_table() -> void:
@@ -1540,8 +1612,8 @@ func _shoot(level: Level, from: Vector2, velocity: Vector2, wait: float) -> void
 	await _seconds(wait)
 
 
-func _show_ball(id: String) -> void:
-	_scene()._show_page(BallSkins.ALL.keys().find(id) / 10)
+func _show_item(kind: StringName, id: String) -> void:
+	_scene()._show_page(Progress.SHOP_ITEMS[kind].keys().find(id) / 10)
 	await get_tree().process_frame
 
 

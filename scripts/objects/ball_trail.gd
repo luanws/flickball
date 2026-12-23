@@ -1,6 +1,6 @@
 class_name BallTrail
 extends Line2D
-## Rastro luminoso da bola, que cresce com a velocidade e solta faíscas.
+## Rastro da bola, do tipo escolhido na loja, que cresce com a velocidade e solta faíscas.
 
 const DURATION := 0.28
 ## Velocidades em que o rastro começa a aparecer e em que chega ao máximo.
@@ -16,6 +16,7 @@ var intensity := 0.0
 var _times: PackedFloat64Array = []
 var _clock := 0.0
 var _last_head := Vector2.INF
+var _travelled := 0.0
 
 @onready var _full_width := width
 @onready var _sparks: CPUParticles2D = $Sparks
@@ -23,6 +24,8 @@ var _last_head := Vector2.INF
 
 func _ready() -> void:
 	modulate.a = 0.0
+	BallTrails.apply(self, Progress.trail)
+	BallTrails.apply_sparks(_sparks, Progress.trail)
 
 
 ## Leva a ponta do rastro até a bola. O tamanho acompanha o crescimento dela.
@@ -30,15 +33,19 @@ func follow(head: Vector2, size: float, delta: float) -> void:
 	if delta <= 0.0:
 		return
 	_clock += delta
+	if get_point_count() > 0:
+		_travelled += head.distance_to(get_point_position(0))
 	_add_head(head)
 	while _times.size() > 1 and _clock - _times[-1] > DURATION:
 		_times.remove_at(_times.size() - 1)
 		remove_point(get_point_count() - 1)
 
-	var speed := _length() / maxf(_clock - _times[-1], delta)
+	var length := _length()
+	var speed := length / maxf(_clock - _times[-1], delta)
 	intensity = move_toward(intensity, smoothstep(MIN_SPEED, FULL_SPEED, speed), FADE_SPEED * delta)
 	modulate.a = minf(intensity * 1.6, 1.0)
 	width = _full_width * size * lerpf(0.6, 1.0, intensity)
+	BallTrails.move(self, _travelled, length)
 	_sparks.position = head
 	_sparks.emitting = intensity > 0.35
 
