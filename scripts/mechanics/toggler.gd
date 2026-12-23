@@ -26,6 +26,7 @@ func _build() -> void:
 			_guard = add_zone(dome)
 			_sprite = add_sprite(info.sprite, size)
 			_closed_sprite = add_sprite("parasol_closed", Vector2(46.0, size.y))
+			_closed_sprite.visible = false
 		"traffic":
 			_body = add_solid(box(size))
 			_guard = add_zone(box(size))
