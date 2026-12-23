@@ -98,6 +98,10 @@ func level() -> Level:
 	return get_parent() as Level
 
 
+func goal() -> Goal:
+	return level().get_node("Goal")
+
+
 func current_ball() -> Ball:
 	var parent := level()
 	if parent and is_instance_valid(parent.ball) and not parent.ball.is_queued_for_deletion():

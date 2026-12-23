@@ -711,7 +711,7 @@ func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
 		_check(count == 0 or count >= 4, "%s tem ao menos quatro mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 82, "são 81 mecânicas e o botão")
+	_check(Mechanics.ALL.size() == 83, "são 82 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -919,6 +919,28 @@ func test_mechanic_gate() -> void:
 	_check(level.get_node("Gate")._open and not level.get_node("Gate2")._open, "o botão abre só o portão da ligação dele")
 	await _shoot(level, Vector2(100, 240), Vector2(700, 0), 0.4)
 	_check(level.ball.position.x > 300.0, "o portão aberto deixa passar")
+
+
+func test_mechanic_key() -> void:
+	var data := LevelData.create_empty()
+	for x in [0, 300]:
+		data.objects.append(LevelData.new_object("key", Vector2(x, 0)))
+	var level := await _open_custom(data)
+	var goal: Goal = level.get_node("Goal")
+	_check(goal.is_locked(), "a fase com chave começa com o gol trancado")
+	await _shoot(level, Vector2(400, 200), Vector2(900, 0), 0.5)
+	_check(not level.finished and level.ball.position.x < 650.0, "o gol trancado devolve a bola")
+	await _shoot(level, Vector2(-150, 0), Vector2(1000, 0), 0.2)
+	_check(goal.is_locked(), "falta uma chave")
+	await _shoot(level, Vector2(150, 0), Vector2(1000, 0), 0.2)
+	_check(not goal.is_locked(), "a última chave abre o gol")
+	level.ball.die()
+	await _seconds(0.8)
+	_check(goal.is_locked() and level.get_node("Key")._sprite.modulate.a == 1.0, "a bola nova precisa pegar as chaves de novo")
+	await _shoot(level, Vector2(-150, 0), Vector2(1000, 0), 0.2)
+	await _shoot(level, Vector2(150, 0), Vector2(1000, 0), 0.2)
+	await _shoot(level, Vector2(400, 200), Vector2(900, 0), 0.5)
+	_check(level.finished, "com as chaves, o gol vale")
 
 
 func test_mechanic_cart() -> void:
