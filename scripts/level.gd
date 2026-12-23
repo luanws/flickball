@@ -36,6 +36,7 @@ var earned_stars := 0
 var _camera_offset := 0.0
 var _first_attempts := 0
 var _shake := 0.0
+var _stops := 0
 var _coins: Array[String] = []
 
 @onready var _spawn: Marker2D = $BallSpawn
@@ -99,6 +100,23 @@ func menu_scene() -> String:
 ## Treme a câmera por um instante. A força é o deslocamento máximo em pixels.
 func shake(strength: float) -> void:
 	_shake = maxf(_shake, strength)
+
+
+## Congela serras, espetos e mecânicas que se movem por um tempo.
+func stop_obstacles(duration: float) -> void:
+	_set_obstacles_running(false)
+	_stops += 1
+	var stop := _stops
+	await get_tree().create_timer(duration, false, true).timeout
+	# Se houve outra parada no meio, é ela que decide a hora de voltar.
+	if stop == _stops:
+		_set_obstacles_running(true)
+
+
+func _set_obstacles_running(running: bool) -> void:
+	for node in get_children():
+		if node.is_in_group(Mechanic.MOVERS):
+			node.set_physics_process(running)
 
 
 func _level_number() -> int:

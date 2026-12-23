@@ -11,6 +11,7 @@ const FULL_POWER_DISTANCE := 200.0
 ## Abaixo desta fração da força máxima o chute é cancelado.
 const MIN_POWER := 0.1
 const TRAIL_TIME := 0.2
+const MAX_GROWTH := 1.5
 ## Mudança de velocidade a partir da qual a batida faz som e a que toca no volume máximo.
 const MIN_IMPACT := 120.0
 const LOUD_IMPACT := 1200.0
@@ -25,6 +26,8 @@ var kicked := false
 var immortal := false
 var power := 0.0
 var aim_angle := 0.0
+## Quem segura a bola agora, como a teia ou o carrinho, ou null.
+var holder: Node2D
 
 var _spawned := false
 var _aiming := false
@@ -33,6 +36,11 @@ var _pointer := Vector2.ZERO
 var _trail_times: PackedFloat64Array = []
 var _clock := 0.0
 var _last_velocity := Vector2.ZERO
+## Batidas em mecânicas, resolvidas no passo seguinte da física: [mecânica, velocidade antes da batida].
+var _hits: Array[Array] = []
+var _growth := 1.0
+## Destino e velocidade de um salto por portal ainda não feito.
+var _jump := []
 
 @onready var _sprite: Sprite2D = $Sprite
 @onready var _arrow: Node2D = $Arrow
@@ -64,6 +72,10 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	for hit in _hits:
+		if is_instance_valid(hit[0]) and holder == null:
+			hit[0].ball_hit(self, hit[1])
+	_hits.clear()
 	_last_velocity = linear_velocity
 
 
@@ -97,6 +109,61 @@ func die() -> void:
 	died.emit()
 
 
+## Para a bola nas mãos de uma mecânica, que passa a movê-la.
+func hold(by: Node2D) -> void:
+	holder = by
+	freeze = true
+	linear_velocity = Vector2.ZERO
+	angular_velocity = 0.0
+	_hits.clear()
+
+
+func release(velocity: Vector2) -> void:
+	holder = null
+	freeze = false
+	linear_velocity = velocity
+	_last_velocity = velocity
+
+
+## Prende a bola onde ela está, pronta para outro chute.
+func stick() -> void:
+	hold(null)
+	kicked = false
+
+
+## Leva a bola a outro ponto no próximo passo da física, que é quando o motor aceita a mudança.
+func teleport(target: Vector2, velocity: Vector2) -> void:
+	_jump = [target, velocity]
+	sleeping = false
+	_hits.clear()
+
+
+func _integrate_forces(state: PhysicsDirectBodyState2D) -> void:
+	if _jump.is_empty():
+		return
+	state.transform.origin = _jump[0]
+	state.linear_velocity = _jump[1]
+	_last_velocity = _jump[1]
+	_jump = []
+	_trail.clear_points()
+	_trail_times.clear()
+
+
+## Cresce e pesa mais, até um limite, enquanto rola na neve.
+func grow(amount: float) -> void:
+	var before := _growth
+	_growth = minf(_growth + amount, MAX_GROWTH)
+	if _growth == before:
+		return
+	_sprite.scale *= _growth / before
+	var shape: CollisionShape2D = $Shape
+	if before == 1.0:
+		shape.shape = shape.shape.duplicate()
+	shape.shape.radius = RADIUS * _growth
+	mass = _growth * _growth
+	_sprite.modulate = Color.WHITE.lerp(Color(1.5, 1.6, 1.8), (_growth - 1.0) / (MAX_GROWTH - 1.0))
+
+
 func is_aiming() -> bool:
 	return _aiming
 
@@ -118,7 +185,7 @@ func _update_aim() -> void:
 	var texture_size := _arrow_fill.texture.get_size()
 	_arrow_fill.region_rect = Rect2(0.0, 0.0, texture_size.x * power, texture_size.y)
 	if power > MIN_POWER:
-		_preview.show_path(global_position, _kick_velocity())
+		_preview.show_path(global_position, _kick_velocity(), gravity_scale)
 	else:
 		_preview.clear()
 
@@ -134,6 +201,7 @@ func _release_aim() -> void:
 
 func _kick() -> void:
 	kicked = true
+	freeze = false
 	apply_central_impulse(_kick_velocity() * mass)
 	Audio.play(kick_sound)
 
@@ -142,7 +210,10 @@ func _kick_velocity() -> Vector2:
 	return Vector2.from_angle(aim_angle) * power * max_kick_speed
 
 
-func _on_body_entered(_body: Node) -> void:
+func _on_body_entered(body: Node) -> void:
+	var mechanic := Mechanic.of(body)
+	if kicked and mechanic:
+		_hits.append([mechanic, _last_velocity])
 	var impact := (linear_velocity - _last_velocity).length()
 	if kicked and impact > MIN_IMPACT:
 		Audio.play(bounce_sound, linear_to_db(minf(impact / LOUD_IMPACT, 1.0)), randf_range(0.92, 1.08))

@@ -1,0 +1,226 @@
+class_name Mechanic
+extends Node2D
+## Base das mecânicas dos mundos. Cada uma monta os próprios desenhos e colisões em `_build`
+## e age em `_step`, que roda a cada passo da física.
+
+## A bola usou a mecânica.
+signal used
+
+const SPRITES := "res://assets/sprites/mechanics/%s.webp"
+const FRICTION := 0.4
+const WORLD_LAYER := 1
+const BALL_LAYER := 2
+const MAX_BALL_SPEED := 2200.0
+const HIT_SOUND := preload("res://assets/audio/bounce.wav")
+const THROW_SOUND := preload("res://assets/audio/kick.wav")
+## Obstáculos que o gongo consegue parar.
+const MOVERS := &"movers"
+
+## Entrada desta mecânica em Mechanics.ALL.
+var info := {}
+var size := Vector2.ZERO
+var reach := 0.0
+var speed := 0.0
+var axis := Vector2.RIGHT
+## Direção de quem empurra ou arremessa. 0 grau é para a direita e 90 é para cima.
+var direction := Vector2.UP
+var link := 1
+var time := 0.0
+
+var _seen_ball: Ball
+var _lock := 0.0
+
+
+## Lê as opções do objeto da fase. Precisa vir antes de entrar na cena.
+func setup(object: Dictionary, object_info: Dictionary) -> void:
+	info = object_info
+	size = info.size
+	reach = object.get("range", 0.0)
+	speed = object.get("speed", 0.0)
+	axis = Vector2.DOWN if object.get("vertical", false) else Vector2.RIGHT
+	direction = Vector2.from_angle(-deg_to_rad(object.get("angle", 90.0)))
+	link = int(object.get("link", 1))
+	name = String(object.type).to_pascal_case()
+
+
+func _ready() -> void:
+	if info.get("mover", false):
+		add_to_group(MOVERS)
+	_build()
+
+
+func _physics_process(delta: float) -> void:
+	time += delta
+	_lock = maxf(_lock - delta, 0.0)
+	var ball := current_ball()
+	if ball != _seen_ball:
+		_seen_ball = ball
+		_on_new_ball()
+	_step(delta, ball if ball and ball.kicked else null)
+
+
+## Monta desenhos e colisões.
+func _build() -> void:
+	pass
+
+
+## Um passo da física. `ball` é null enquanto não há bola em jogo.
+func _step(_delta: float, _ball: Ball) -> void:
+	pass
+
+
+## Surgiu outra bola: hora de esquecer o que valia só para a anterior.
+func _on_new_ball() -> void:
+	pass
+
+
+## A bola bateu em um corpo desta mecânica. `velocity` é a velocidade de antes da batida.
+func ball_hit(_ball: Ball, _velocity: Vector2) -> void:
+	pass
+
+
+## Um botão com a mesma ligação foi apertado.
+func open() -> void:
+	pass
+
+
+func level() -> Level:
+	return get_parent() as Level
+
+
+func current_ball() -> Ball:
+	var parent := level()
+	if parent and is_instance_valid(parent.ball) and not parent.ball.is_queued_for_deletion():
+		return parent.ball
+	return null
+
+
+## Mecânica dona de um corpo, ou null.
+static func of(body: Node) -> Mechanic:
+	return body.get_meta(&"mechanic") if body.has_meta(&"mechanic") else null
+
+
+#region Peças
+
+func add_sprite(file: String, area: Vector2, parent: Node = self, at := Vector2.ZERO) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.texture = load(SPRITES % file)
+	sprite.scale = area / sprite.texture.get_size()
+	sprite.position = at
+	parent.add_child(sprite)
+	return sprite
+
+
+## Corpo sólido. Os que se mexem precisam ser `moving` para empurrarem a bola.
+func add_solid(shape: Shape2D, moving := false, at := Vector2.ZERO, friction := FRICTION) -> StaticBody2D:
+	var body: StaticBody2D = AnimatableBody2D.new() if moving else StaticBody2D.new()
+	body.collision_layer = WORLD_LAYER
+	body.collision_mask = WORLD_LAYER | BALL_LAYER
+	body.physics_material_override = PhysicsMaterial.new()
+	body.physics_material_override.friction = friction
+	body.position = at
+	body.set_meta(&"mechanic", self)
+	add_shape(body, shape)
+	add_child(body)
+	return body
+
+
+## Área que enxerga a bola e, se pedido, os outros corpos.
+func add_zone(shape: Shape2D, at := Vector2.ZERO, mask := BALL_LAYER) -> Area2D:
+	var area := Area2D.new()
+	area.collision_layer = 0
+	area.collision_mask = mask
+	area.position = at
+	add_shape(area, shape)
+	add_child(area)
+	return area
+
+
+## Área que mata a bola.
+func add_hazard(shape: Shape2D, at := Vector2.ZERO) -> Hazard:
+	var hazard := Hazard.new()
+	hazard.collision_layer = 0
+	hazard.collision_mask = BALL_LAYER
+	hazard.position = at
+	add_shape(hazard, shape)
+	add_child(hazard)
+	return hazard
+
+
+static func add_shape(owner_node: CollisionObject2D, shape: Shape2D, at := Vector2.ZERO) -> CollisionShape2D:
+	var node := CollisionShape2D.new()
+	node.shape = shape
+	node.position = at
+	owner_node.add_child(node)
+	return node
+
+
+static func set_solid(body: CollisionObject2D, enabled: bool) -> void:
+	for child in body.get_children():
+		if child is CollisionShape2D:
+			child.set_deferred(&"disabled", not enabled)
+
+
+static func box(area: Vector2) -> RectangleShape2D:
+	var shape := RectangleShape2D.new()
+	shape.size = area
+	return shape
+
+
+static func circle(radius: float) -> CircleShape2D:
+	var shape := CircleShape2D.new()
+	shape.radius = radius
+	return shape
+
+#endregion
+
+
+#region Ajudas
+
+## A bola está livre e dentro da área.
+func touches(area: Area2D, ball: Ball) -> bool:
+	return ball != null and ball.holder == null and area.overlaps_body(ball)
+
+
+func use(sound: AudioStream = HIT_SOUND, pitch := 1.0) -> void:
+	used.emit()
+	if sound:
+		Audio.play(sound, -4.0, pitch)
+
+
+## Vai e volta suave entre -1 e 1, na velocidade pedida para o percurso.
+func sway() -> float:
+	if reach <= 0.0:
+		return 0.0
+	return -cos(time * speed / reach * PI)
+
+
+## Lado de uma caixa em que a bola está encostada, como direção para fora.
+static func box_normal(body: Node2D, area: Vector2, point: Vector2) -> Vector2:
+	var local := (point - body.global_position).rotated(-body.global_rotation)
+	var outside := local.abs() - area / 2.0
+	var normal := Vector2(signf(local.x), 0.0) if outside.x > outside.y else Vector2(0.0, signf(local.y))
+	return normal.rotated(body.global_rotation)
+
+
+## Rebate a velocidade e limita o resultado.
+static func reflect(velocity: Vector2, normal: Vector2, strength: float) -> Vector2:
+	if velocity.dot(normal) >= 0.0:
+		return velocity
+	return (velocity.bounce(normal) * strength).limit_length(MAX_BALL_SPEED)
+
+
+## Esconde a peça atrás do chão durante o jogo. No editor ela continua à mostra.
+func put_behind_terrain(node: CanvasItem) -> void:
+	if level():
+		node.z_index = -1
+
+
+func squash(node: Node2D, amount := 0.25) -> void:
+	var base: Vector2 = node.get_meta(&"base_scale", node.scale)
+	node.set_meta(&"base_scale", base)
+	node.scale = base * Vector2(1.0 + amount, 1.0 - amount)
+	create_tween().tween_property(node, "scale", base, 0.4) \
+			.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+#endregion

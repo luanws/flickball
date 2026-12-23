@@ -1,0 +1,26 @@
+class_name Mechanics
+## Tabela das mecânicas, três para cada mundo na ordem das fases, mais o botão que abre portões.
+##
+## `world` é o cenário em que ela estreia, `script` o comportamento e `kind` a variante dele.
+## `range`, `speed`, `vertical`, `angle` e `link` só aparecem em quem usa essas opções, com o
+## valor inicial delas. Com `from_start`, o percurso sai da posição do objeto em vez de ficar
+## centrado nela.
+
+const ALL := {}
+
+
+static func create(object: Dictionary) -> Mechanic:
+	var info: Dictionary = ALL[object.type]
+	var mechanic: Mechanic = load("res://scripts/mechanics/%s.gd" % info.script).new()
+	mechanic.setup(object, info)
+	return mechanic
+
+
+static func of_world(world: String) -> Array:
+	return ALL.keys().filter(func(id: String) -> bool: return ALL[id].world == world \
+			or (id == "button" and world == "castle"))
+
+
+static func icon(id: String) -> Texture2D:
+	var info: Dictionary = ALL[id]
+	return load(info.get("icon", Mechanic.SPRITES % info.get("sprite", info.get("flow_sprite", ""))))

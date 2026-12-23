@@ -15,7 +15,7 @@ const MAX_OBJECTS := 200
 const MAX_NAME_LENGTH := 40
 const MAX_RANGE := 1000.0
 const MIN_SPEED := 20.0
-const MAX_SPEED := 1000.0
+const MAX_SPEED := 2000.0
 
 const TERRAIN_KINDS: Array[String] = [Terrain.BLOCK, Terrain.RAMP_UP, Terrain.RAMP_DOWN]
 const BACKGROUNDS := {
@@ -52,9 +52,9 @@ const SCENERY_GROUNDS := {
 	"village": "grass",
 	"sunset": "grass",
 }
-## Objetos que podem ser colocados. Os que têm `range` se movem: percurso em pixels,
+## Objetos comuns a todos os mundos. Os que têm `range` se movem: percurso em pixels,
 ## velocidade em pixels por segundo e direção.
-const OBJECTS := {
+const BASIC_OBJECTS := {
 	"crate": {name = "Caixa", scene = "res://scenes/objects/crate.tscn", size = Vector2(100, 100), grounded = true},
 	"tnt": {name = "TNT", scene = "res://scenes/objects/tnt.tscn", size = Vector2(86, 124), grounded = true},
 	"saw": {name = "Serra", scene = "res://scenes/objects/saw.tscn", size = Vector2(100, 100),
@@ -68,6 +68,18 @@ const OBJECTS := {
 	"coin_bronze": {name = "Moeda de bronze", scene = "res://scenes/objects/coin_bronze.tscn", size = Vector2(82, 82)},
 }
 
+## Opções que um objeto pode ter, com os valores aceitos.
+const NUMBER_OPTIONS := {
+	"range": [0.0, MAX_RANGE],
+	"speed": [MIN_SPEED, MAX_SPEED],
+	"angle": [0.0, 359.0],
+	"link": [1.0, 9.0],
+}
+const OPTIONS: Array[String] = ["range", "speed", "vertical", "angle", "link"]
+
+## Tudo o que pode ser colocado na fase: os objetos comuns e as mecânicas dos mundos.
+static var OBJECTS: Dictionary = BASIC_OBJECTS.merged(Mechanics.ALL)
+
 var name := "Minha fase"
 var background := "meadow"
 ## Vazio para usar o piso que combina com o cenário.
@@ -78,7 +90,7 @@ var ball := Vector2(-650.0, 250.0)
 var goal := Vector2(700.0, 169.0)
 ## Célula (Vector2i) para tipo de terreno.
 var terrain := {}
-## Cada objeto tem `type`, `x`, `y` e, se ele se move, `range`, `speed` e `vertical`.
+## Cada objeto tem `type`, `x`, `y` e as opções de OPTIONS que ele usa.
 var objects: Array[Dictionary] = []
 
 
@@ -125,7 +137,7 @@ static func from_json(text: String) -> LevelData:
 
 static func new_object(type: String, position: Vector2) -> Dictionary:
 	var object := {type = type, x = position.x, y = position.y}
-	for key: String in ["range", "speed", "vertical"]:
+	for key in OPTIONS:
 		if key in OBJECTS[type]:
 			object[key] = OBJECTS[type][key]
 	return object
@@ -214,6 +226,10 @@ func ground_id() -> String:
 
 
 func instantiate_object(object: Dictionary) -> Node2D:
+	if object.type in Mechanics.ALL:
+		var mechanic := Mechanics.create(object)
+		mechanic.position = Vector2(object.x, object.y)
+		return mechanic
 	var node: Node2D = load(OBJECTS[object.type].scene).instantiate()
 	node.position = Vector2(object.x, object.y)
 	if "range" in object:
@@ -228,24 +244,29 @@ func instantiate_object(object: Dictionary) -> Node2D:
 	return node
 
 
-## Trecho percorrido por um objeto que se move.
+## Trecho percorrido por um objeto que se move, ou alcance do que empurra.
 static func path_of(object: Dictionary) -> PackedVector2Array:
+	var info: Dictionary = OBJECTS[object.type]
 	var start := Vector2(object.x, object.y)
-	var direction := Vector2.DOWN if object.vertical else Vector2.RIGHT
-	if object.type != "saw":
+	var direction := Vector2.DOWN if object.get("vertical", false) or info.get("hanging", false) else Vector2.RIGHT
+	if info.get("script") == "wind" and "angle" in object:
+		direction = Vector2.from_angle(-deg_to_rad(object.angle))
+	elif info.get("rises", false):
+		direction = Vector2.UP
+	elif object.type != "saw" and not info.get("from_start", false) and not info.get("hanging", false):
 		start -= direction * object.range / 2.0
 	return [start, start + direction * object.range]
 
 
 func _read_object(entry: Dictionary) -> Dictionary:
 	var object := new_object(entry.type, clamp_point(Vector2(entry.x, entry.y)))
-	if "range" in object:
-		if _is_number(entry.get("range")):
-			object.range = clampf(entry.range, 0.0, MAX_RANGE)
-		if _is_number(entry.get("speed")):
-			object.speed = clampf(entry.speed, MIN_SPEED, MAX_SPEED)
-		if entry.get("vertical") is bool:
-			object.vertical = entry.vertical
+	for key: String in NUMBER_OPTIONS:
+		if key in object and _is_number(entry.get(key)):
+			object[key] = clampf(entry[key], NUMBER_OPTIONS[key][0], NUMBER_OPTIONS[key][1])
+			if key == "link":
+				object[key] = int(object[key])
+	if "vertical" in object and entry.get("vertical") is bool:
+		object.vertical = entry.vertical
 	return object
 
 

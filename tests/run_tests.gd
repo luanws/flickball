@@ -400,7 +400,9 @@ func test_kick_speed_and_direction() -> void:
 
 
 func test_skewer_kills_ball() -> void:
-	var level := await _open_level(2)
+	var data := LevelData.create_empty()
+	data.objects.append(LevelData.new_object("skewer", Vector2(0, 250)))
+	var level := await _open_custom(data)
 	var first := level.ball
 	await _kick(level, 0.0, 1.0)
 	await _until(func() -> bool: return level.attempts < 3, 3.0)
@@ -623,6 +625,28 @@ func test_buy_and_use_ball() -> void:
 	await _show_ball("brazil")
 	await _click_control("Grid/brazil")
 	_check(Progress.ball == "brazil" and Progress.coins == 50, "bola comprada não é cobrada de novo")
+
+
+func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
+	var data := LevelData.create_empty()
+	data.objects.append(LevelData.new_object(id, at).merged(options, true))
+	return await _open_custom(data)
+
+
+func _open_pair(id: String, first: Vector2, second: Vector2) -> Level:
+	var data := LevelData.create_empty()
+	data.objects.append(LevelData.new_object(id, first))
+	data.objects.append(LevelData.new_object(id, second))
+	return await _open_custom(data)
+
+
+## Põe a bola em jogo em qualquer ponto, com a velocidade dada, e espera.
+func _shoot(level: Level, from: Vector2, velocity: Vector2, wait: float) -> void:
+	await _until(func() -> bool: return is_instance_valid(level.ball) and level.ball._spawned, 2.0)
+	level.ball.release(velocity)
+	level.ball.teleport(from, velocity)
+	level.ball.kicked = true
+	await _seconds(wait)
 
 
 func _show_ball(id: String) -> void:

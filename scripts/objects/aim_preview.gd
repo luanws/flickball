@@ -10,12 +10,12 @@ const WORLD_LAYER := 1
 var _dots: PackedVector2Array = []
 
 
-## Calcula os pontos para um chute que sai de `start` com a velocidade dada.
-func show_path(start: Vector2, velocity: Vector2) -> void:
+## Calcula os pontos para um chute que sai de `start` com a velocidade e a gravidade dadas.
+func show_path(start: Vector2, velocity: Vector2, gravity_scale := 1.0) -> void:
 	global_transform = Transform2D.IDENTITY
 	_dots.clear()
 	var gravity: Vector2 = ProjectSettings.get_setting("physics/2d/default_gravity_vector") \
-			* ProjectSettings.get_setting("physics/2d/default_gravity")
+			* ProjectSettings.get_setting("physics/2d/default_gravity") * gravity_scale
 	var space := get_world_2d().direct_space_state
 	var previous := start
 	for i in range(1, DOTS + 1):
