@@ -3,6 +3,8 @@ extends RigidBody2D
 ## Bola do jogador. Pressione sobre ela, puxe para trás e solte para chutar.
 
 signal died
+## Levou o segundo chute, já em voo.
+signal kicked_again
 
 const RADIUS := 49.38
 const SPAWN_TIME := 0.5
@@ -10,6 +12,8 @@ const SPAWN_TIME := 0.5
 const FULL_POWER_DISTANCE := 200.0
 ## Abaixo desta fração da força máxima o chute é cancelado.
 const MIN_POWER := 0.1
+## Em voo é mais difícil acertar a bola, então vale tocar perto dela.
+const REKICK_RADIUS := RADIUS * 2.0
 const MAX_GROWTH := 1.5
 ## Mudança de velocidade a partir da qual a batida faz som e a que toca no volume máximo.
 const MIN_IMPACT := 120.0
@@ -21,6 +25,8 @@ const LOUD_IMPACT := 1200.0
 @export var death_sound: AudioStream
 
 var kicked := false
+## Quando verdadeiro, a bola em voo aceita mais um chute.
+var can_rekick := false
 ## Quando verdadeiro, a bola já fez o gol e não pode mais morrer.
 var immortal := false
 var power := 0.0
@@ -81,7 +87,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button == null or button.button_index != MOUSE_BUTTON_LEFT or not button.pressed:
 		return
-	if kicked:
+	if can_rekick:
+		if _to_world(button.position).distance_to(global_position) <= REKICK_RADIUS:
+			_pointer = button.position
+			_start_aim()
+	elif kicked:
 		var mechanic := holder as Mechanic
 		if mechanic == null or not mechanic.tapped():
 			die()
@@ -162,14 +172,23 @@ func grow(amount: float) -> void:
 	_sprite.modulate = Color.WHITE.lerp(Color(1.5, 1.6, 1.8), (_growth - 1.0) / (MAX_GROWTH - 1.0))
 
 
+## Acabou o tempo do segundo chute.
+func end_rekick() -> void:
+	can_rekick = false
+	if _aiming:
+		_stop_aim()
+
+
 func is_aiming() -> bool:
 	return _aiming
 
 
 func _start_aim() -> void:
 	_aiming = true
-	linear_velocity = Vector2.ZERO
-	angular_velocity = 0.0
+	# No segundo chute, a bola continua o voo enquanto o jogador mira.
+	if not kicked:
+		linear_velocity = Vector2.ZERO
+		angular_velocity = 0.0
 	_update_aim()
 	_arrow.show()
 
@@ -190,18 +209,28 @@ func _update_aim() -> void:
 
 func _release_aim() -> void:
 	_update_aim()
-	_aiming = false
-	_arrow.hide()
-	_preview.clear()
+	_stop_aim()
 	if power > MIN_POWER:
 		_kick()
 
 
+func _stop_aim() -> void:
+	_aiming = false
+	_arrow.hide()
+	_preview.clear()
+
+
 func _kick() -> void:
+	var again := kicked
 	kicked = true
 	freeze = false
+	if again:
+		linear_velocity = Vector2.ZERO
 	apply_central_impulse(_kick_velocity() * mass)
 	Audio.play(kick_sound)
+	if again:
+		can_rekick = false
+		kicked_again.emit()
 
 
 func _kick_velocity() -> Vector2:

@@ -75,6 +75,8 @@ const ALL := {
 		flow_alpha = 0.8, size = Vector2(150, 100), width = 260.0, force = 1500.0, turn = 1.6, range = 400.0,
 		color = Color(1.0, 0.75, 0.85, 0.8)},
 	"gong": {name = "Gongo", world = "blossom", script = "world", kind = "gong", sprite = "gong", size = Vector2(170, 149)},
+	"hourglass": {name = "Ampulheta", world = "blossom", script = "hourglass", kind = "hourglass", sprite = "hourglass",
+		size = Vector2(80, 110)},
 	"paper_door": {name = "Porta de papel", world = "blossom", script = "breakable", kind = "paper", sprite = "paper_door",
 		size = Vector2(80, 300), grounded = true},
 	"shuriken": {name = "Shuriken", world = "blossom", script = "patrol", kind = "patrol", sprite = "shuriken",

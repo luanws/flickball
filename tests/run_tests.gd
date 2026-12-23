@@ -711,7 +711,7 @@ func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
 		_check(count == 0 or count >= 4, "%s tem ao menos quatro mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 85, "são 84 mecânicas e o botão")
+	_check(Mechanics.ALL.size() == 86, "são 85 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -994,6 +994,37 @@ func test_mechanic_gong() -> void:
 	_check(saw.position == stopped, "o gongo para a serra")
 	await _seconds(3.0)
 	_check(saw.position != stopped, "que depois volta a andar")
+
+
+func test_mechanic_hourglass() -> void:
+	var level := await _open_mechanic("hourglass", Vector2(0, -100))
+	await _shoot(level, Vector2(-250, -100), Vector2(1000, -100), 0.4)
+	_check(level.ball.can_rekick and Engine.time_scale < 0.1, "a ampulheta quase para o tempo")
+	var start := level.ball.position
+	await _seconds(0.5)
+	_check(level.ball.position.distance_to(start) < 60.0, "a bola fica quase parada")
+	await _click(Vector2(100, 100))
+	_check(level.attempts == 3, "tocar longe da bola não desiste do chute")
+	_press_escape()
+	_check(is_equal_approx(Engine.time_scale, 1.0), "a pausa anima na velocidade normal")
+	await _seconds(0.6)
+	_press_escape()
+	_check(Engine.time_scale < 0.1, "e o tempo volta a quase parar depois dela")
+	await _kick(level, 90.0, 0.6)
+	await _seconds(0.1)
+	_check(Engine.time_scale == 1.0 and level.ball.linear_velocity.y < -900.0 and absf(level.ball.linear_velocity.x) < 50.0,
+			"o segundo chute troca a direção e solta o tempo")
+	await _click(Vector2(100, 100))
+	_check(level.attempts == 2, "depois dele, o toque desiste do chute")
+	await _seconds(0.8)
+	await _shoot(level, Vector2(-250, -100), Vector2(1000, -100), 4.6)
+	_check(Engine.time_scale == 1.0 and not level.ball.can_rekick, "sem o chute, o tempo volta sozinho")
+	await _shoot(level, Vector2(-250, 0), Vector2.ZERO, 0.1)
+	level.ball.die()
+	await _seconds(0.8)
+	await _shoot(level, Vector2(-250, -100), Vector2(1000, -100), 0.4)
+	await _open(MENU)
+	_check(Engine.time_scale == 1.0, "sair da fase solta o tempo")
 
 
 func test_mechanic_paper_door() -> void:
@@ -1512,6 +1543,8 @@ func _act(level: Level, action: Array) -> void:
 	match action[1]:
 		"tap":
 			await _click(Vector2(400, 300))
+		"kick":
+			await _kick(level, action[2], action[3])
 		"drag":
 			_drag(level.get_node(action[2])._body.global_position, Vector2(action[3], action[4]))
 
