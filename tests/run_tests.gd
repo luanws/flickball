@@ -972,6 +972,13 @@ func test_mechanic_zombie_hand() -> void:
 	_check(level.attempts == 2, "e a leva embora")
 
 
+func test_mechanic_tombstone() -> void:
+	var level := await _open_pair("tombstone", Vector2(-100, 220), Vector2(400, -100))
+	await _shoot(level, Vector2(-300, 220), Vector2(1000, 0), 0.3)
+	_check(level.ball.position.x > 400.0 and level.ball.position.y < 0.0, "a lápide leva à outra")
+	_check(level.ball.linear_velocity.x > 900.0, "na mesma direção")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
