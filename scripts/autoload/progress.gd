@@ -3,7 +3,7 @@ extends Node
 
 signal coins_changed(coins: int)
 
-const LEVEL_COUNT := 5
+const LEVEL_COUNT := 10
 const INITIAL_COINS := 100
 
 var save_path := "user://progress.cfg"

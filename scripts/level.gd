@@ -18,6 +18,8 @@ const DEATH_SHAKE := 10.0
 @export var attempts := 3
 @export var limit_left := -862.0
 @export var limit_right := 847.0
+## Cair abaixo desta altura também custa uma tentativa.
+@export var limit_bottom := 700.0
 @export var follow_ball := false
 @export var background_color := Color.BLACK
 
@@ -52,7 +54,7 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if is_instance_valid(ball) and (ball.position.x < limit_left or ball.position.x > limit_right):
+	if is_instance_valid(ball) and _is_outside(ball.position):
 		ball.die()
 
 
@@ -101,6 +103,10 @@ func _on_goal_scored(scorer: Ball) -> void:
 	Progress.unlock_level(number + 1)
 	_goal.celebrate()
 	won.emit()
+
+
+func _is_outside(point: Vector2) -> bool:
+	return point.x < limit_left or point.x > limit_right or point.y > limit_bottom
 
 
 func _update_view() -> void:

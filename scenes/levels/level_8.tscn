@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
+[ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/forest.webp" id="2_forest"]
+[ext_resource type="Script" path="res://scripts/backdrop.gd" id="3_backdrop"]
+[ext_resource type="Resource" path="res://assets/tiles/grass_tileset.tres" id="4_grass_tileset"]
+[ext_resource type="PackedScene" path="res://scenes/objects/tnt.tscn" id="5_tnt"]
+[ext_resource type="PackedScene" path="res://scenes/objects/skewer.tscn" id="6_skewer"]
+[ext_resource type="PackedScene" path="res://scenes/objects/saw.tscn" id="7_saw"]
+[ext_resource type="PackedScene" path="res://scenes/objects/goal.tscn" id="8_goal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/coin_bronze.tscn" id="9_coin_bronze"]
+[ext_resource type="PackedScene" path="res://scenes/objects/coin_silver.tscn" id="10_coin_silver"]
+[ext_resource type="PackedScene" path="res://scenes/objects/coin_gold.tscn" id="11_coin_gold"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="12_hud"]
+
+[node name="Level8" type="Node2D"]
+script = ExtResource("1_level")
+number = 8
+limit_left = -862
+limit_right = 862
+
+[node name="Camera" type="Camera2D" parent="."]
+
+[node name="Background" type="Sprite2D" parent="."]
+z_index = -1
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2_forest")
+script = ExtResource("3_backdrop")
+
+[node name="Terrain" type="TileMapLayer" parent="." groups=["ground"]]
+scale = Vector2(0.1953125, 0.1953125)
+tile_map_data = PackedByteArray("AAD2/wMAAQAAAAAAAAD2/wQAAgAAAAAAAAD2/wUAAgAAAAAAAAD3/wMAAQAAAAAAAAD3/wQAAgAAAAAAAAD3/wUAAgAAAAAAAAD4/wMAAQAAAAAAAAD4/wQAAgAAAAAAAAD4/wUAAgAAAAAAAAD5/wMAAQAAAAAAAAD5/wQAAgAAAAAAAAD5/wUAAgAAAAAAAAD6/wMAAQAAAAAAAAD6/wQAAgAAAAAAAAD6/wUAAgAAAAAAAAD7/wMAAQAAAAAAAAD7/wQAAgAAAAAAAAD7/wUAAgAAAAAAAAD+/wAAAQAAAAAAAAD//wAAAQAAAAAAAAAAAAAAAQAAAAAAAAAEAAMAAQAAAAAAAAAEAAQAAgAAAAAAAAAEAAUAAgAAAAAAAAAFAAMAAQAAAAAAAAAFAAQAAgAAAAAAAAAFAAUAAgAAAAAAAAAGAAMAAQAAAAAAAAAGAAQAAgAAAAAAAAAGAAUAAgAAAAAAAAAHAAMAAQAAAAAAAAAHAAQAAgAAAAAAAAAHAAUAAgAAAAAAAAAIAAMAAQAAAAAAAAAIAAQAAgAAAAAAAAAIAAUAAgAAAAAAAAAJAAMAAQAAAAAAAAAJAAQAAgAAAAAAAAAJAAUAAgAAAAAAAAA=")
+tile_set = ExtResource("4_grass_tileset")
+
+[node name="Tnt" parent="." instance=ExtResource("5_tnt")]
+position = Vector2(-50, -62)
+
+[node name="Skewer" parent="." instance=ExtResource("6_skewer")]
+position = Vector2(60, 270)
+reach = 110.0
+
+[node name="Saw" parent="." instance=ExtResource("7_saw")]
+position = Vector2(330, -420)
+travel = Vector2(0, 380)
+period = 2.6
+
+[node name="Goal" parent="." instance=ExtResource("8_goal")]
+position = Vector2(690, 169)
+
+[node name="CoinBronze" parent="." instance=ExtResource("9_coin_bronze")]
+position = Vector2(-400, 60)
+
+[node name="CoinSilver" parent="." instance=ExtResource("10_coin_silver")]
+position = Vector2(240, -250)
+
+[node name="CoinGold" parent="." instance=ExtResource("11_coin_gold")]
+position = Vector2(50, 130)
+
+[node name="BallSpawn" type="Marker2D" parent="."]
+position = Vector2(-640, 250)
+
+[node name="Hud" parent="." instance=ExtResource("12_hud")]

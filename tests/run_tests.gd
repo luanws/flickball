@@ -43,7 +43,7 @@ func test_menu_leads_to_level_1() -> void:
 	await _scene_change()
 	_check(_scene().name == "LevelSelect", "Jogar abre a seleção de fases")
 	var buttons := _scene().get_node("%Grid").get_children()
-	_check(buttons.size() == 5, "há cinco fases")
+	_check(buttons.size() == 10, "há dez fases")
 	_check(not buttons[0].disabled, "a fase 1 começa desbloqueada")
 	_check(buttons.slice(1).all(func(b: BaseButton) -> bool: return b.disabled), "as outras começam bloqueadas")
 	await _click(buttons[0].get_global_rect().get_center())
@@ -86,8 +86,28 @@ func test_win_level_4() -> void:
 	await _win(4, 1.0, 60.0, 0.6)
 
 
-func test_win_level_5_ends_in_level_select() -> void:
-	await _win(5, 1.0, 35.0, 0.9)
+func test_win_level_5() -> void:
+	await _win(5, 1.0, 55.0, 0.9)
+
+
+func test_win_level_6() -> void:
+	await _win(6, 1.0, 45.0, 0.5)
+
+
+func test_win_level_7() -> void:
+	await _win(7, 1.6, 25.0, 0.9)
+
+
+func test_win_level_8() -> void:
+	await _win(8, 1.0, 15.0, 0.9)
+
+
+func test_win_level_9() -> void:
+	await _win(9, 1.0, 25.0, 0.9)
+
+
+func test_win_level_10_ends_in_level_select() -> void:
+	await _win(10, 1.0, 30.0, 1.0)
 	await _click_control("Hud/WinPanel/NextButton")
 	await _scene_change()
 	_check(_scene().name == "LevelSelect", "depois da última fase volta para a seleção")
@@ -162,6 +182,13 @@ func test_bounce_makes_sound() -> void:
 	_check(not played.call(), "o chute não faz som de quique")
 	await _until(played, 3.0)
 	_check(played.call(), "a bola faz som ao bater no chão")
+
+
+func test_falling_into_pit_kills_ball() -> void:
+	var level := await _open_level(8)
+	await _kick(level, 0.0, 0.4)
+	await _until(func() -> bool: return level.attempts < 3, 4.0)
+	_check(level.attempts == 2, "cair no buraco custa uma tentativa")
 
 
 func test_pause() -> void:
@@ -264,7 +291,7 @@ func test_buy_and_use_ball() -> void:
 func _win(number: int, wait: float, degrees: float, power: float) -> void:
 	var level := await _open_level(number, wait)
 	await _kick(level, degrees, power)
-	await _until(func() -> bool: return level.finished or level.attempts < 3, 5.0)
+	await _until(func() -> bool: return level.finished or level.attempts < 3, 6.0)
 	_check(level.finished and level.attempts == 3, "o chute faz o gol na fase %d" % number)
 	# O painel espera a comemoração e depois desce até o lugar.
 	await _seconds(1.5)

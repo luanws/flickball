@@ -7,44 +7,56 @@
 [ext_resource type="Texture2D" path="res://assets/tiles/GrassHillRight.png" id="5"]
 [ext_resource type="Texture2D" path="res://assets/tiles/GrassHillRight2.png" id="6"]
 
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_1"]
+friction = 0.4
+
 [sub_resource type="TileSetAtlasSource" id="Source_0"]
 resource_name = "GrassHillLeft"
 texture = ExtResource("1")
 texture_region_size = Vector2i(512, 512)
 0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(256, -256, 256, 256, -256, 256)
 
 [sub_resource type="TileSetAtlasSource" id="Source_1"]
 resource_name = "GrassJoinHillLeft2"
 texture = ExtResource("2")
 texture_region_size = Vector2i(512, 512)
 0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-256, -256, 256, -256, 256, 256, -256, 256)
 
 [sub_resource type="TileSetAtlasSource" id="Source_2"]
 resource_name = "Dirt"
 texture = ExtResource("3")
 texture_region_size = Vector2i(512, 512)
 0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-256, -256, 256, -256, 256, 256, -256, 256)
 
 [sub_resource type="TileSetAtlasSource" id="Source_3"]
 resource_name = "GrassHillLeft2"
 texture = ExtResource("4")
 texture_region_size = Vector2i(512, 512)
 0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-256, -256, 256, -256, 256, 256, -256, 256)
 
 [sub_resource type="TileSetAtlasSource" id="Source_4"]
 resource_name = "GrassHillRight"
 texture = ExtResource("5")
 texture_region_size = Vector2i(512, 512)
 0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-256, -256, 256, 256, -256, 256)
 
 [sub_resource type="TileSetAtlasSource" id="Source_5"]
 resource_name = "GrassHillRight2"
 texture = ExtResource("6")
 texture_region_size = Vector2i(512, 512)
 0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-256, -256, 256, -256, 256, 256, -256, 256)
 
 [resource]
 tile_size = Vector2i(512, 512)
+physics_layer_0/collision_layer = 1
+physics_layer_0/collision_mask = 3
+physics_layer_0/physics_material = SubResource("PhysicsMaterial_1")
 sources/0 = SubResource("Source_0")
 sources/1 = SubResource("Source_1")
 sources/2 = SubResource("Source_2")
