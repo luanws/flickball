@@ -686,6 +686,18 @@ func test_mechanic_wave() -> void:
 	_check(fastest > 250.0, "a onda arrasta a bola: %.0f" % fastest)
 
 
+func test_mechanic_parasol() -> void:
+	var level := await _open_mechanic("parasol", Vector2(100, 176))
+	var parasol: Mechanic = level.get_node("Parasol")
+	await _until(func() -> bool: return not parasol._solid, 3.0)
+	await _until(func() -> bool: return parasol._solid, 3.0)
+	await _shoot(level, Vector2(120, -60), Vector2(0, 600), 0.2)
+	_check(level.ball.linear_velocity.y < -100.0, "aberto, o guarda-sol rebate: %s" % level.ball.linear_velocity)
+	await _until(func() -> bool: return not parasol._solid, 3.0)
+	await _shoot(level, Vector2(120, -60), Vector2(0, 600), 0.4)
+	_check(level.ball.position.y > 200.0, "fechado, ele deixa passar")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
