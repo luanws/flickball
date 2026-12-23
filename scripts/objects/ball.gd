@@ -179,6 +179,11 @@ func end_rekick() -> void:
 		_stop_aim()
 
 
+## Está no lugar, esperando o jogador puxá-la.
+func can_aim() -> bool:
+	return _spawned and not kicked
+
+
 func is_aiming() -> bool:
 	return _aiming
 
