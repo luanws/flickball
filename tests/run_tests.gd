@@ -1002,6 +1002,12 @@ func test_mechanic_waterfall() -> void:
 	_check(level.ball.linear_velocity.y > 400.0, "a cachoeira empurra para baixo")
 
 
+func test_mechanic_ice() -> void:
+	var level := await _open_mechanic("ice", Vector2(100, 275), {})
+	await _shoot(level, Vector2(-30, 195), Vector2(300, 0), 0.5)
+	_check(level.ball.linear_velocity.x > 450.0, "a bola dispara no gelo: %s" % level.ball.linear_velocity)
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
