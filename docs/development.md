@@ -14,6 +14,7 @@
 | `assets/audio/sceneries` | A música de cada cenário, com o mesmo nome do fundo em `assets/sprites/backgrounds` |
 | `assets/tiles` | Uma imagem para cada piso, com todas as peças e rampas. Os nomes estão em `Terrain.GROUNDS` |
 | `scripts` | Código, com a mesma divisão das cenas. Em `autoload` ficam o progresso salvo e o áudio |
+| `web` | A página da versão web, com a tela de carregamento. As imagens e a fonte ficam embutidas no fim do arquivo |
 | `tests` | Testes e um chute vencedor de cada fase |
 
 ## Testes
