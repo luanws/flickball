@@ -11,9 +11,11 @@
 		{"range": 100, "speed": 350, "type": "drone", "vertical": false, "x": 300, "y": 200},
 		{"range": 150, "speed": 300, "type": "drone", "vertical": false, "x": 25, "y": 250},
 		{"range": 50, "speed": 250, "type": "drone", "vertical": true, "x": -350, "y": 200},
+		{"range": 250, "speed": 180, "type": "goal_rail", "vertical": true, "x": 700, "y": -156},
+		{"link": 1, "type": "target", "x": -250, "y": -250},
+		{"link": 2, "type": "target", "x": 250, "y": -280},
 		{"type": "coin_bronze", "x": 325, "y": -74},
 		{"type": "coin_silver", "x": -96, "y": 11},
-		{"type": "coin_gold", "x": 275, "y": 335},
-		{"range": 250, "speed": 180, "type": "goal_rail", "vertical": true, "x": 700, "y": -156}
+		{"type": "coin_gold", "x": 275, "y": 335}
 	]
 }
