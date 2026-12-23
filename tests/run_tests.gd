@@ -554,13 +554,47 @@ func test_stars() -> void:
 	_check(Progress.stars(2) == Progress.Star.GOAL, "gol na segunda tentativa não dá a estrela de primeira")
 
 
+func test_shop_pages() -> void:
+	await _open(SHOP)
+	_check(BallSkins.ALL.size() == 100, "a loja tem 100 bolas")
+	_check(not _scene().get_node("%PreviousButton").visible, "a primeira página não volta")
+	var seen := []
+	for page in 10:
+		for card: ShopCard in _scene().get_node("%Grid").get_children():
+			seen.append(card.ball_id)
+			var texture: Texture2D = card.get_node("%Ball").texture
+			_check(texture == BallSkins.texture(card.ball_id) and texture.get_width() >= 256, "%s tem desenho próprio" % card.ball_id)
+			var title: Label = card.get_node("%Title")
+			_check(title.get_minimum_size().x <= 262.0, "o nome %s cabe no cartão" % title.text)
+		if page < 9:
+			await _click_control("NextButton")
+	_check(seen == BallSkins.ALL.keys(), "as páginas mostram todas as bolas, sem repetir")
+	_check(not _scene().get_node("%NextButton").visible, "a última página não avança")
+	await _click_control("PreviousButton")
+	_check(_scene().get_node("%PageLabel").text == "81 a 90", "a seta volta uma página")
+
+
+## Todas as moedas e estrelas do jogo precisam pagar todas as bolas.
+func test_all_balls_are_affordable() -> void:
+	var income := Progress.INITIAL_COINS + Progress.LEVEL_COUNT * 3 * Progress.STAR_REWARD
+	for number in range(1, Progress.LEVEL_COUNT + 1):
+		for object in LevelFiles.read(Level.data_path(number)).objects:
+			if object.type.begins_with("coin_"):
+				income += {"coin_gold": 100, "coin_silver": 50, "coin_bronze": 10}[object.type]
+	var total := 0
+	for id: String in BallSkins.ALL:
+		total += BallSkins.ALL[id].price
+	_check(total <= income, "as bolas custam %d e o jogo paga %d" % [total, income])
+
+
 func test_buy_and_use_ball() -> void:
 	Progress.coins = 200
 	await _open(SHOP)
-	_check(_scene().get_node("%Grid").get_child_count() == 8, "a loja tem oito bolas")
+	await _show_ball("gold")
 	await _click_control("Grid/gold")
 	await _click_control("Grid/gold")
 	_check(Progress.coins == 200 and not Progress.is_ball_owned("gold"), "sem moedas suficientes não compra")
+	await _show_ball("brazil")
 	await _click_control("Grid/brazil")
 	_check(not Progress.is_ball_owned("brazil"), "o primeiro toque só pede confirmação")
 	await _click_control("Grid/brazil")
@@ -571,10 +605,18 @@ func test_buy_and_use_ball() -> void:
 	var level := await _open_level(1)
 	_check(level.ball.get_node("Sprite").texture == BallSkins.texture("brazil"), "a fase usa a bola comprada")
 	await _open(SHOP)
+	_check(_scene().get_node("%Grid").has_node("brazil"), "a loja abre na página da bola em uso")
+	await _show_ball("classic")
 	await _click_control("Grid/classic")
 	_check(Progress.ball == "classic" and Progress.coins == 50, "voltar para a clássica é grátis")
+	await _show_ball("brazil")
 	await _click_control("Grid/brazil")
 	_check(Progress.ball == "brazil" and Progress.coins == 50, "bola comprada não é cobrada de novo")
+
+
+func _show_ball(id: String) -> void:
+	_scene()._show_page(BallSkins.ALL.keys().find(id) / 10)
+	await get_tree().process_frame
 
 
 func _win_levels(first: int, last: int) -> void:
