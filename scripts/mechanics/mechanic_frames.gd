@@ -15,6 +15,7 @@ const ALL := {
 	"dust_swirl": {fill = Vector2(0.976, 0.964), fps = 8.0},
 	"petal_wind": {fill = Vector2(0.957, 0.936), fps = 7.0},
 	"elephant": {fill = Vector2(0.824, 0.991)},
+	"buffalo": {fill = Vector2(0.991, 0.98), fps = 11.0},
 }
 
 
