@@ -1038,6 +1038,16 @@ func test_mechanic_traffic_light() -> void:
 	_check(level.ball.position.x < 80.0, "no vermelho ela para")
 
 
+func test_mechanic_elevator() -> void:
+	var level := await _open_mechanic("elevator", Vector2(100, 50))
+	var elevator: Mechanic = level.get_node("Elevator")
+	await _until(func() -> bool: return elevator._body.position.y > 170.0, 5.0)
+	await _shoot(level, elevator._body.global_position + Vector2(0, -60), Vector2.ZERO, 0.4)
+	var low := level.ball.position.y
+	await _seconds(1.5)
+	_check(level.ball.position.y < low - 150.0, "o elevador sobe com a bola: %.0f" % (low - level.ball.position.y))
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
