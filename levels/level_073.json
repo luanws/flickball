@@ -11,12 +11,12 @@
 		{"type": "crate", "x": 350, "y": 150},
 		{"type": "crate", "x": 350, "y": 50},
 		{"type": "crate", "x": 350, "y": -50},
-		{"range": 0, "speed": 400, "type": "saw", "vertical": false, "x": 200, "y": 0},
 		{"range": 200, "speed": 200, "type": "small_skewer", "vertical": true, "x": -200, "y": -50},
 		{"range": 300, "speed": 250, "type": "saw", "vertical": true, "x": -100, "y": 50},
 		{"range": 0, "speed": 150, "type": "saw", "vertical": true, "x": -400, "y": -250},
 		{"type": "coin_bronze", "x": 464, "y": -141},
 		{"type": "coin_silver", "x": -500, "y": 23},
-		{"type": "coin_gold", "x": -268, "y": -30}
+		{"type": "coin_gold", "x": -268, "y": -30},
+		{"range": 560, "type": "stalactite", "vertical": true, "x": -200, "y": -350}
 	]
 }

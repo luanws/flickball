@@ -113,6 +113,8 @@ const ALL := {
 		size = Vector2(300, 50), grounded = true},
 	"snow_patch": {name = "Bola de neve", world = "snow", script = "surface", kind = "snow", sprite = "snow_patch",
 		size = Vector2(360, 60), grounded = true},
+	"stalactite": {name = "Estalactite", world = "snow", script = "hazards", kind = "stalactite", sprite = "stalactite",
+		size = Vector2(80, 150), range = 500.0, from_start = true, vertical = true, mover = true},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
