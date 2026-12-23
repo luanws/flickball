@@ -58,6 +58,9 @@ const ALL := {
 	"gong": {name = "Gongo", world = "blossom", script = "world", kind = "gong", sprite = "gong", size = Vector2(170, 149)},
 	"paper_door": {name = "Porta de papel", world = "blossom", script = "breakable", kind = "paper", sprite = "paper_door",
 		size = Vector2(80, 300), grounded = true},
+	# Savana
+	"elephant": {name = "Elefante", world = "savanna", script = "captor", kind = "elephant", sprite = "elephant",
+		size = Vector2(300, 199), grounded = true, hold = 0.5, speed = 1100.0, angle = 60.0},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
