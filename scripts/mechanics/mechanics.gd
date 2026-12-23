@@ -55,6 +55,7 @@ const ALL := {
 	"breeze": {name = "Brisa", world = "blossom", script = "wind", kind = "breeze", flow_sprite = "petal_wind",
 		flow_alpha = 0.8, size = Vector2(150, 100), width = 260.0, force = 1500.0, turn = 1.6, range = 400.0,
 		color = Color(1.0, 0.75, 0.85, 0.8)},
+	"gong": {name = "Gongo", world = "blossom", script = "world", kind = "gong", sprite = "gong", size = Vector2(170, 149)},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},

@@ -14,6 +14,7 @@
 		{"range": 50, "speed": 400, "type": "saw", "vertical": true, "x": 50, "y": -250},
 		{"type": "coin_bronze", "x": 484, "y": -147},
 		{"type": "coin_silver", "x": -134, "y": 56},
-		{"type": "coin_gold", "x": 151, "y": 151}
+		{"type": "coin_gold", "x": 151, "y": 151},
+		{"type": "gong", "x": -250, "y": 100}
 	]
 }
