@@ -36,6 +36,8 @@ var _clock := 0.0
 
 func _ready() -> void:
 	_arrow.hide()
+	_sprite.texture = BallSkins.texture(Progress.ball)
+	_sprite.scale = Vector2.ONE * RADIUS * 2.0 / _sprite.texture.get_width()
 	freeze = true
 	var final_scale := _sprite.scale
 	_sprite.scale = Vector2.ZERO

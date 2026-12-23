@@ -7,6 +7,7 @@ extends Node
 const FPS := 120
 const MENU := "res://scenes/ui/menu.tscn"
 const LEVEL_SELECT := "res://scenes/ui/level_select.tscn"
+const SHOP := "res://scenes/ui/shop.tscn"
 
 var _failures := 0
 var _checks := 0
@@ -201,17 +202,51 @@ func test_camera_follows_and_returns() -> void:
 	_check(absf(camera.position.x - start_x) < 1.0, "a câmera volta para a bola nova")
 
 
-func test_coins_and_progress_are_saved() -> void:
+func test_coins_are_worth_once() -> void:
 	var level := await _open_level(1)
-	var coin: Coin = load("res://scenes/objects/coin_silver.tscn").instantiate()
+	var coin: Coin = level.get_node("CoinSilver")
 	coin.position = level.ball.position
-	level.add_child(coin)
 	await _seconds(0.1)
 	_check(not is_instance_valid(coin), "a moeda some ao ser coletada")
 	_check(level.get_node("Hud/TopBar/Coins/Amount").text == "150", "a barra mostra o novo saldo")
 	Progress.unlock_level(2)
 	Progress.reload()
 	_check(Progress.coins == 150 and Progress.is_level_unlocked(2), "o progresso sobrevive a reabrir o jogo")
+	level = await _open_level(1)
+	coin = level.get_node("CoinSilver")
+	_check(coin.modulate.a < 0.5, "a moeda já coletada aparece apagada")
+	coin.position = level.ball.position
+	await _seconds(0.1)
+	_check(Progress.coins == 150 and is_instance_valid(coin), "a moeda já coletada não vale de novo")
+
+
+func test_every_level_has_coins() -> void:
+	for number in range(1, Progress.LEVEL_COUNT + 1):
+		var level := await _open_level(number, 0.1)
+		_check(level.find_children("*", "Coin", false, false).size() == 3, "a fase %d tem três moedas" % number)
+
+
+func test_buy_and_use_ball() -> void:
+	Progress.coins = 200
+	await _open(SHOP)
+	_check(_scene().get_node("%Grid").get_child_count() == 8, "a loja tem oito bolas")
+	await _click_control("Grid/gold")
+	await _click_control("Grid/gold")
+	_check(Progress.coins == 200 and not Progress.is_ball_owned("gold"), "sem moedas suficientes não compra")
+	await _click_control("Grid/brazil")
+	_check(not Progress.is_ball_owned("brazil"), "o primeiro toque só pede confirmação")
+	await _click_control("Grid/brazil")
+	_check(Progress.is_ball_owned("brazil") and Progress.coins == 50, "o segundo toque compra e desconta")
+	_check(Progress.ball == "brazil", "a bola comprada passa a ser usada")
+	_check(_scene().get_node("Coins/Amount").text == "50", "a loja mostra o novo saldo")
+	Progress.reload()
+	var level := await _open_level(1)
+	_check(level.ball.get_node("Sprite").texture == BallSkins.texture("brazil"), "a fase usa a bola comprada")
+	await _open(SHOP)
+	await _click_control("Grid/classic")
+	_check(Progress.ball == "classic" and Progress.coins == 50, "voltar para a clássica é grátis")
+	await _click_control("Grid/brazil")
+	_check(Progress.ball == "brazil" and Progress.coins == 50, "bola comprada não é cobrada de novo")
 
 
 ## Chuta com um chute vencedor conhecido e confere a vitória.

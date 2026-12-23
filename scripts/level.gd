@@ -34,6 +34,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_update_view)
 	_update_view()
 	_goal.scored.connect(_on_goal_scored)
+	_setup_coins()
 	_spawn_ball()
 	_camera_offset = 0.0
 
@@ -47,6 +48,14 @@ func _process(delta: float) -> void:
 func _physics_process(_delta: float) -> void:
 	if is_instance_valid(ball) and (ball.position.x < limit_left or ball.position.x > limit_right):
 		ball.die()
+
+
+func _setup_coins() -> void:
+	for coin: Coin in find_children("*", "Coin", false, false):
+		if Progress.is_coin_taken(number, coin.name):
+			coin.show_as_taken()
+		else:
+			coin.collected.connect(Progress.take_coin.bind(number, String(coin.name), coin.value))
 
 
 func _spawn_ball() -> void:

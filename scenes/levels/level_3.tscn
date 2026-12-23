@@ -6,6 +6,9 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/tnt.tscn" id="4_tnt"]
 [ext_resource type="PackedScene" path="res://scenes/objects/goal.tscn" id="5_goal"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="6_hud"]
+[ext_resource type="PackedScene" path="res://scenes/objects/coin_bronze.tscn" id="coin_bronze"]
+[ext_resource type="PackedScene" path="res://scenes/objects/coin_silver.tscn" id="coin_silver"]
+[ext_resource type="PackedScene" path="res://scenes/objects/coin_gold.tscn" id="coin_gold"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_1"]
 friction = 0.4
@@ -56,6 +59,15 @@ position = Vector2(383, 299.32)
 
 [node name="Goal" parent="." instance=ExtResource("5_goal")]
 position = Vector2(623, 223.4)
+
+[node name="CoinBronze" parent="." instance=ExtResource("coin_bronze")]
+position = Vector2(-355, 125)
+
+[node name="CoinSilver" parent="." instance=ExtResource("coin_silver")]
+position = Vector2(-53, -140)
+
+[node name="CoinGold" parent="." instance=ExtResource("coin_gold")]
+position = Vector2(500, -60)
 
 [node name="BallSpawn" type="Marker2D" parent="."]
 position = Vector2(-562, 309.09)

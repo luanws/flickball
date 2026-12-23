@@ -1,12 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/shop.gd" id="1_shop"]
-[ext_resource type="Texture2D" path="res://assets/ui/shop_card.png" id="2_shop_card"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ball.png" id="3_ball"]
-[ext_resource type="Texture2D" path="res://assets/ui/ok.png" id="4_ok"]
-[ext_resource type="Texture2D" path="res://assets/ui/padlock.png" id="5_padlock"]
-[ext_resource type="Texture2D" path="res://assets/ui/icon_menu.png" id="6_icon_menu"]
-[ext_resource type="Script" path="res://scripts/ui/tint_button.gd" id="7_tint_button"]
+[ext_resource type="Texture2D" path="res://assets/ui/coins.png" id="2_coins"]
+[ext_resource type="Script" path="res://scripts/ui/coins_label.gd" id="3_coins_label"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_menu.png" id="4_icon_menu"]
+[ext_resource type="Script" path="res://scripts/ui/tint_button.gd" id="5_tint_button"]
 
 [node name="Shop" type="Control"]
 layout_mode = 3
@@ -25,566 +23,59 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.1922, 0.302, 0.4745, 1)
 
-[node name="Background" type="TextureRect" parent="."]
+[node name="Coins" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
 anchor_right = 0.5
-anchor_bottom = 1
-offset_left = -960
-offset_right = 960
+offset_left = -193
+offset_top = 9
+offset_right = 193
+offset_bottom = 141
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2_shop_card")
+texture = ExtResource("2_coins")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Card1" type="TextureRect" parent="."]
+[node name="Amount" type="Label" parent="Coins"]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -623.925
-offset_top = -373.95
-offset_right = -300.375
-offset_bottom = -22.35
+offset_left = -61
+offset_top = -46
+offset_right = 171
+offset_bottom = 46
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("2_shop_card")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Ball" type="TextureRect" parent="Card1"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -87.3
-offset_top = -138.75
-offset_right = 87.3
-offset_bottom = 35.85
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("3_ball")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Price" type="Label" parent="Card1"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -107.7
-offset_top = 73.2
-offset_right = 107.7
-offset_bottom = 127.2
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.9906, 0.6316, 0, 1)
-theme_override_font_sizes/font_size = 54
-text = "R$0,00"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 81
+text = "100"
 horizontal_alignment = 1
 vertical_alignment = 1
+script = ExtResource("3_coins_label")
 
-[node name="Ok" type="TextureRect" parent="Card1"]
+[node name="Grid" type="GridContainer" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -44.1
-offset_top = 59.475
-offset_right = 44.1
-offset_bottom = 140.925
+offset_left = -693
+offset_top = -317
+offset_right = 693
+offset_bottom = 417
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("4_ok")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Padlock" type="TextureRect" parent="Card1"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -87.3
-offset_top = -119.925
-offset_right = 87.3
-offset_bottom = 114.225
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("5_padlock")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Card2" type="TextureRect" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -161.775
-offset_top = -373.95
-offset_right = 161.775
-offset_bottom = -22.35
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("2_shop_card")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Ball" type="TextureRect" parent="Card2"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -87.3
-offset_top = -138.75
-offset_right = 87.3
-offset_bottom = 35.85
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("3_ball")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Price" type="Label" parent="Card2"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -107.7
-offset_top = 73.2
-offset_right = 107.7
-offset_bottom = 127.2
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.9906, 0.6316, 0, 1)
-theme_override_font_sizes/font_size = 54
-text = "R$0,00"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Ok" type="TextureRect" parent="Card2"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -44.1
-offset_top = 59.475
-offset_right = 44.1
-offset_bottom = 140.925
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("4_ok")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Padlock" type="TextureRect" parent="Card2"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -87.3
-offset_top = -119.925
-offset_right = 87.3
-offset_bottom = 114.225
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("5_padlock")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Card3" type="TextureRect" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = 300.375
-offset_top = -373.95
-offset_right = 623.925
-offset_bottom = -22.35
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("2_shop_card")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Ball" type="TextureRect" parent="Card3"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -87.3
-offset_top = -138.75
-offset_right = 87.3
-offset_bottom = 35.85
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("3_ball")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Price" type="Label" parent="Card3"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -107.7
-offset_top = 73.2
-offset_right = 107.7
-offset_bottom = 127.2
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.9906, 0.6316, 0, 1)
-theme_override_font_sizes/font_size = 54
-text = "R$0,00"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Ok" type="TextureRect" parent="Card3"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -44.1
-offset_top = 59.475
-offset_right = 44.1
-offset_bottom = 140.925
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("4_ok")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Padlock" type="TextureRect" parent="Card3"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -87.3
-offset_top = -119.925
-offset_right = 87.3
-offset_bottom = 114.225
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("5_padlock")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Card4" type="TextureRect" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -623.925
-offset_top = 34.35
-offset_right = -300.375
-offset_bottom = 385.95
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("2_shop_card")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Ball" type="TextureRect" parent="Card4"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -87.3
-offset_top = -138.75
-offset_right = 87.3
-offset_bottom = 35.85
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("3_ball")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Price" type="Label" parent="Card4"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -107.7
-offset_top = 73.2
-offset_right = 107.7
-offset_bottom = 127.2
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.9906, 0.6316, 0, 1)
-theme_override_font_sizes/font_size = 54
-text = "R$0,00"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Ok" type="TextureRect" parent="Card4"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -44.1
-offset_top = 59.475
-offset_right = 44.1
-offset_bottom = 140.925
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("4_ok")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Padlock" type="TextureRect" parent="Card4"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -87.3
-offset_top = -119.925
-offset_right = 87.3
-offset_bottom = 114.225
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("5_padlock")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Card5" type="TextureRect" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -161.775
-offset_top = 34.35
-offset_right = 161.775
-offset_bottom = 385.95
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("2_shop_card")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Ball" type="TextureRect" parent="Card5"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -87.3
-offset_top = -138.75
-offset_right = 87.3
-offset_bottom = 35.85
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("3_ball")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Price" type="Label" parent="Card5"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -107.7
-offset_top = 73.2
-offset_right = 107.7
-offset_bottom = 127.2
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.9906, 0.6316, 0, 1)
-theme_override_font_sizes/font_size = 54
-text = "R$0,00"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Ok" type="TextureRect" parent="Card5"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -44.1
-offset_top = 59.475
-offset_right = 44.1
-offset_bottom = 140.925
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("4_ok")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Padlock" type="TextureRect" parent="Card5"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -87.3
-offset_top = -119.925
-offset_right = 87.3
-offset_bottom = 114.225
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("5_padlock")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Card6" type="TextureRect" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = 300.375
-offset_top = 34.35
-offset_right = 623.925
-offset_bottom = 385.95
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("2_shop_card")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Ball" type="TextureRect" parent="Card6"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -87.3
-offset_top = -138.75
-offset_right = 87.3
-offset_bottom = 35.85
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("3_ball")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Price" type="Label" parent="Card6"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -107.7
-offset_top = 73.2
-offset_right = 107.7
-offset_bottom = 127.2
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.9906, 0.6316, 0, 1)
-theme_override_font_sizes/font_size = 54
-text = "R$0,00"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Ok" type="TextureRect" parent="Card6"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -44.1
-offset_top = 59.475
-offset_right = 44.1
-offset_bottom = 140.925
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("4_ok")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Padlock" type="TextureRect" parent="Card6"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -87.3
-offset_top = -119.925
-offset_right = 87.3
-offset_bottom = 114.225
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("5_padlock")
-expand_mode = 1
-stretch_mode = 5
+theme_override_constants/h_separation = 30
+theme_override_constants/v_separation = 30
+columns = 4
 
 [node name="BackButton" type="TextureButton" parent="."]
 layout_mode = 1
@@ -594,15 +85,15 @@ anchor_top = 1
 anchor_right = 1
 anchor_bottom = 1
 offset_left = -142.5
-offset_top = -135
+offset_top = -134.5
 offset_right = -37.5
-offset_bottom = -30
+offset_bottom = -29.5
 grow_horizontal = 2
 grow_vertical = 2
-texture_normal = ExtResource("6_icon_menu")
+texture_normal = ExtResource("4_icon_menu")
 ignore_texture_size = true
 stretch_mode = 5
-script = ExtResource("7_tint_button")
+script = ExtResource("5_tint_button")
 tint = Color(0.8118, 0, 0.1961, 1)
 
 [connection signal="pressed" from="BackButton" to="." method="_on_back_pressed"]
