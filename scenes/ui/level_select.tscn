@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/ui/tint_button.gd" id="4_tint_button"]
 [ext_resource type="Texture2D" path="res://assets/ui/coins.png" id="5_coins"]
 [ext_resource type="Script" path="res://scripts/ui/coins_label.gd" id="6_coins_label"]
+[ext_resource type="Texture2D" path="res://assets/ui/star.png" id="star"]
 
 [node name="LevelSelect" type="Control"]
 layout_mode = 3
@@ -54,6 +55,7 @@ offset_right = 531.975
 offset_bottom = 271.725
 grow_horizontal = 2
 grow_vertical = 2
+alignment = 1
 theme_override_constants/h_separation = 30
 theme_override_constants/v_separation = 30
 
@@ -62,9 +64,9 @@ layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -457.8
+offset_left = -507.8
 offset_top = 18.225
-offset_right = -142.2
+offset_right = -192.2
 offset_bottom = 131.775
 grow_horizontal = 2
 grow_vertical = 2
@@ -87,14 +89,48 @@ text = "Loja"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Star" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -120
+offset_top = 30
+offset_right = -30
+offset_bottom = 120
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TotalStars" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -50
+offset_top = 40
+offset_right = 120
+offset_bottom = 110
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 58
+text = "0/30"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="Coins" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = 107.25
+offset_left = 167.25
 offset_top = 9.15
-offset_right = 492.75
+offset_right = 552.75
 offset_bottom = 140.85
 grow_horizontal = 2
 grow_vertical = 2

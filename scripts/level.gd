@@ -27,7 +27,9 @@ var ball: Ball
 var finished := false
 
 var _camera_offset := 0.0
+var _first_attempts := 0
 var _shake := 0.0
+var _coins: Array[String] = []
 
 @onready var _spawn: Marker2D = $BallSpawn
 @onready var _camera: Camera2D = $Camera
@@ -36,6 +38,7 @@ var _shake := 0.0
 
 func _ready() -> void:
 	add_to_group(&"level")
+	_first_attempts = attempts
 	RenderingServer.set_default_clear_color(background_color)
 	get_viewport().size_changed.connect(_update_view)
 	_update_view()
@@ -65,6 +68,7 @@ func shake(strength: float) -> void:
 
 func _setup_coins() -> void:
 	for coin: Coin in find_children("*", "Coin", false, false):
+		_coins.append(String(coin.name))
 		if Progress.is_coin_taken(number, coin.name):
 			coin.show_as_taken()
 		else:
@@ -101,12 +105,22 @@ func _on_goal_scored(scorer: Ball) -> void:
 	finished = true
 	scorer.immortal = true
 	Progress.unlock_level(number + 1)
+	Progress.earn_stars(number, _earned_stars())
 	_goal.celebrate()
 	won.emit()
 
 
 func _is_outside(point: Vector2) -> bool:
 	return point.x < limit_left or point.x > limit_right or point.y > limit_bottom
+
+
+func _earned_stars() -> int:
+	var earned: int = Progress.Star.GOAL
+	if attempts == _first_attempts:
+		earned |= Progress.Star.FIRST_TRY
+	if _coins.all(func(coin: String) -> bool: return Progress.is_coin_taken(number, coin)):
+		earned |= Progress.Star.ALL_COINS
+	return earned
 
 
 func _update_view() -> void:

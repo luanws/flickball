@@ -9,7 +9,8 @@
 [ext_resource type="Script" path="res://scripts/ui/tint_button.gd" id="7_tint_button"]
 [ext_resource type="Texture2D" path="res://assets/ui/panel.png" id="8_panel"]
 [ext_resource type="Texture2D" path="res://assets/ui/ribbon.png" id="9_ribbon"]
-[ext_resource type="Texture2D" path="res://assets/ui/trophy.png" id="10_trophy"]
+[ext_resource type="Texture2D" path="res://assets/ui/star.png" id="star"]
+[ext_resource type="Script" path="res://scripts/ui/star_row.gd" id="star_row"]
 [ext_resource type="Texture2D" path="res://assets/ui/icon_menu.png" id="11_icon_menu"]
 [ext_resource type="Texture2D" path="res://assets/ui/icon_restart.png" id="12_icon_restart"]
 [ext_resource type="Texture2D" path="res://assets/ui/icon_next.png" id="13_icon_next"]
@@ -198,41 +199,78 @@ text = "Você venceu"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Ball" type="TextureRect" parent="WinPanel"]
+[node name="Stars" type="HBoxContainer" parent="WinPanel"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -48.15
-offset_top = -126.95
-offset_right = 48.15
-offset_bottom = -3.05
+offset_left = -450
+offset_top = -120
+offset_right = 450
+offset_bottom = 70
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("3_ball")
+theme_override_constants/separation = 20
+alignment = 1
+script = ExtResource("star_row")
+
+[node name="Goal" type="VBoxContainer" parent="WinPanel/Stars"]
+mouse_filter = 2
+custom_minimum_size = Vector2(280, 0)
+
+[node name="Icon" type="TextureRect" parent="WinPanel/Stars/Goal"]
+custom_minimum_size = Vector2(130, 130)
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("star")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Trophy" type="TextureRect" parent="WinPanel"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -78.2
-offset_top = -71.7
-offset_right = 78.2
-offset_bottom = 91.5
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Caption" type="Label" parent="WinPanel/Stars/Goal"]
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+text = "Gol"
+horizontal_alignment = 1
+
+[node name="FirstTry" type="VBoxContainer" parent="WinPanel/Stars"]
 mouse_filter = 2
-texture = ExtResource("10_trophy")
+custom_minimum_size = Vector2(280, 0)
+
+[node name="Icon" type="TextureRect" parent="WinPanel/Stars/FirstTry"]
+custom_minimum_size = Vector2(130, 130)
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("star")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="Caption" type="Label" parent="WinPanel/Stars/FirstTry"]
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+text = "De primeira"
+horizontal_alignment = 1
+
+[node name="AllCoins" type="VBoxContainer" parent="WinPanel/Stars"]
+mouse_filter = 2
+custom_minimum_size = Vector2(280, 0)
+
+[node name="Icon" type="TextureRect" parent="WinPanel/Stars/AllCoins"]
+custom_minimum_size = Vector2(130, 130)
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Caption" type="Label" parent="WinPanel/Stars/AllCoins"]
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+text = "Todas as moedas"
+horizontal_alignment = 1
 
 [node name="MenuButton" type="TextureButton" parent="WinPanel"]
 layout_mode = 1

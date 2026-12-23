@@ -264,6 +264,28 @@ func test_every_level_has_coins() -> void:
 		_check(level.find_children("*", "Coin", false, false).size() == 3, "a fase %d tem três moedas" % number)
 
 
+func test_stars() -> void:
+	# O chute vencedor da fase 1 também passa pela moeda de bronze, que vale 10.
+	var balance := 100 + 10 + 2 * Progress.STAR_REWARD
+	await _win(1, 1.0, 70.0, 0.7)
+	_check(Progress.stars(1) == Progress.Star.GOAL | Progress.Star.FIRST_TRY, "gol de primeira vale duas estrelas")
+	_check(Progress.coins == balance, "cada estrela nova paga moedas")
+	await _win(1, 1.0, 70.0, 0.7)
+	_check(Progress.coins == balance, "repetir a estrela não paga de novo")
+	for coin in ["CoinBronze", "CoinSilver", "CoinGold"]:
+		Progress.take_coin(1, coin, 0)
+	await _win(1, 1.0, 70.0, 0.7)
+	_check(Progress.star_count(1) == 3, "com todas as moedas a fase tem três estrelas")
+	await _open(LEVEL_SELECT)
+	_check(_scene().get_node("%TotalStars").text == "3/30", "a seleção de fases mostra o total")
+	Progress.earn_stars(2, Progress.Star.GOAL)
+	var level := await _open_level(2, 1.05)
+	level.attempts = 2
+	await _kick(level, 20.0, 0.8)
+	await _until(func() -> bool: return level.finished, 5.0)
+	_check(Progress.stars(2) == Progress.Star.GOAL, "gol na segunda tentativa não dá a estrela de primeira")
+
+
 func test_buy_and_use_ball() -> void:
 	Progress.coins = 200
 	await _open(SHOP)

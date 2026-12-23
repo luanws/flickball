@@ -15,6 +15,7 @@ var _panel_tween: Tween
 @onready var _attempts: Label = %Attempts
 @onready var _pause_button: TextureButton = %PauseButton
 @onready var _win_panel: Control = %WinPanel
+@onready var _stars: StarRow = %Stars
 @onready var _lose_panel: Control = %LosePanel
 @onready var _pause_panel: Control = %PausePanel
 
@@ -30,6 +31,8 @@ func _finish(panel: Control, delay: float) -> void:
 	_pause_button.disabled = true
 	await get_tree().create_timer(delay).timeout
 	_open(panel)
+	if panel == _win_panel:
+		_stars.show_stars(Progress.stars(_level.number), true)
 
 
 func _open(panel: Control) -> void:

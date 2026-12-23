@@ -5,6 +5,11 @@ signal coins_changed(coins: int)
 
 const LEVEL_COUNT := 10
 const INITIAL_COINS := 100
+## Moedas ganhas por estrela nova.
+const STAR_REWARD := 25
+
+## Estrelas de uma fase, cada uma com a própria meta. Somadas, formam a máscara salva.
+enum Star { GOAL = 1, FIRST_TRY = 2, ALL_COINS = 4 }
 
 var save_path := "user://progress.cfg"
 
@@ -77,6 +82,26 @@ func take_coin(level: int, coin: String, value: int) -> void:
 		return
 	_store("level_coins", str(level), _config.get_value("level_coins", str(level), []) + [coin])
 	coins += value
+
+
+func stars(level: int) -> int:
+	return _config.get_value("stars", str(level), 0)
+
+
+func star_count(level: int) -> int:
+	var earned := stars(level)
+	return [Star.GOAL, Star.FIRST_TRY, Star.ALL_COINS].filter(func(star: int) -> bool: return earned & star).size()
+
+
+func total_stars() -> int:
+	return range(1, LEVEL_COUNT + 1).map(star_count).reduce(func(a: int, b: int) -> int: return a + b)
+
+
+## Soma as estrelas às que a fase já tem e paga as novas.
+func earn_stars(level: int, earned: int) -> void:
+	var before := star_count(level)
+	_store("stars", str(level), stars(level) | earned)
+	coins += (star_count(level) - before) * STAR_REWARD
 
 
 func level_path(number: int) -> String:
