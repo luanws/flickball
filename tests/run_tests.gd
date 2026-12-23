@@ -807,6 +807,14 @@ func test_mechanic_gong() -> void:
 	_check(saw.position != stopped, "que depois volta a andar")
 
 
+func test_mechanic_paper_door() -> void:
+	var level := await _open_mechanic("paper_door", Vector2(100, 150))
+	await _shoot(level, Vector2(-100, 200), Vector2(500, 0), 0.4)
+	_check(level.ball.position.x < 60.0, "chute fraco não rasga o papel")
+	await _shoot(level, Vector2(-100, 200), Vector2(1400, 0), 0.3)
+	_check(level.ball.position.x > 200.0, "chute forte rasga e segue: %s" % level.ball.position)
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
