@@ -801,7 +801,7 @@ func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
 		_check(count == 0 or count >= 4, "%s tem ao menos quatro mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 92, "são 91 mecânicas e o botão")
+	_check(Mechanics.ALL.size() == 93, "são 92 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -1308,6 +1308,24 @@ func test_mechanic_dry_branch() -> void:
 	await _shoot(level, Vector2(150, -120), Vector2.ZERO, 1.0)
 	_check(level.get_node("DryBranch")._body.rotation > 0.5, "o galho quebra e vira rampa")
 	_check(level.ball.linear_velocity.x > 100.0, "e a bola desce por ele")
+
+
+func test_mechanic_glider() -> void:
+	var level := await _open_mechanic("glider", Vector2(0, -300))
+	var leaf: Mechanic = level.get_node("Glider")
+	await _shoot(level, Vector2(-150, -300), Vector2(600, 0), 0.4)
+	_check(leaf._taken and level.ball.holder == null, "a bola leva a folha sem parar")
+	_mouse_button(Vector2(400, 300), true)
+	await _seconds(0.4)
+	_check(level.ball.linear_velocity.y < 90.0 and level.ball.linear_velocity.x > 500.0, "segurar o dedo faz planar")
+	_mouse_button(Vector2(400, 300), false)
+	await _seconds(0.2)
+	_check(level.ball.linear_velocity.y > 200.0, "soltar faz cair")
+	await _shoot(level, Vector2(-800, -450), Vector2.ZERO, 0.05)
+	_mouse_button(Vector2(400, 300), true)
+	await _seconds(2.8)
+	_check(leaf._left <= 0.0 and level.ball.linear_velocity.y > 90.0, "a folha acaba depois de um tempo")
+	_mouse_button(Vector2(400, 300), false)
 
 
 func test_mechanic_keeper() -> void:
