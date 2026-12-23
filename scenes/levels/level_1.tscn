@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
-[ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/level_1.png" id="2_level_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/level_1.webp" id="2_level_1"]
+[ext_resource type="Script" path="res://scripts/backdrop.gd" id="backdrop"]
 [ext_resource type="PackedScene" path="res://scenes/objects/crate.tscn" id="3_crate"]
 [ext_resource type="PackedScene" path="res://scenes/objects/saw.tscn" id="4_saw"]
 [ext_resource type="PackedScene" path="res://scenes/objects/goal.tscn" id="5_goal"]
@@ -27,9 +28,10 @@ background_color = Color(0.1922, 0.302, 0.4745, 1)
 
 [node name="Background" type="Sprite2D" parent="."]
 z_index = -1
-position = Vector2(0, -117)
-scale = Vector2(2.4842, 2.4842)
+position = Vector2(0, -10.52)
+scale = Vector2(0.7354, 0.7354)
 texture = ExtResource("2_level_1")
+script = ExtResource("backdrop")
 
 [node name="Ground" type="StaticBody2D" parent="." groups=["ground"]]
 position = Vector2(0, 511.3784)

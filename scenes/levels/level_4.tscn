@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
-[ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/level_4.png" id="2_level_4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/level_4.webp" id="2_level_4"]
+[ext_resource type="Script" path="res://scripts/backdrop.gd" id="backdrop"]
 [ext_resource type="PackedScene" path="res://scenes/objects/tnt.tscn" id="3_tnt"]
 [ext_resource type="PackedScene" path="res://scenes/objects/skewer.tscn" id="4_skewer"]
 [ext_resource type="PackedScene" path="res://scenes/objects/goal.tscn" id="5_goal"]
@@ -27,9 +28,10 @@ background_color = Color(0.1922, 0.302, 0.4745, 1)
 
 [node name="Background" type="Sprite2D" parent="."]
 z_index = -1
-position = Vector2(0, 0)
-scale = Vector2(1.5929, 1.5929)
+position = Vector2(0, 0.0)
+scale = Vector2(0.7080, 0.7080)
 texture = ExtResource("2_level_4")
+script = ExtResource("backdrop")
 
 [node name="Ground" type="StaticBody2D" parent="." groups=["ground"]]
 position = Vector2(0, 456.201)

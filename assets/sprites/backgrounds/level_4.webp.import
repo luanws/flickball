@@ -2,23 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://crjeed7nnnnnv"
-path="res://.godot/imported/level_4.png-8aa27026900ae7b4ca64a1032e22dbab.ctex"
+uid="uid://ct8fi0avyl3bc"
+path="res://.godot/imported/level_4.webp-2e79d48effbcdb9e4ba187e89df81b20.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/backgrounds/level_4.png"
-dest_files=["res://.godot/imported/level_4.png-8aa27026900ae7b4ca64a1032e22dbab.ctex"]
+source_file="res://assets/sprites/backgrounds/level_4.webp"
+dest_files=["res://.godot/imported/level_4.webp-2e79d48effbcdb9e4ba187e89df81b20.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
