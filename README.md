@@ -1,43 +1,71 @@
-# Flickball
+<p align="center">
+  <img src="icon.png" alt="" width="128">
+</p>
 
-Jogo de chute a gol: desvie dos obstáculos e acerte o gol para avançar de fase. É a versão em Godot do [football-game](https://github.com/luanws/football-game), feito originalmente em Unity.
+<h1 align="center">Flickball</h1>
+
+Jogo de chute a gol em 2D: puxe a bola, mire, solte e desvie de serras, espetos e barris de TNT até a rede. Feito em Godot, para navegador e Android, a partir do [football-game](https://github.com/luanws/football-game), o original em Unity.
+
+| | |
+| --- | --- |
+| ![Fase na praia](docs/images/beach.webp) | ![Fase entre cerejeiras](docs/images/blossom.webp) |
+| ![Fase na caverna](docs/images/cave.webp) | ![Editor de fases](docs/images/editor.webp) |
+
+- **100 fases** de uma tela só, com um cenário novo a cada cinco.
+- **Três estrelas por fase:** fazer o gol, acertar na primeira tentativa e pegar todas as moedas.
+- **Loja** com sete bolas novas, compradas com o que você ganha nas fases.
+- **Editor de fases** com 24 cenários.
 
 ## Como jogar
 
 1. Pressione sobre a bola, puxe para o lado oposto ao do chute e solte. Quanto maior o puxão, mais forte o chute.
-2. Com a bola em jogo, clique em qualquer lugar para desistir do chute. Isso custa uma tentativa.
-3. Cada fase tem três tentativas. Serras, espetos e sair do campo também custam uma.
-4. São 100 fases, todas de uma tela só, com um cenário novo a cada cinco. Cada uma vale até três estrelas: fazer o gol, acertar na primeira tentativa e pegar todas as moedas da fase.
-5. Moedas e estrelas dão dinheiro para comprar bolas na loja.
-
-## Editor de fases
-
-O botão "Editor de fases" do menu abre o editor. Escolha uma ferramenta no painel e clique na fase, ou arraste para pintar terreno. O cartão "Fase" define o nome, o cenário (entre 24), a largura e as tentativas. As fases ficam em `user://levels`, um JSON para cada uma. Elas não dão moedas nem estrelas.
-
-| Ação | Atalho |
-| --- | --- |
-| Testar a fase | F5 (o botão de menu da pausa volta ao editor) |
-| Salvar | Ctrl+S |
-| Desfazer e refazer | Ctrl+Z e Ctrl+Y |
-| Copiar, recortar e colar | Ctrl+C, Ctrl+X e Ctrl+V |
-| Apagar o que está sob o mouse | Botão direito |
-| Apagar a seleção | Delete |
-| Mover a vista | Espaço ou botão do meio |
-| Aproximar e afastar | Roda do mouse |
-
-Cada ferramenta mostra a tecla dela ao passar o mouse. Serras e espetos selecionados mostram percurso, velocidade e direção.
+2. Se o chute saiu errado, clique em qualquer lugar para desistir dele.
+3. Você tem três tentativas por fase. Desistir, encostar em um obstáculo mortal ou sair do campo gasta uma.
 
 ## Como rodar
 
-Requer [Godot 4.8](https://godotengine.org/). Abra a pasta no editor e aperte F5, ou rode:
+Com o [Godot 4.8](https://godotengine.org/) instalado, abra a pasta no editor e aperte F5, ou rode:
 
 ```shell
 godot --path .
 ```
 
-## Testes
+## Editor de fases
 
-Os testes abrem as cenas reais e jogam com eventos de mouse, sem alterar o progresso salvo:
+Abra pelo menu do jogo. Escolha uma ferramenta no painel e clique na fase, ou arraste para pintar terreno. No cartão "Fase" ficam o nome, o cenário, a largura e o número de tentativas. Selecione uma serra ou um espeto para mudar o percurso, a velocidade e a direção.
+
+| Ação | Atalho |
+| --- | --- |
+| Testar a fase | F5 |
+| Salvar | Ctrl+S |
+| Desfazer / refazer | Ctrl+Z / Ctrl+Y |
+| Copiar / recortar / colar | Ctrl+C / Ctrl+X / Ctrl+V |
+| Apagar a seleção | Delete |
+| Apagar o que está sob o mouse | Botão direito |
+| Mover a vista | Espaço ou botão do meio |
+| Aproximar / afastar | Roda do mouse |
+
+Cada ferramenta também tem uma tecla, que aparece ao passar o mouse sobre ela. Para voltar do teste, pause e toque no botão de menu.
+
+As fases criadas ficam em `user://levels` e não dão moedas nem estrelas.
+
+## Desenvolvimento
+
+### Estrutura
+
+| Pasta | Conteúdo |
+| --- | --- |
+| `levels` | As 100 fases, um JSON para cada uma, no mesmo formato do editor |
+| `scenes/levels` | A cena que monta qualquer fase a partir do JSON |
+| `scenes/objects` | Bola, gol, moedas, obstáculos e efeitos |
+| `scenes/ui` | Menu, seleção de fases, loja e interface da fase |
+| `scenes/editor` | Editor e a cena que testa a fase aberta nele |
+| `scripts` | Código, com a mesma divisão das cenas. Em `autoload` ficam o progresso salvo e o áudio |
+| `tests` | Testes e um chute vencedor de cada fase |
+
+### Testes
+
+Os testes abrem as cenas reais e jogam com eventos de mouse, sem alterar o progresso salvo. Eles também vencem as 100 fases com os chutes de `tests/solutions.json` (ângulo em graus, força de 0 a 1 e segundos de espera). Quem mudar uma fase precisa conferir o chute dela.
 
 ```shell
 godot --headless --path . --import
@@ -46,33 +74,28 @@ godot --headless --path . --fixed-fps 120 res://tests/run_tests.tscn
 
 Para rodar só uma parte, passe trechos dos nomes no final, por exemplo `-- pause tnt`.
 
-## Exportação
+### Exportação
 
-Instale os templates de exportação do Godot 4.8 (menu Editor > Gerenciar templates de exportação) e rode:
+Instale antes os templates de exportação do Godot 4.8, em Editor > Gerenciar templates de exportação. Crie também as pastas `build/web` e `build/android`, que ficam fora do git.
+
+**Web**
 
 ```shell
 godot --headless --path . --export-release Web build/web/index.html
+python -m http.server -d build/web
+```
+
+O jogo não abre direto do arquivo, por isso o servidor local.
+
+**Android**
+
+```shell
 godot --headless --path . --export-debug Android build/android/flickball.apk
 ```
 
-O Android também precisa do JDK 17 ou mais novo e do Android SDK com `build-tools;36.1.0` e `platforms;android-36`, configurados nas preferências do editor. O APK de debug serve só para teste: para publicar em loja é preciso uma chave de assinatura própria.
-
-A versão web precisa ser aberta por um servidor, por exemplo `python -m http.server -d build/web`.
-
-## Estrutura
-
-- `levels`: as 100 fases, um JSON para cada uma, no mesmo formato do editor.
-- `scenes/levels`: a cena que monta qualquer fase a partir do JSON.
-- `tests/solutions.json`: um chute vencedor de cada fase, usado nos testes. Quem mudar uma fase precisa atualizar o chute dela.
-- `scenes/objects`: bola, gol, caixa, TNT, serra, espetos e moedas.
-- `scenes/ui`: menu, seleção de fases, loja e interface da fase.
-- `scenes/editor` e `scripts/editor`: editor de fases e a cena que joga as fases criadas nele.
-- `scripts/autoload`: progresso salvo e áudio.
-
-Uma unidade do projeto Unity equivale a 100 pixels.
+Exige o JDK 17 ou mais novo e o Android SDK com `build-tools;36.1.0` e `platforms;android-36`, configurados nas preferências do editor do Godot. Esse APK é só para teste. Para publicar em loja, é preciso uma chave de assinatura própria.
 
 ## Créditos
 
-Músicas "Cute" e "Ukulele" por [Bensound](https://www.bensound.com).
-
-Parte das imagens, como os fundos das fases, foi gerada com o Codex.
+- Músicas "Cute" e "Ukulele", por [Bensound](https://www.bensound.com).
+- Parte das imagens, como a maioria dos cenários, foi gerada com o Codex.
