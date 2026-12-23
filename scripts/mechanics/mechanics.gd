@@ -89,6 +89,8 @@ const ALL := {
 	# Deserto
 	"quicksand": {name = "Areia movediça", world = "desert", script = "surface", kind = "quicksand", sprite = "quicksand",
 		size = Vector2(300, 100), grounded = true},
+	"mirage": {name = "Miragem", world = "desert", script = "world", kind = "mirage", sprite = "",
+		icon = "res://assets/sprites/goal.png", size = Vector2(252, 262), grounded = true},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
