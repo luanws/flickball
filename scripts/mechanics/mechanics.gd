@@ -26,6 +26,8 @@ const ALL := {
 		size = Vector2(230, 129), grounded = true, range = 500.0, speed = 300.0, mover = true},
 	"parasol": {name = "Guarda-sol", world = "beach", script = "toggler", kind = "parasol", sprite = "parasol_open",
 		size = Vector2(280, 248), grounded = true, on = 2.0, off = 1.4},
+	"crab": {name = "Caranguejo", world = "beach", script = "carrier", kind = "crab", sprite = "crab",
+		size = Vector2(150, 98), grounded = true, range = 400.0, speed = 260.0, angle = 60.0, toss = 750.0, mover = true},
 }
 
 

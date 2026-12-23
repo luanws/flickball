@@ -698,6 +698,15 @@ func test_mechanic_parasol() -> void:
 	_check(level.ball.position.y > 200.0, "fechado, ele deixa passar")
 
 
+func test_mechanic_crab() -> void:
+	var level := await _open_mechanic("crab", Vector2(100, 251))
+	var crab: Mechanic = level.get_node("Crab")
+	await _shoot(level, crab._car.global_position + Vector2(0, -140), Vector2(0, 200), 0.4)
+	_check(level.ball.holder == crab, "o caranguejo pega a bola")
+	await _until(func() -> bool: return level.ball.holder == null, 3.0)
+	_check(level.ball.linear_velocity.y < -400.0, "e joga no fim do caminho")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
