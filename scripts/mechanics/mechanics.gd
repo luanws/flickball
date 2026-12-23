@@ -26,6 +26,8 @@ const ALL := {
 		size = Vector2(100, 144), grounded = true, bounce = 0.9, mover = true},
 	"windmill": {name = "Moinho", world = "meadow", script = "mover", kind = "windmill", sprite = "windmill_blades",
 		size = Vector2(340, 334), speed = 90.0, mover = true},
+	"balloon": {name = "Balão", world = "meadow", script = "balloon", kind = "balloon", sprite = "balloon",
+		size = Vector2(105, 154), range = 500.0, speed = 260.0, rises = true},
 	"hedgehog": {name = "Ouriço", world = "meadow", script = "patrol", kind = "patrol", sprite = "hedgehog",
 		size = Vector2(122, 104), faces = true, range = 250.0, speed = 250.0, vertical = false,
 		from_start = true, mover = true},
