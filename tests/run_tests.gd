@@ -830,6 +830,18 @@ func test_mechanic_stampede() -> void:
 	_check(level.attempts == 2, "a manada atropela a bola")
 
 
+func test_mechanic_giraffe() -> void:
+	var level := await _open_mechanic("giraffe", Vector2(100, 140))
+	var neck: Node2D = level.get_node("Giraffe")._body
+	var turns := [INF, -INF]
+	for i in 420:
+		await get_tree().physics_frame
+		turns = [minf(turns[0], neck.rotation), maxf(turns[1], neck.rotation)]
+	_check(turns[0] < -0.7 and turns[1] > 0.3, "o pescoço sobe e desce: %s" % [turns])
+	await _shoot(level, neck.global_position + Vector2.from_angle(neck.rotation) * 130 + Vector2(0, -120), Vector2.ZERO, 0.4)
+	_check(level.ball.position.y < 200.0, "e segura a bola")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
