@@ -801,7 +801,7 @@ func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
 		_check(count == 0 or count >= 4, "%s tem ao menos quatro mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 95, "são 94 mecânicas e o botão")
+	_check(Mechanics.ALL.size() == 96, "são 95 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -1497,6 +1497,27 @@ func test_mechanic_tombstone() -> void:
 	await _shoot(level, Vector2(-300, 220), Vector2(1000, 0), 0.3)
 	_check(level.ball.position.x > 400.0 and level.ball.position.y < 0.0, "a lápide leva à outra")
 	_check(level.ball.linear_velocity.x > 900.0, "na mesma direção")
+
+
+func test_mechanic_ghost_potion() -> void:
+	var data := LevelData.create_empty()
+	for y in [0, 1, 2]:
+		data.terrain[Vector2i(2, y)] = Terrain.BLOCK
+	for x in [-200, 0]:
+		data.objects.append(LevelData.new_object("ghost_potion", Vector2(x, 100)))
+	var level := await _open_custom(data)
+	var potions := level.get_children().filter(func(node: Node) -> bool: return node is Mechanic)
+	await _shoot(level, Vector2(-400, 100), Vector2(1400, -250), 0.33)
+	_check(potions[0]._charged and potions[1]._charged, "a bola pega as duas poções")
+	await _click(Vector2(400, 300))
+	_check(not potions[0]._charged and potions[1]._charged, "um toque gasta uma só")
+	await _seconds(0.25)
+	_check(level.ball.position.x > 330.0, "a bola atravessa a parede: %.0f" % level.ball.position.x)
+	await _shoot(level, Vector2(0, 0), Vector2.ZERO, 1.2)
+	_check(level.ball.collision_mask == 1 and level.ball.position.y < 260.0, "depois do efeito ela volta a ser sólida")
+	level.ball.die()
+	await _seconds(0.8)
+	_check(not potions[1]._charged and not potions[1]._taken, "a bola nova precisa pegar as poções de novo")
 
 
 func test_mechanic_plant() -> void:
