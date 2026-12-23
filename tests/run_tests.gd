@@ -635,6 +635,13 @@ func test_mechanic_loose_rock() -> void:
 	_check(rock.position.x > 100.0, "a pedra rola quando atingida: %.0f" % rock.position.x)
 
 
+func test_mechanic_seesaw() -> void:
+	var level := await _open_mechanic("seesaw", Vector2(100, 250))
+	var plank: Node2D = level.get_node("Seesaw").get_child(0)
+	await _shoot(level, Vector2(230, -50), Vector2(0, 300), 0.7)
+	_check(plank.rotation > 0.15 and plank.position.length() < 60.0, "a gangorra inclina com o peso: %.2f" % plank.rotation)
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
