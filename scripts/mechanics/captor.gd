@@ -5,6 +5,8 @@ extends Mechanic
 ## Quem passa mais rápido que isto escapa da mão de zumbi.
 const ZOMBIE_SPEED := 650.0
 const SUCTION := 4200.0
+## Onde o cipó do macaco continua no quadro, em pixels a partir do centro dele.
+const VINE_JOINT := Vector2(47.0, -163.0)
 
 var _area: Area2D
 var _suction: Area2D
@@ -38,8 +40,19 @@ func _build() -> void:
 	_sprite = add_sprite(info.sprite, size)
 	if info.kind == "catapult" and direction.x < 0.0:
 		_sprite.flip_h = true
-	if info.kind == "monkey" and direction.x > 0.0:
-		_sprite.flip_h = true
+	if info.kind == "monkey":
+		_sprite.flip_h = direction.x > 0.0
+		_hang_vine()
+
+
+## O cipó desce de fora da tela até a mão do macaco. É filho do sprite para acompanhar cada movimento.
+func _hang_vine() -> void:
+	var vine := Sprite2D.new()
+	vine.texture = load(SPRITES % "monkey_vine")
+	vine.flip_h = _sprite.flip_h
+	var side := -1.0 if vine.flip_h else 1.0
+	vine.position = Vector2(VINE_JOINT.x * side, VINE_JOINT.y - vine.texture.get_height() / 2.0)
+	_sprite.add_child(vine)
 
 
 func _on_new_ball() -> void:
