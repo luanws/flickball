@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
+[ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/level_1.png" id="2_level_1"]
+[ext_resource type="PackedScene" path="res://scenes/objects/crate.tscn" id="3_crate"]
+[ext_resource type="PackedScene" path="res://scenes/objects/saw.tscn" id="4_saw"]
+[ext_resource type="PackedScene" path="res://scenes/objects/goal.tscn" id="5_goal"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="6_hud"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_1"]
+friction = 0.4
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2"]
+size = Vector2(2832.46, 259.6983)
+
+[node name="Level1" type="Node2D"]
+script = ExtResource("1_level")
+number = 1
+limit_left = -862.0174
+limit_right = 847.1122
+background_color = Color(0.1922, 0.302, 0.4745, 1)
+
+[node name="Camera" type="Camera2D" parent="."]
+
+[node name="Background" type="Sprite2D" parent="."]
+z_index = -1
+position = Vector2(0, -117)
+scale = Vector2(2.4842, 2.4842)
+texture = ExtResource("2_level_1")
+
+[node name="Ground" type="StaticBody2D" parent="." groups=["ground"]]
+position = Vector2(0, 511.3784)
+collision_mask = 3
+physics_material_override = SubResource("PhysicsMaterial_1")
+
+[node name="Shape" type="CollisionShape2D" parent="Ground"]
+shape = SubResource("RectangleShape2D_2")
+
+[node name="Crate" parent="." instance=ExtResource("3_crate")]
+position = Vector2(246, 318)
+
+[node name="Crate2" parent="." instance=ExtResource("3_crate")]
+position = Vector2(244.78, 213.11)
+
+[node name="Saw" parent="." instance=ExtResource("4_saw")]
+position = Vector2(547.4, 139.69)
+
+[node name="Goal" parent="." instance=ExtResource("5_goal")]
+position = Vector2(662.58, 262.42)
+
+[node name="BallSpawn" type="Marker2D" parent="."]
+position = Vector2(-622, 331.66)
+
+[node name="Hud" parent="." instance=ExtResource("6_hud")]

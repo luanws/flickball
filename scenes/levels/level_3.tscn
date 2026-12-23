@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
+[ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/level_3.png" id="2_level_3"]
+[ext_resource type="PackedScene" path="res://scenes/objects/crate.tscn" id="3_crate"]
+[ext_resource type="PackedScene" path="res://scenes/objects/tnt.tscn" id="4_tnt"]
+[ext_resource type="PackedScene" path="res://scenes/objects/goal.tscn" id="5_goal"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="6_hud"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_1"]
+friction = 0.4
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2"]
+size = Vector2(2832.4177, 282.2637)
+
+[node name="Level3" type="Node2D"]
+script = ExtResource("1_level")
+number = 3
+limit_left = -862.0103
+limit_right = 847.1058
+background_color = Color(0.1922, 0.302, 0.4745, 1)
+
+[node name="Camera" type="Camera2D" parent="."]
+
+[node name="Background" type="Sprite2D" parent="."]
+z_index = -1
+position = Vector2(31, -64)
+scale = Vector2(2.3171, 2.3714)
+texture = ExtResource("2_level_3")
+
+[node name="Ground" type="StaticBody2D" parent="." groups=["ground"]]
+position = Vector2(-0.0028, 500.1189)
+collision_mask = 3
+physics_material_override = SubResource("PhysicsMaterial_1")
+
+[node name="Shape" type="CollisionShape2D" parent="Ground"]
+shape = SubResource("RectangleShape2D_2")
+
+[node name="Crate" parent="." instance=ExtResource("3_crate")]
+position = Vector2(-127.97, 293.97)
+
+[node name="Crate2" parent="." instance=ExtResource("3_crate")]
+position = Vector2(-128.06, 194)
+
+[node name="Crate3" parent="." instance=ExtResource("3_crate")]
+position = Vector2(-129.94, 97)
+
+[node name="Crate4" parent="." instance=ExtResource("3_crate")]
+position = Vector2(-129.94, -1)
+
+[node name="Tnt" parent="." instance=ExtResource("4_tnt")]
+position = Vector2(69, 299.32)
+
+[node name="Tnt2" parent="." instance=ExtResource("4_tnt")]
+position = Vector2(383, 299.32)
+
+[node name="Goal" parent="." instance=ExtResource("5_goal")]
+position = Vector2(623, 223.4)
+
+[node name="BallSpawn" type="Marker2D" parent="."]
+position = Vector2(-562, 309.09)
+
+[node name="Hud" parent="." instance=ExtResource("6_hud")]

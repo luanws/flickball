@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
+[ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/level_4.png" id="2_level_4"]
+[ext_resource type="PackedScene" path="res://scenes/objects/tnt.tscn" id="3_tnt"]
+[ext_resource type="PackedScene" path="res://scenes/objects/skewer.tscn" id="4_skewer"]
+[ext_resource type="PackedScene" path="res://scenes/objects/goal.tscn" id="5_goal"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="6_hud"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_1"]
+friction = 0.4
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2"]
+size = Vector2(2832.559, 370.1339)
+
+[node name="Level4" type="Node2D"]
+script = ExtResource("1_level")
+number = 4
+limit_left = -862.0297
+limit_right = 847.1201
+background_color = Color(0.1922, 0.302, 0.4745, 1)
+
+[node name="Camera" type="Camera2D" parent="."]
+
+[node name="Background" type="Sprite2D" parent="."]
+z_index = -1
+position = Vector2(0, 0)
+scale = Vector2(1.5929, 1.5929)
+texture = ExtResource("2_level_4")
+
+[node name="Ground" type="StaticBody2D" parent="." groups=["ground"]]
+position = Vector2(0, 456.201)
+collision_mask = 3
+physics_material_override = SubResource("PhysicsMaterial_1")
+
+[node name="Shape" type="CollisionShape2D" parent="Ground"]
+shape = SubResource("RectangleShape2D_2")
+
+[node name="Tnt" parent="." instance=ExtResource("3_tnt")]
+position = Vector2(492.93, 205.86)
+
+[node name="Skewer" parent="." instance=ExtResource("4_skewer")]
+position = Vector2(0, 169)
+
+[node name="Skewer2" parent="." instance=ExtResource("4_skewer")]
+position = Vector2(111.27, -37.6)
+speed = 400.0
+
+[node name="Goal" parent="." instance=ExtResource("5_goal")]
+position = Vector2(753.01, 142.17)
+
+[node name="BallSpawn" type="Marker2D" parent="."]
+position = Vector2(-564.73, 221.23)
+
+[node name="Hud" parent="." instance=ExtResource("6_hud")]

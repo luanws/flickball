@@ -1,0 +1,513 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
+[ext_resource type="Texture2D" path="res://assets/ui/level_button.png" id="2_level_button"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ball.png" id="3_ball"]
+[ext_resource type="Texture2D" path="res://assets/ui/coins.png" id="4_coins"]
+[ext_resource type="Script" path="res://scripts/ui/coins_label.gd" id="5_coins_label"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause.png" id="6_pause"]
+[ext_resource type="Script" path="res://scripts/ui/tint_button.gd" id="7_tint_button"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel.png" id="8_panel"]
+[ext_resource type="Texture2D" path="res://assets/ui/ribbon.png" id="9_ribbon"]
+[ext_resource type="Texture2D" path="res://assets/ui/trophy.png" id="10_trophy"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_menu.png" id="11_icon_menu"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_restart.png" id="12_icon_restart"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_next.png" id="13_icon_next"]
+[ext_resource type="Texture2D" path="res://assets/ui/deflated_ball.png" id="14_deflated_ball"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_resume.png" id="15_icon_resume"]
+
+[node name="Hud" type="CanvasLayer"]
+process_mode = 3
+script = ExtResource("1_hud")
+
+[node name="TopBar" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -837.65
+offset_top = 5.85
+offset_right = 837.65
+offset_bottom = 152.15
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(1.1461, 1.1461)
+pivot_offset = Vector2(837.65, 73.15)
+mouse_filter = 2
+
+[node name="AttemptsBadge" type="TextureRect" parent="TopBar"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -283.05
+offset_top = 29
+offset_right = -71.55
+offset_bottom = 111
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_level_button")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Attempts" type="Label" parent="TopBar/AttemptsBadge"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -52.74
+offset_top = -46.85
+offset_right = 83.98
+offset_bottom = 46.85
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 50
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Ball" type="TextureRect" parent="TopBar"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300
+offset_top = 20
+offset_right = -200
+offset_bottom = 120
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_ball")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Coins" type="TextureRect" parent="TopBar"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 119.3
+offset_top = 25.35
+offset_right = 380.7
+offset_bottom = 114.65
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_coins")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Amount" type="Label" parent="TopBar/Coins"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -56.1
+offset_top = -33
+offset_right = 125.7
+offset_bottom = 33
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 50
+text = "100"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("5_coins_label")
+
+[node name="PauseButton" type="TextureButton" parent="TopBar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 622
+offset_top = 38
+offset_right = 686
+offset_bottom = 102
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("6_pause")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("7_tint_button")
+
+[node name="WinPanel" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -505.05
+offset_top = -295.2
+offset_right = 505.05
+offset_bottom = 295.2
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+self_modulate = Color(0, 0.5137, 0.8, 1)
+texture = ExtResource("8_panel")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="Ribbon" type="TextureRect" parent="WinPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -658.2
+offset_top = -366.6
+offset_right = 658.2
+offset_bottom = -127.4
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_ribbon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="WinPanel/Ribbon"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -474.85
+offset_top = -76.3
+offset_right = 474.85
+offset_bottom = 76.3
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.1961, 0.1961, 0.1961, 1)
+theme_override_font_sizes/font_size = 100
+text = "Você venceu"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Ball" type="TextureRect" parent="WinPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -48.15
+offset_top = -126.95
+offset_right = 48.15
+offset_bottom = -3.05
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_ball")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Trophy" type="TextureRect" parent="WinPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -78.2
+offset_top = -71.7
+offset_right = 78.2
+offset_bottom = 91.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("10_trophy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MenuButton" type="TextureButton" parent="WinPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = -263.6
+offset_top = -175
+offset_right = -143.6
+offset_bottom = -55
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("11_icon_menu")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("7_tint_button")
+tint = Color(0.8118, 0, 0.1961, 1)
+
+[node name="RestartButton" type="TextureButton" parent="WinPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = -60
+offset_top = -175
+offset_right = 60
+offset_bottom = -55
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("12_icon_restart")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("7_tint_button")
+tint = Color(0.8118, 0, 0.1961, 1)
+
+[node name="NextButton" type="TextureButton" parent="WinPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = 143.6
+offset_top = -175
+offset_right = 263.6
+offset_bottom = -55
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("13_icon_next")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("7_tint_button")
+tint = Color(0.8118, 0, 0.1961, 1)
+
+[node name="LosePanel" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -505.05
+offset_top = -295.2
+offset_right = 505.05
+offset_bottom = 295.2
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+self_modulate = Color(0, 0.5137, 0.8, 1)
+texture = ExtResource("8_panel")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="Ribbon" type="TextureRect" parent="LosePanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -658.2
+offset_top = -357.6
+offset_right = 658.2
+offset_bottom = -118.4
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("9_ribbon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="LosePanel/Ribbon"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -474.85
+offset_top = -76.3
+offset_right = 474.85
+offset_bottom = 76.3
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.1961, 0.1961, 0.1961, 1)
+theme_override_font_sizes/font_size = 100
+text = "Você perdeu"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DeflatedBall" type="TextureRect" parent="LosePanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -89.65
+offset_top = -111.5
+offset_right = 89.65
+offset_bottom = 75.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("14_deflated_ball")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MenuButton" type="TextureButton" parent="LosePanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = -212.7
+offset_top = -175
+offset_right = -92.7
+offset_bottom = -55
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("11_icon_menu")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("7_tint_button")
+tint = Color(0.8118, 0, 0.1961, 1)
+
+[node name="RestartButton" type="TextureButton" parent="LosePanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = 92.7
+offset_top = -175
+offset_right = 212.7
+offset_bottom = -55
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("12_icon_restart")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("7_tint_button")
+tint = Color(0.8118, 0, 0.1961, 1)
+
+[node name="PausePanel" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -584.2
+offset_top = -371.75
+offset_right = 584.2
+offset_bottom = 371.75
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+self_modulate = Color(0, 0.5137, 0.8, 1)
+texture = ExtResource("8_panel")
+expand_mode = 1
+stretch_mode = 0
+visible = false
+
+[node name="Title" type="Label" parent="PausePanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -412.1
+offset_top = -294.35
+offset_right = 412.1
+offset_bottom = 46.35
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.8118, 0, 0.1961, 1)
+theme_override_font_sizes/font_size = 212
+text = "Pause"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MenuButton" type="TextureButton" parent="PausePanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = -302.8
+offset_top = -241
+offset_right = -182.8
+offset_bottom = -121
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("11_icon_menu")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("7_tint_button")
+tint = Color(0.8118, 0, 0.1961, 1)
+
+[node name="RestartButton" type="TextureButton" parent="PausePanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = -60
+offset_top = -241
+offset_right = 60
+offset_bottom = -121
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("12_icon_restart")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("7_tint_button")
+tint = Color(0.8118, 0, 0.1961, 1)
+
+[node name="ResumeButton" type="TextureButton" parent="PausePanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = 182.8
+offset_top = -241
+offset_right = 302.8
+offset_bottom = -121
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("15_icon_resume")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("7_tint_button")
+tint = Color(0.8118, 0, 0.1961, 1)
+
+[connection signal="pressed" from="TopBar/PauseButton" to="." method="_on_pause_pressed"]
+[connection signal="pressed" from="WinPanel/MenuButton" to="." method="_on_menu_pressed"]
+[connection signal="pressed" from="WinPanel/RestartButton" to="." method="_on_restart_pressed"]
+[connection signal="pressed" from="WinPanel/NextButton" to="." method="_on_next_pressed"]
+[connection signal="pressed" from="LosePanel/MenuButton" to="." method="_on_menu_pressed"]
+[connection signal="pressed" from="LosePanel/RestartButton" to="." method="_on_restart_pressed"]
+[connection signal="pressed" from="PausePanel/MenuButton" to="." method="_on_menu_pressed"]
+[connection signal="pressed" from="PausePanel/RestartButton" to="." method="_on_restart_pressed"]
+[connection signal="pressed" from="PausePanel/ResumeButton" to="." method="_on_resume_pressed"]

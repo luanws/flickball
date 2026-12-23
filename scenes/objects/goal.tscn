@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/goal.gd" id="1_goal"]
+[ext_resource type="Texture2D" path="res://assets/sprites/goal.png" id="2_goal"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_1"]
+friction = 0.4
+
+[node name="Goal" type="Node2D"]
+z_index = 2
+script = ExtResource("1_goal")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_goal")
+
+[node name="Frame" type="StaticBody2D" parent="."]
+collision_mask = 3
+physics_material_override = SubResource("PhysicsMaterial_1")
+
+[node name="Shape" type="CollisionPolygon2D" parent="Frame"]
+polygon = PackedVector2Array(-125.43, -130.86, -125.26, -123.82, -68.12, -123.9, 118, 131.58, 125.8, 131.32, 126.44, 126.83, -63.67, -131.31)
+
+[node name="Area" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Shape" type="CollisionPolygon2D" parent="Area"]
+polygon = PackedVector2Array(-68.19, -123.29, -107.45, -123.45, -106.53, 131.85, 116.51, 130.53)
+
+[connection signal="body_entered" from="Area" to="." method="_on_area_body_entered"]

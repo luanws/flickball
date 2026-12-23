@@ -1,0 +1,91 @@
+class_name Level
+extends Node2D
+## Controla uma fase: tentativas, bola, câmera, vitória e derrota.
+
+signal attempts_changed(attempts: int)
+signal won
+signal lost
+
+const BALL_SCENE := preload("res://scenes/objects/ball.tscn")
+const SPLASH_SCENE := preload("res://scenes/objects/death_splash.tscn")
+## Altura visível do cenário (10 unidades do projeto original, 100 px cada).
+const VIEW_HEIGHT := 1000.0
+const CAMERA_RETURN_SPEED := 6.0
+
+@export var number := 1
+@export var attempts := 3
+@export var limit_left := -862.0
+@export var limit_right := 847.0
+@export var follow_ball := false
+@export var background_color := Color.BLACK
+
+var ball: Ball
+var finished := false
+
+var _camera_offset := 0.0
+
+@onready var _spawn: Marker2D = $BallSpawn
+@onready var _camera: Camera2D = $Camera
+@onready var _goal: Goal = $Goal
+
+
+func _ready() -> void:
+	RenderingServer.set_default_clear_color(background_color)
+	get_viewport().size_changed.connect(_update_view)
+	_update_view()
+	_goal.scored.connect(_on_goal_scored)
+	_spawn_ball()
+	_camera_offset = 0.0
+
+
+func _process(delta: float) -> void:
+	if follow_ball and is_instance_valid(ball):
+		_camera_offset *= exp(-CAMERA_RETURN_SPEED * delta)
+		_camera.position.x = _camera_target() + _camera_offset
+
+
+func _physics_process(_delta: float) -> void:
+	if is_instance_valid(ball) and (ball.position.x < limit_left or ball.position.x > limit_right):
+		ball.die()
+
+
+func _spawn_ball() -> void:
+	ball = BALL_SCENE.instantiate()
+	ball.position = _spawn.position
+	ball.died.connect(_on_ball_died)
+	add_child(ball)
+	# A câmera volta suavemente até a bola nova em vez de saltar.
+	_camera_offset = _camera.position.x - _camera_target()
+
+
+func _on_ball_died() -> void:
+	var splash: Node2D = SPLASH_SCENE.instantiate()
+	splash.position = ball.position
+	add_child.call_deferred(splash)
+	ball.queue_free()
+	attempts -= 1
+	attempts_changed.emit(attempts)
+	if attempts > 0:
+		_spawn_ball.call_deferred()
+	else:
+		finished = true
+		lost.emit()
+
+
+func _on_goal_scored(scorer: Ball) -> void:
+	if finished or scorer.is_queued_for_deletion():
+		return
+	finished = true
+	scorer.immortal = true
+	Progress.unlock_level(number + 1)
+	won.emit()
+
+
+func _update_view() -> void:
+	_camera.zoom = Vector2.ONE * get_viewport_rect().size.y / VIEW_HEIGHT
+
+
+func _camera_target() -> float:
+	var half_width := get_viewport_rect().size.x / _camera.zoom.x / 2.0
+	var left := limit_left + half_width
+	return clampf(ball.position.x, left, maxf(left, limit_right - half_width))

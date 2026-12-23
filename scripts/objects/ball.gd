@@ -1,0 +1,127 @@
+class_name Ball
+extends RigidBody2D
+## Bola do jogador. Pressione sobre ela, puxe para trás e solte para chutar.
+
+signal died
+
+const RADIUS := 49.38
+const SPAWN_TIME := 0.5
+## Distância do ponteiro até a bola que corresponde à força máxima.
+const FULL_POWER_DISTANCE := 200.0
+## Abaixo desta fração da força máxima o chute é cancelado.
+const MIN_POWER := 0.1
+const TRAIL_TIME := 0.2
+
+@export var max_kick_speed := 2000.0
+@export var kick_sound: AudioStream
+
+var kicked := false
+## Quando verdadeiro, a bola já fez o gol e não pode mais morrer.
+var immortal := false
+var power := 0.0
+var aim_angle := 0.0
+
+var _spawned := false
+var _aiming := false
+var _dead := false
+var _pointer := Vector2.ZERO
+var _trail_times: PackedFloat64Array = []
+var _clock := 0.0
+
+@onready var _sprite: Sprite2D = $Sprite
+@onready var _arrow: Node2D = $Arrow
+@onready var _arrow_fill: Sprite2D = $Arrow/Fill
+@onready var _trail: Line2D = $Trail
+
+
+func _ready() -> void:
+	_arrow.hide()
+	freeze = true
+	var final_scale := _sprite.scale
+	_sprite.scale = Vector2.ZERO
+	var tween := create_tween()
+	tween.tween_property(_sprite, "scale", final_scale, SPAWN_TIME) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_callback(func() -> void:
+		freeze = false
+		_spawned = true)
+
+
+func _process(delta: float) -> void:
+	if _aiming:
+		_update_aim()
+	_update_trail(delta)
+
+
+# O pressionar só chega aqui quando nenhum botão da interface o consumiu.
+func _unhandled_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button == null or button.button_index != MOUSE_BUTTON_LEFT or not button.pressed:
+		return
+	if kicked:
+		die()
+	elif _spawned and _to_world(button.position).distance_to(global_position) <= RADIUS:
+		_pointer = button.position
+		_start_aim()
+
+
+# O soltar precisa valer em qualquer lugar da tela, inclusive sobre a interface.
+func _input(event: InputEvent) -> void:
+	if not _aiming or not event is InputEventMouse:
+		return
+	_pointer = (event as InputEventMouse).position
+	var button := event as InputEventMouseButton
+	if button and button.button_index == MOUSE_BUTTON_LEFT and not button.pressed:
+		_release_aim()
+
+
+func die() -> void:
+	if _dead or immortal:
+		return
+	_dead = true
+	died.emit()
+
+
+func _start_aim() -> void:
+	_aiming = true
+	linear_velocity = Vector2.ZERO
+	angular_velocity = 0.0
+	_update_aim()
+	_arrow.show()
+
+
+func _update_aim() -> void:
+	var pull := global_position - _to_world(_pointer)
+	power = clampf(pull.length() / FULL_POWER_DISTANCE, 0.0, 1.0)
+	if not pull.is_zero_approx():
+		aim_angle = pull.angle()
+	_arrow.global_rotation = aim_angle
+	var texture_size := _arrow_fill.texture.get_size()
+	_arrow_fill.region_rect = Rect2(0.0, 0.0, texture_size.x * power, texture_size.y)
+
+
+func _release_aim() -> void:
+	_update_aim()
+	_aiming = false
+	_arrow.hide()
+	if power > MIN_POWER:
+		_kick()
+
+
+func _kick() -> void:
+	kicked = true
+	apply_central_impulse(Vector2.from_angle(aim_angle) * power * max_kick_speed * mass)
+	Audio.play(kick_sound)
+
+
+func _to_world(screen_position: Vector2) -> Vector2:
+	return get_canvas_transform().affine_inverse() * screen_position
+
+
+func _update_trail(delta: float) -> void:
+	_clock += delta
+	_trail.add_point(global_position, 0)
+	_trail_times.insert(0, _clock)
+	while _clock - _trail_times[-1] > TRAIL_TIME:
+		_trail_times.remove_at(_trail_times.size() - 1)
+		_trail.remove_point(_trail.get_point_count() - 1)

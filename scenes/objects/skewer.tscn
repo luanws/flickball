@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/skewer.gd" id="1_skewer"]
+[ext_resource type="Texture2D" path="res://assets/sprites/skewer.png" id="2_skewer"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
+size = Vector2(160.571, 70.685)
+
+[node name="Skewer" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_skewer")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+rotation = -1.5707964
+scale = Vector2(0.5275, 0.5275)
+texture = ExtResource("2_skewer")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_1")

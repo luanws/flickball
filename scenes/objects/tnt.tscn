@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/tnt.gd" id="1_tnt"]
+[ext_resource type="PackedScene" path="res://scenes/objects/explosion.tscn" id="2_explosion"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tnt.png" id="3_tnt"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_1"]
+friction = 0.4
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_2"]
+radius = 43.144
+height = 123.6252
+
+[node name="Tnt" type="RigidBody2D"]
+collision_mask = 3
+mass = 1.0
+physics_material_override = SubResource("PhysicsMaterial_1")
+contact_monitor = true
+max_contacts_reported = 8
+script = ExtResource("1_tnt")
+explosion_scene = ExtResource("2_explosion")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+scale = Vector2(0.1451, 0.1451)
+texture = ExtResource("3_tnt")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("CapsuleShape2D_2")

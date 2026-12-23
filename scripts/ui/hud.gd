@@ -1,0 +1,71 @@
+extends CanvasLayer
+## Barra superior e painéis de vitória, derrota e pausa de uma fase.
+
+const MENU_SCENE := "res://scenes/ui/menu.tscn"
+const LEVEL_SELECT_SCENE := "res://scenes/ui/level_select.tscn"
+const PANEL_DROP := 572.0
+const PANEL_TIME := 0.5
+
+var _panel_tween: Tween
+
+@onready var _level: Level = owner
+@onready var _attempts: Label = %Attempts
+@onready var _pause_button: TextureButton = %PauseButton
+@onready var _win_panel: Control = %WinPanel
+@onready var _lose_panel: Control = %LosePanel
+@onready var _pause_panel: Control = %PausePanel
+
+
+func _ready() -> void:
+	_attempts.text = str(_level.attempts)
+	_level.attempts_changed.connect(func(attempts: int) -> void: _attempts.text = str(attempts))
+	_level.won.connect(_finish.bind(_win_panel))
+	_level.lost.connect(_finish.bind(_lose_panel))
+
+
+func _finish(panel: Control) -> void:
+	_pause_button.disabled = true
+	_open(panel)
+
+
+func _open(panel: Control) -> void:
+	var final_y := panel.position.y
+	panel.position.y = final_y - PANEL_DROP
+	panel.show()
+	_panel_tween = create_tween()
+	_panel_tween.tween_property(panel, "position:y", final_y, PANEL_TIME) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _on_pause_pressed() -> void:
+	if get_tree().paused:
+		return
+	get_tree().paused = true
+	_open(_pause_panel)
+
+
+func _on_resume_pressed() -> void:
+	# Termina a animação para o painel abrir da posição certa na próxima vez.
+	_panel_tween.custom_step(PANEL_TIME)
+	_pause_panel.hide()
+	get_tree().paused = false
+
+
+func _on_restart_pressed() -> void:
+	_go_to(Progress.level_path(_level.number))
+
+
+func _on_next_pressed() -> void:
+	if _level.number < Progress.LEVEL_COUNT:
+		_go_to(Progress.level_path(_level.number + 1))
+	else:
+		_go_to(LEVEL_SELECT_SCENE)
+
+
+func _on_menu_pressed() -> void:
+	_go_to(MENU_SCENE)
+
+
+func _go_to(scene_path: String) -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(scene_path)

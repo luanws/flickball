@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/saw.gd" id="1_saw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/saw.png" id="2_saw"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
+radius = 50.0
+
+[node name="Saw" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_saw")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+scale = Vector2(0.2119, 0.2119)
+texture = ExtResource("2_saw")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_1")

@@ -1,0 +1,304 @@
+extends Node
+## Testes de ponta a ponta: abrem as cenas reais e jogam com eventos de mouse.
+##
+## godot --headless --path . --fixed-fps 120 res://tests/run_tests.tscn
+## Para rodar só alguns: ... res://tests/run_tests.tscn -- pause tnt
+
+const FPS := 120
+const MENU := "res://scenes/ui/menu.tscn"
+const LEVEL_SELECT := "res://scenes/ui/level_select.tscn"
+
+var _failures := 0
+var _checks := 0
+
+
+func _ready() -> void:
+	var filters := OS.get_cmdline_user_args()
+	# Nunca mexe no progresso real do jogador.
+	Progress.save_path = "user://test_progress_%d.cfg" % OS.get_process_id()
+	# Sai do papel de cena atual para sobreviver às trocas de cena.
+	get_tree().current_scene = null
+	await get_tree().process_frame
+	var ran := 0
+	for method in get_method_list():
+		var test: String = method.name
+		if not test.begins_with("test_"):
+			continue
+		if filters and not Array(filters).any(func(text: String) -> bool: return text in test):
+			continue
+		_reset_progress()
+		var failures_before := _failures
+		await call(test)
+		ran += 1
+		print("%s %s" % ["ok    " if _failures == failures_before else "FALHOU", test])
+	_reset_progress()
+	print("%d testes, %d verificações, %d falhas" % [ran, _checks, _failures])
+	get_tree().quit(1 if _failures or ran == 0 else 0)
+
+
+func test_menu_leads_to_level_1() -> void:
+	await _open(MENU)
+	await _click_control("PlayButton")
+	await _scene_change()
+	_check(_scene().name == "LevelSelect", "Jogar abre a seleção de fases")
+	var buttons := _scene().get_node("%Grid").get_children()
+	_check(buttons.size() == 5, "há cinco fases")
+	_check(not buttons[0].disabled, "a fase 1 começa desbloqueada")
+	_check(buttons.slice(1).all(func(b: BaseButton) -> bool: return b.disabled), "as outras começam bloqueadas")
+	await _click(buttons[0].get_global_rect().get_center())
+	await _scene_change()
+	_check(_scene().name == "Level1", "o botão 1 abre a fase 1")
+
+
+func test_menu_sound_toggle() -> void:
+	await _open(MENU)
+	await _seconds(0.6)
+	await _click_control("Settings/OptionsMask/Options/SoundButton")
+	_check(not Progress.sound_enabled and AudioServer.is_bus_mute(0), "o botão silencia o jogo")
+	await _click_control("Settings/OptionsMask/Options/SoundButton")
+	_check(Progress.sound_enabled and not AudioServer.is_bus_mute(0), "o botão religa o som")
+
+
+func test_shop_navigation() -> void:
+	await _open(LEVEL_SELECT)
+	await _click_control("ShopButton")
+	await _scene_change()
+	_check(_scene().name == "Shop", "Loja abre a loja")
+	await _click_control("BackButton")
+	await _scene_change()
+	_check(_scene().name == "LevelSelect", "o botão volta para as fases")
+
+
+func test_win_level_1() -> void:
+	await _win(1, 1.0, 70.0, 0.7)
+
+
+func test_win_level_2() -> void:
+	await _win(2, 1.05, 20.0, 0.8)
+
+
+func test_win_level_3() -> void:
+	await _win(3, 1.0, 45.0, 0.7)
+
+
+func test_win_level_4() -> void:
+	await _win(4, 1.0, 60.0, 0.6)
+
+
+func test_win_level_5_ends_in_level_select() -> void:
+	await _win(5, 1.0, 35.0, 0.9)
+	await _seconds(0.6)
+	await _click_control("Hud/WinPanel/NextButton")
+	await _scene_change()
+	_check(_scene().name == "LevelSelect", "depois da última fase volta para a seleção")
+
+
+func test_next_button_opens_next_level() -> void:
+	await _win(1, 1.0, 70.0, 0.7)
+	await _seconds(0.6)
+	await _click_control("Hud/WinPanel/NextButton")
+	await _scene_change()
+	_check(_scene().name == "Level2", "o botão avançar abre a fase 2")
+
+
+func test_lose_after_three_deaths() -> void:
+	var level := await _open_level(1)
+	for expected in [2, 1, 0]:
+		await _kick(level, 80.0, 0.3)
+		await _seconds(0.2)
+		# Clicar com a bola em jogo desiste do chute.
+		await _click(Vector2(960, 500))
+		_check(level.attempts == expected, "restam %d tentativas" % expected)
+		_check(level.get_node("%s/%%Attempts" % "Hud").text == str(expected), "a barra mostra %d" % expected)
+		await _seconds(0.7)
+	_check(level.finished and level.get_node("Hud/LosePanel").visible, "mostra o painel de derrota")
+	_check(not is_instance_valid(level.ball), "não surge outra bola")
+	_check(not Progress.is_level_unlocked(2), "perder não desbloqueia a fase 2")
+	await _click_control("Hud/LosePanel/RestartButton")
+	await _scene_change()
+	_check(_scene().name == "Level1" and (_scene() as Level).attempts == 3, "reiniciar devolve as tentativas")
+
+
+func test_weak_pull_cancels_kick() -> void:
+	var level := await _open_level(1)
+	await _kick(level, 45.0, 0.05)
+	await _seconds(0.2)
+	_check(not level.ball.kicked and level.attempts == 3, "puxão curto não chuta")
+	_check(not level.ball.get_node("Arrow").visible, "a seta some")
+
+
+func test_kick_speed_and_direction() -> void:
+	var level := await _open_level(1)
+	await _kick(level, 60.0, 0.5)
+	var expected := Vector2.from_angle(deg_to_rad(-60.0)) * 1000.0
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_check(level.ball.linear_velocity.distance_to(expected) < 40.0,
+			"meia força a 60 graus: esperado %s, obtido %s" % [expected, level.ball.linear_velocity])
+
+
+func test_skewer_kills_ball() -> void:
+	var level := await _open_level(2)
+	var first := level.ball
+	await _kick(level, 0.0, 1.0)
+	await _until(func() -> bool: return level.attempts < 3, 3.0)
+	_check(level.attempts == 2, "o espeto mata a bola")
+	await _seconds(0.6)
+	_check(level.ball != first and not level.ball.kicked, "surge uma bola nova pronta para chutar")
+
+
+func test_leaving_the_field_kills_ball() -> void:
+	var level := await _open_level(1)
+	await _kick(level, 175.0, 1.0)
+	await _until(func() -> bool: return level.attempts < 3, 3.0)
+	_check(level.attempts == 2, "sair do campo custa uma tentativa")
+
+
+func test_pause() -> void:
+	var level := await _open_level(1)
+	await _kick(level, 80.0, 0.8)
+	await _seconds(0.1)
+	await _click_control("Hud/TopBar/PauseButton")
+	_check(get_tree().paused and level.attempts == 3, "pausar não mata a bola em jogo")
+	var frozen_at := level.ball.position
+	await _seconds(0.7)
+	_check(level.ball.position == frozen_at, "a bola fica parada na pausa")
+	await _click_control("Hud/PausePanel/ResumeButton")
+	await _seconds(0.1)
+	_check(not get_tree().paused and level.ball.position != frozen_at, "continuar retoma a física")
+	await _click_control("Hud/TopBar/PauseButton")
+	await _seconds(0.7)
+	await _click_control("Hud/PausePanel/MenuButton")
+	await _scene_change()
+	_check(_scene().name == "Menu" and not get_tree().paused, "menu sai da pausa")
+
+
+func test_tnt_and_crates() -> void:
+	var level := await _open_level(3)
+	await _seconds(3.0)
+	var top: Node2D = level.get_node("Crate4")
+	_check(top.position.distance_to(Vector2(-129.94, -1.0)) < 15.0, "a pilha de caixas fica de pé: %s" % top.position)
+	_check(level.has_node("Tnt") and level.has_node("Tnt2"), "o chão não detona o TNT")
+	var crate: RigidBody2D = level.get_node("Crate")
+	var crate_x := crate.position.x
+	level.get_node("Tnt").apply_central_impulse(Vector2(-600.0, 0.0))
+	await _until(func() -> bool: return not level.has_node("Tnt"), 2.0)
+	_check(not level.has_node("Tnt"), "o TNT explode ao bater na caixa")
+	await _seconds(0.5)
+	_check(not level.has_node("Explosion"), "a explosão termina")
+	_check(crate.position.x < crate_x - 20.0, "a explosão empurra as caixas")
+
+
+func test_camera_follows_and_returns() -> void:
+	var level := await _open_level(5)
+	var camera: Camera2D = level.get_node("Camera")
+	var start_x := camera.position.x
+	await _kick(level, 30.0, 1.0)
+	await _seconds(1.0)
+	_check(absf(camera.position.x - level.ball.position.x) < 20.0, "a câmera segue a bola")
+	await _click(Vector2(960, 500))
+	await _seconds(1.5)
+	_check(absf(camera.position.x - start_x) < 1.0, "a câmera volta para a bola nova")
+
+
+func test_coins_and_progress_are_saved() -> void:
+	var level := await _open_level(1)
+	var coin: Coin = load("res://scenes/objects/coin_silver.tscn").instantiate()
+	coin.position = level.ball.position
+	level.add_child(coin)
+	await _seconds(0.1)
+	_check(not is_instance_valid(coin), "a moeda some ao ser coletada")
+	_check(level.get_node("Hud/TopBar/Coins/Amount").text == "150", "a barra mostra o novo saldo")
+	Progress.unlock_level(2)
+	Progress.reload()
+	_check(Progress.coins == 150 and Progress.is_level_unlocked(2), "o progresso sobrevive a reabrir o jogo")
+
+
+## Chuta com um chute vencedor conhecido e confere a vitória.
+func _win(number: int, wait: float, degrees: float, power: float) -> void:
+	var level := await _open_level(number, wait)
+	await _kick(level, degrees, power)
+	await _until(func() -> bool: return level.finished or level.attempts < 3, 5.0)
+	_check(level.finished and level.attempts == 3, "o chute faz o gol na fase %d" % number)
+	_check(level.get_node("Hud/WinPanel").visible, "mostra o painel de vitória")
+	if number < Progress.LEVEL_COUNT:
+		_check(Progress.is_level_unlocked(number + 1), "desbloqueia a fase %d" % (number + 1))
+
+
+func _open(path: String) -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(path)
+	await _scene_change()
+
+
+func _open_level(number: int, wait := 0.8) -> Level:
+	await _open(Progress.level_path(number))
+	await _seconds(wait)
+	return _scene() as Level
+
+
+## Espera a troca de cena e o cálculo do layout, sem travar se ela não acontecer.
+func _scene_change() -> void:
+	var previous := _scene()
+	await _until(func() -> bool: return _scene() != null and _scene() != previous, 2.0)
+	await _seconds(0.05)
+
+
+func _scene() -> Node:
+	return get_tree().current_scene
+
+
+## Puxa a bola para o lado oposto do chute e solta. 0 grau é para a direita, 90 é para cima.
+func _kick(level: Level, degrees: float, power: float) -> void:
+	var to_screen := get_viewport().get_canvas_transform()
+	var pull := Vector2.from_angle(deg_to_rad(-degrees)) * Ball.FULL_POWER_DISTANCE * power
+	_mouse_button(to_screen * level.ball.global_position, true)
+	_mouse_button(to_screen * (level.ball.global_position - pull), false)
+
+
+func _click_control(path: String) -> void:
+	var control: Control = _scene().get_node(path)
+	_check(control.is_visible_in_tree(), "%s está visível" % path)
+	await _click(control.get_global_transform_with_canvas() * (control.size / 2.0))
+
+
+func _click(screen_position: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = screen_position
+	motion.global_position = screen_position
+	get_viewport().push_input(motion, true)
+	_mouse_button(screen_position, true)
+	_mouse_button(screen_position, false)
+
+
+func _mouse_button(screen_position: Vector2, pressed: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = pressed
+	event.position = screen_position
+	event.global_position = screen_position
+	get_viewport().push_input(event, true)
+
+
+func _seconds(duration: float) -> void:
+	for i in roundi(duration * FPS):
+		await get_tree().process_frame
+
+
+func _until(condition: Callable, timeout: float) -> void:
+	for i in roundi(timeout * FPS):
+		if condition.call():
+			return
+		await get_tree().process_frame
+
+
+func _reset_progress() -> void:
+	DirAccess.remove_absolute(Progress.save_path)
+	Progress.reload()
+
+
+func _check(condition: bool, description: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures += 1
+		printerr("  falhou: ", description)

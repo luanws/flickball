@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/crate.png" id="1_crate"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_1"]
+friction = 0.4
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2"]
+size = Vector2(100, 100)
+
+[node name="Crate" type="RigidBody2D"]
+collision_mask = 3
+mass = 1.0
+physics_material_override = SubResource("PhysicsMaterial_1")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+scale = Vector2(0.1953, 0.1953)
+texture = ExtResource("1_crate")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_2")

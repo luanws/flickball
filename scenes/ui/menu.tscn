@@ -1,0 +1,233 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/ui/background.png" id="2_background"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ball.png" id="3_ball"]
+[ext_resource type="Texture2D" path="res://assets/ui/star.png" id="4_star"]
+[ext_resource type="Texture2D" path="res://assets/ui/button.png" id="5_button"]
+[ext_resource type="Script" path="res://scripts/ui/tint_button.gd" id="6_tint_button"]
+[ext_resource type="Texture2D" path="res://assets/ui/settings.png" id="7_settings"]
+[ext_resource type="Texture2D" path="res://assets/ui/sound_on.png" id="8_sound_on"]
+[ext_resource type="Texture2D" path="res://assets/ui/info.png" id="9_info"]
+
+[node name="Menu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.1698, 0.1698, 0.1698, 1)
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = -960
+offset_right = 960
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_background")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Logo" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -150
+offset_top = 241.5
+offset_right = 150
+offset_bottom = 541.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_ball")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="StarLeft" type="TextureRect" parent="Logo"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -210.45
+offset_top = -212.7
+offset_right = -104.55
+offset_bottom = -106.8
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_star")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="StarRight" type="TextureRect" parent="Logo"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 104.55
+offset_top = -208.2
+offset_right = 210.45
+offset_bottom = -102.3
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_star")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="StarTop" type="TextureRect" parent="Logo"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -52.95
+offset_top = -259.95
+offset_right = 52.95
+offset_bottom = -154.05
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_star")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="PlayButton" type="TextureButton" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -245.7
+offset_top = 153.825
+offset_right = 245.7
+offset_bottom = 302.175
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("5_button")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("6_tint_button")
+tint = Color(0, 0.8208, 0.0427, 1)
+
+[node name="Text" type="Label" parent="PlayButton"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1
+anchor_bottom = 1
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 90
+text = "Jogar"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Settings" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = 531.975
+offset_top = -276.525
+offset_right = 677.025
+offset_bottom = -131.475
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("7_settings")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="OptionsMask" type="Control" parent="Settings"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1
+anchor_bottom = 1
+offset_top = -230.505
+offset_bottom = -118.425
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+clip_contents = true
+
+[node name="Options" type="Control" parent="Settings/OptionsMask"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -52.05
+offset_top = -111.075
+offset_right = 52.05
+offset_bottom = 111.075
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SoundButton" type="TextureButton" parent="Settings/OptionsMask/Options"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -37.5
+offset_top = 23.7
+offset_right = 37.5
+offset_bottom = 98.7
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("8_sound_on")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("6_tint_button")
+tint = Color(0.4074, 0.7925, 0.4592, 1)
+
+[node name="Info" type="TextureRect" parent="Settings/OptionsMask/Options"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -37.5
+offset_top = -86.85
+offset_right = 37.5
+offset_bottom = -11.85
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+self_modulate = Color(0.2719, 0.5699, 0.9151, 1)
+texture = ExtResource("9_info")
+expand_mode = 1
+stretch_mode = 0
+
+[connection signal="pressed" from="PlayButton" to="." method="_on_play_pressed"]
+[connection signal="pressed" from="Settings/OptionsMask/Options/SoundButton" to="." method="_on_sound_pressed"]

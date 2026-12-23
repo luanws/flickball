@@ -1,0 +1,53 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tiles/GrassHillLeft.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/tiles/GrassJoinHillLeft2.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/tiles/Dirt.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/tiles/GrassHillLeft2.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/tiles/GrassHillRight.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/tiles/GrassHillRight2.png" id="6"]
+
+[sub_resource type="TileSetAtlasSource" id="Source_0"]
+resource_name = "GrassHillLeft"
+texture = ExtResource("1")
+texture_region_size = Vector2i(512, 512)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="Source_1"]
+resource_name = "GrassJoinHillLeft2"
+texture = ExtResource("2")
+texture_region_size = Vector2i(512, 512)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="Source_2"]
+resource_name = "Dirt"
+texture = ExtResource("3")
+texture_region_size = Vector2i(512, 512)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="Source_3"]
+resource_name = "GrassHillLeft2"
+texture = ExtResource("4")
+texture_region_size = Vector2i(512, 512)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="Source_4"]
+resource_name = "GrassHillRight"
+texture = ExtResource("5")
+texture_region_size = Vector2i(512, 512)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="Source_5"]
+resource_name = "GrassHillRight2"
+texture = ExtResource("6")
+texture_region_size = Vector2i(512, 512)
+0:0/0 = 0
+
+[resource]
+tile_size = Vector2i(512, 512)
+sources/0 = SubResource("Source_0")
+sources/1 = SubResource("Source_1")
+sources/2 = SubResource("Source_2")
+sources/3 = SubResource("Source_3")
+sources/4 = SubResource("Source_4")
+sources/5 = SubResource("Source_5")
