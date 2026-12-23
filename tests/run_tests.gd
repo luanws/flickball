@@ -23,6 +23,8 @@ func _ready() -> void:
 	# Nunca mexe no progresso real do jogador.
 	Progress.save_path = "user://test_progress_%d.cfg" % OS.get_process_id()
 	LevelFiles.folder = "user://test_levels_%d" % OS.get_process_id()
+	# Os testes conferem o bloqueio das fases como no jogo exportado.
+	Progress.all_levels_unlocked = false
 	# Sai do papel de cena atual para sobreviver às trocas de cena.
 	get_tree().current_scene = null
 	await get_tree().process_frame
@@ -324,6 +326,18 @@ func test_level_select_worlds() -> void:
 		await _click_control("NextButton")
 	_check(_scene().get_node("%WorldName").text == "Espaço", "a seta avança até o último mundo")
 	_check(not _scene().get_node("%NextButton").visible, "o último mundo não tem seta de avançar")
+
+
+func test_all_levels_unlocked_in_development() -> void:
+	Level.selected = 0
+	Progress.all_levels_unlocked = true
+	await _open(LEVEL_SELECT)
+	var buttons := _scene().get_node("%Grid").get_children()
+	_check(buttons.all(func(b: BaseButton) -> bool: return not b.disabled), "todas as fases ficam liberadas")
+	_check(Progress.is_level_unlocked(Progress.LEVEL_COUNT), "a última fase fica liberada")
+	_check(_scene().get_node("%PageLabel").text == "Mundo 1", "abre no mundo do progresso real")
+	Progress.all_levels_unlocked = false
+	_check(not Progress.is_level_unlocked(2), "o progresso salvo não muda")
 
 
 func test_next_button_opens_next_level() -> void:
