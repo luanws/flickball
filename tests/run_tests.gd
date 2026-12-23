@@ -724,6 +724,14 @@ func test_mechanic_log() -> void:
 	_check(level.ball.position.x > 230.0 and level.ball.linear_velocity.angle_to(Vector2.from_angle(-PI / 6)) < 0.2, "e sai pela outra ponta: %s" % level.ball.position)
 
 
+func test_mechanic_beehive() -> void:
+	var level := await _open_mechanic("beehive", Vector2(100, -100))
+	await _shoot(level, Vector2(-100, -100), Vector2(700, -100), 0.4)
+	_check(level.get_node("Beehive")._bees.size() == 4, "a colmeia atingida solta abelhas")
+	await _until(func() -> bool: return level.attempts < 3, 6.0)
+	_check(level.attempts == 2, "e elas matam a bola")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
