@@ -1135,6 +1135,12 @@ func test_mechanic_waterfall() -> void:
 	var level := await _open_mechanic("waterfall", Vector2(100, -300))
 	await _shoot(level, Vector2(0, -100), Vector2(500, 0), 0.25)
 	_check(level.ball.linear_velocity.y > 400.0, "a cachoeira empurra para baixo")
+	for reach in [500.0, 700.0]:
+		level = await _open_mechanic("waterfall", Vector2(100, -500), {range = reach})
+		var pieces: Array = level.get_node("Waterfall").find_children("*", "Sprite2D", true, false)
+		_check(pieces.size() == 3, "a cachoeira tem topo, água e espuma")
+		_check(pieces.all(func(piece: Sprite2D) -> bool: return is_equal_approx(piece.scale.x, piece.scale.y)),
+				"com alcance %d, a cachoeira não estica" % reach)
 
 
 func test_mechanic_ice() -> void:
