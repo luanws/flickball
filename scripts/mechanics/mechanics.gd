@@ -6,7 +6,11 @@ class_name Mechanics
 ## valor inicial delas. Com `from_start`, o percurso sai da posição do objeto em vez de ficar
 ## centrado nela.
 
-const ALL := {}
+const ALL := {
+	# Montanhas
+	"loose_rock": {name = "Pedra solta", world = "mountains", script = "physical", kind = "rock", sprite = "loose_rock",
+		size = Vector2(116, 116), grounded = true},
+}
 
 
 static func create(object: Dictionary) -> Mechanic:

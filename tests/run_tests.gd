@@ -627,6 +627,14 @@ func test_buy_and_use_ball() -> void:
 	_check(Progress.ball == "brazil" and Progress.coins == 50, "bola comprada não é cobrada de novo")
 
 
+func test_mechanic_loose_rock() -> void:
+	var level := await _open_mechanic("loose_rock", Vector2(100, 242))
+	var rock: Node2D = level.get_node("LooseRock").get_child(0)
+	_check(rock.position.is_zero_approx(), "a pedra espera parada")
+	await _shoot(level, Vector2(-200, 240), Vector2(1200, 0), 0.8)
+	_check(rock.position.x > 100.0, "a pedra rola quando atingida: %.0f" % rock.position.x)
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
