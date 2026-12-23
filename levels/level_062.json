@@ -12,9 +12,9 @@
 		{"type": "crate", "x": -200, "y": 250},
 		{"type": "crate", "x": -200, "y": 150},
 		{"type": "crate", "x": -200, "y": 50},
-		{"range": 300, "speed": 250, "type": "skewer", "vertical": false, "x": 250, "y": 0},
 		{"type": "coin_bronze", "x": 183, "y": 151},
 		{"type": "coin_silver", "x": -144, "y": -48},
-		{"type": "coin_gold", "x": -357, "y": 53}
+		{"type": "coin_gold", "x": -357, "y": 53},
+		{"type": "zombie_hand", "x": 250, "y": 228}
 	]
 }

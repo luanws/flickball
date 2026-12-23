@@ -10,12 +10,12 @@
 	"objects": [
 		{"type": "crate", "x": 300, "y": -50},
 		{"type": "crate", "x": 300, "y": -150},
-		{"type": "tnt", "x": 450, "y": -162},
 		{"range": 0, "speed": 200, "type": "small_skewer", "vertical": false, "x": 150, "y": -250},
 		{"type": "tnt", "x": -300, "y": 238},
-		{"type": "crate", "x": -100, "y": 150},
 		{"type": "coin_bronze", "x": -545, "y": 80},
 		{"type": "coin_silver", "x": -208, "y": -229},
-		{"type": "coin_gold", "x": -602, "y": -254}
+		{"type": "coin_gold", "x": -602, "y": -254},
+		{"type": "ghost", "x": -200, "y": -200},
+		{"type": "zombie_hand", "x": -100, "y": 128}
 	]
 }
