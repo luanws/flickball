@@ -650,6 +650,12 @@ func test_mechanic_echo_rock() -> void:
 	_check(level.ball.linear_velocity.x > -300.0, "o segundo não: %s" % level.ball.linear_velocity)
 
 
+func test_mechanic_mushroom() -> void:
+	var level := await _open_mechanic("mushroom", Vector2(100, 255))
+	await _shoot(level, Vector2(100, 0), Vector2(0, 100), 0.75)
+	_check(level.ball.position.y < 100.0 and level.ball.linear_velocity.y < 0.0, "o cogumelo joga a bola para cima")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
