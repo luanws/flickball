@@ -1144,6 +1144,12 @@ func test_mechanic_gravity() -> void:
 	_check(level.ball.gravity_scale == 1.0 and level.ball.linear_velocity.y > 300.0, "fora dela a gravidade volta")
 
 
+func test_mechanic_planet() -> void:
+	var level := await _open_mechanic("planet", Vector2(100, 0))
+	await _shoot(level, Vector2(-150, -190), Vector2(900, 0), 0.35)
+	_check(level.ball.linear_velocity.y > 350.0, "o planeta curva a trajetória: %s" % level.ball.linear_velocity)
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
