@@ -146,6 +146,36 @@ func test_weak_pull_cancels_kick() -> void:
 	_check(not level.ball.get_node("Arrow").visible, "a seta some")
 
 
+func test_aim_preview_matches_kick() -> void:
+	var level := await _open_level(6)
+	var preview := level.ball.get_node("AimPreview")
+	var start := level.ball.global_position
+	var to_screen := get_viewport().get_canvas_transform()
+	_mouse_button(to_screen * start, true)
+	level.ball._pointer = to_screen * (start - Vector2.from_angle(deg_to_rad(-60.0)) * 100.0)
+	await _seconds(0.05)
+	var dots: PackedVector2Array = preview._dots.duplicate()
+	_check(dots.size() == 9, "a mira mostra a linha pontilhada")
+	_mouse_button(level.ball._pointer, false)
+	_check(level.ball.kicked and preview._dots.is_empty(), "a linha some ao chutar")
+	var closest := INF
+	for i in 80:
+		await get_tree().physics_frame
+		closest = minf(closest, level.ball.global_position.distance_to(dots[8]))
+	_check(closest < 25.0, "a bola passa pelo último ponto, a %.1f px" % closest)
+
+
+func test_tutorial_only_before_first_win() -> void:
+	var level := await _open_level(1)
+	_check(level.get_node("Tutorial/Hand").visible, "a mão ensina o puxão")
+	await _kick(level, 80.0, 0.5)
+	await _seconds(0.1)
+	_check(not level.get_node("Tutorial/Hand").visible, "a mão some depois do chute")
+	Progress.earn_stars(1, Progress.Star.GOAL)
+	level = await _open_level(1)
+	_check(not level.has_node("Tutorial"), "quem já venceu não vê a dica")
+
+
 func test_kick_speed_and_direction() -> void:
 	var level := await _open_level(1)
 	await _kick(level, 60.0, 0.5)

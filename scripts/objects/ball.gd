@@ -37,6 +37,7 @@ var _last_velocity := Vector2.ZERO
 @onready var _sprite: Sprite2D = $Sprite
 @onready var _arrow: Node2D = $Arrow
 @onready var _arrow_fill: Sprite2D = $Arrow/Fill
+@onready var _preview: Node2D = $AimPreview
 @onready var _trail: Line2D = $Trail
 
 
@@ -96,6 +97,10 @@ func die() -> void:
 	died.emit()
 
 
+func is_aiming() -> bool:
+	return _aiming
+
+
 func _start_aim() -> void:
 	_aiming = true
 	linear_velocity = Vector2.ZERO
@@ -112,20 +117,29 @@ func _update_aim() -> void:
 	_arrow.global_rotation = aim_angle
 	var texture_size := _arrow_fill.texture.get_size()
 	_arrow_fill.region_rect = Rect2(0.0, 0.0, texture_size.x * power, texture_size.y)
+	if power > MIN_POWER:
+		_preview.show_path(global_position, _kick_velocity())
+	else:
+		_preview.clear()
 
 
 func _release_aim() -> void:
 	_update_aim()
 	_aiming = false
 	_arrow.hide()
+	_preview.clear()
 	if power > MIN_POWER:
 		_kick()
 
 
 func _kick() -> void:
 	kicked = true
-	apply_central_impulse(Vector2.from_angle(aim_angle) * power * max_kick_speed * mass)
+	apply_central_impulse(_kick_velocity() * mass)
 	Audio.play(kick_sound)
+
+
+func _kick_velocity() -> Vector2:
+	return Vector2.from_angle(aim_angle) * power * max_kick_speed
 
 
 func _on_body_entered(_body: Node) -> void:

@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/arrow_green.png" id="5_arrow_green"]
 [ext_resource type="AudioStream" path="res://assets/audio/bounce.wav" id="bounce"]
 [ext_resource type="AudioStream" path="res://assets/audio/death.wav" id="death"]
+[ext_resource type="Script" path="res://scripts/objects/aim_preview.gd" id="aim_preview"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_1"]
 friction = 0.4
@@ -40,6 +41,10 @@ top_level = true
 width = 98.76
 width_curve = SubResource("Curve_4")
 gradient = SubResource("Gradient_3")
+
+[node name="AimPreview" type="Node2D" parent="."]
+top_level = true
+script = ExtResource("aim_preview")
 
 [node name="Sprite" type="Sprite2D" parent="."]
 scale = Vector2(0.4938, 0.4938)
