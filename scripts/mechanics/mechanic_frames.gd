@@ -25,6 +25,7 @@ const ALL := {
 	"tombstone": {fill = Vector2(0.974, 0.98), fps = 7.0},
 	"plant": {fill = Vector2(0.939, 0.985)},
 	"monkey": {fill = Vector2(0.941, 0.966)},
+	"waterfall": {fill = Vector2(0.967, 0.99), fps = 9.0},
 }
 
 
