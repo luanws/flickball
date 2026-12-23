@@ -14,7 +14,7 @@ const SHOP := "res://scenes/ui/shop.tscn"
 
 var _failures := 0
 var _checks := 0
-## Chute vencedor de cada fase: graus, força e segundos de espera.
+## Chute vencedor de cada fase: graus, força, segundos de espera e, em algumas, as ações seguintes.
 var _solutions: Array = JSON.parse_string(FileAccess.get_file_as_string(SOLUTIONS))
 
 
@@ -710,8 +710,8 @@ func test_buy_and_use_ball() -> void:
 func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
-		_check(count in [0, 4], "%s tem quatro mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 81, "são 80 mecânicas e o botão")
+		_check(count == 0 or count >= 4, "%s tem ao menos quatro mecânicas, e não %d" % [scenery, count])
+	_check(Mechanics.ALL.size() == 82, "são 81 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -1238,6 +1238,22 @@ func test_mechanic_catapult() -> void:
 	_check(level.ball.linear_velocity.length() > 1200.0 and level.ball.linear_velocity.x > 0.0, "e voa longe")
 
 
+func test_mechanic_cannon() -> void:
+	var level := await _open_mechanic("cannon", Vector2(0, 215))
+	await _shoot(level, Vector2(-300, 185), Vector2(900, 0), 1.0)
+	var cannon: Mechanic = level.get_node("Cannon")
+	_check(level.ball.holder == cannon and cannon._hint.visible, "o canhão engole a bola e espera")
+	await _seconds(1.0)
+	_check(level.ball.holder == cannon, "e não dispara sozinho")
+	var aim := Vector2.from_angle(cannon._barrel.global_rotation)
+	await _click(Vector2(400, 300))
+	_check(level.attempts == 3 and level.ball.holder == null, "o toque dispara em vez de desistir")
+	_check(level.ball.linear_velocity.normalized().dot(aim) > 0.99, "a bola sai na direção do cano")
+	await _seconds(0.1)
+	await _click(Vector2(400, 300))
+	_check(level.attempts == 2, "no ar, o toque volta a desistir do chute")
+
+
 func test_mechanic_drawbridge() -> void:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object("drawbridge", Vector2(100, 140)))
@@ -1398,6 +1414,8 @@ func _win(number: int, check_panel := true) -> void:
 	var solution: Array = _solutions[number - 1]
 	var level := await _open_level(number, solution[2])
 	await _kick(level, solution[0], solution[1])
+	for action: Array in solution[3] if solution.size() > 3 else []:
+		await _act(level, action)
 	await _until(func() -> bool: return level.finished or level.attempts < 3, 6.0)
 	_check(level.finished and level.attempts == 3, "o chute faz o gol na fase %d" % number)
 	if number < Progress.LEVEL_COUNT:
@@ -1406,6 +1424,14 @@ func _win(number: int, check_panel := true) -> void:
 		# O painel espera a comemoração e depois desce até o lugar.
 		await _seconds(1.5)
 		_check(level.get_node("Hud/WinPanel").visible, "mostra o painel de vitória")
+
+
+## Espera os segundos da ação e a executa.
+func _act(_level: Level, action: Array) -> void:
+	await _seconds(action[0])
+	match action[1]:
+		"tap":
+			await _click(Vector2(400, 300))
 
 
 func _open(path: String) -> void:

@@ -83,6 +83,12 @@ func ball_hit(_ball: Ball, _velocity: Vector2) -> void:
 	pass
 
 
+## O jogador tocou na tela enquanto esta mecânica segurava a bola. Devolve se usou o toque.
+## Sem isso, o toque desiste do chute.
+func tapped() -> bool:
+	return false
+
+
 ## Um botão com a mesma ligação foi apertado.
 func open() -> void:
 	pass
@@ -137,6 +143,23 @@ func add_solid(shape: Shape2D, moving := false, at := Vector2.ZERO, friction := 
 	add_shape(body, shape)
 	add_child(body)
 	return body
+
+
+## Texto curto sobre a mecânica, para as que pedem uma ação do jogador. Começa escondido.
+func add_hint(text: String) -> Label:
+	var hint := Label.new()
+	hint.text = text
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.add_theme_font_size_override(&"font_size", 40)
+	hint.add_theme_constant_override(&"outline_size", 12)
+	hint.add_theme_color_override(&"font_outline_color", Color(0.1, 0.15, 0.25))
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint.size = Vector2(600.0, 60.0)
+	hint.position = Vector2(-300.0, -size.y / 2.0 - 110.0)
+	hint.z_index = 4
+	hint.hide()
+	add_child(hint)
+	return hint
 
 
 ## Área que enxerga a bola e, se pedido, os outros corpos.
