@@ -923,6 +923,18 @@ func test_mechanic_fireflies() -> void:
 	_check(platform._sprite.modulate.a > 0.9, "e os vaga-lumes a revelam")
 
 
+func test_mechanic_quicksand() -> void:
+	var data := LevelData.create_empty()
+	for column in range(0, 3):
+		data.set_terrain(Vector2i(column, 3), "")
+	data.objects.append(LevelData.new_object("quicksand", Vector2(150, 350)))
+	var level := await _open_custom(data)
+	await _shoot(level, Vector2(150, 200), Vector2(200, 0), 1.0)
+	_check(level.attempts == 3 and level.ball.linear_velocity.length() < 120.0, "a areia segura e afunda devagar")
+	await _until(func() -> bool: return level.attempts < 3, 3.0)
+	_check(level.attempts == 2, "até engolir a bola")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
