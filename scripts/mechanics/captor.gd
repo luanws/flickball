@@ -90,6 +90,11 @@ func _pose(ball: Ball) -> void:
 			_sprite.frame = 2 if _held else 3 if _since_throw < 0.35 else idle % 2
 		"zombie":
 			_sprite.frame = (2 if _held_time < 0.1 else 3) if _held else idle % 2
+		"catapult":
+			# O braço sobe de uma vez, fica no alto e volta aos poucos.
+			_sprite.frame = 0
+			if _since_throw < 0.9:
+				_sprite.frame = 3 if _since_throw < 0.5 else 2 if _since_throw < 0.7 else 1
 
 
 func _grab(ball: Ball) -> void:
@@ -120,6 +125,9 @@ func _hold() -> void:
 			target = global_position + Vector2.from_angle(progress * TAU * 2.0) * 60.0
 		"zombie":
 			target = _area.global_position + Vector2.DOWN * 70.0 * progress
+		"catapult":
+			# A concha fica do lado oposto ao do arremesso.
+			target = global_position + Vector2(-0.4 * size.x * signf(direction.x), -0.3 * size.y)
 		"plant":
 			_held.visible = _held_time < 0.1
 	_held.global_position = _entry.lerp(target, minf(_held_time / 0.12, 1.0))
