@@ -801,7 +801,7 @@ func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
 		_check(count == 0 or count >= 4, "%s tem ao menos quatro mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 90, "são 89 mecânicas e o botão")
+	_check(Mechanics.ALL.size() == 91, "são 90 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -1134,6 +1134,28 @@ func test_mechanic_mine_cart() -> void:
 	_check(level.ball.holder != null, "a bola cai no carrinho")
 	await _until(func() -> bool: return level.ball.holder == null, 3.0)
 	_check(level.ball.position.x > 350.0 and level.ball.linear_velocity.x > 300.0, "que a leva até o fim do trilho")
+
+
+func test_mechanic_detonator() -> void:
+	var data := LevelData.create_empty()
+	for i in 2:
+		data.objects.append(LevelData.new_object("detonator", Vector2(-200 + 400 * i, 243)).merged({link = i + 1}, true))
+	data.objects.append(LevelData.new_object("crate", Vector2(320, 250)))
+	var level := await _open_custom(data)
+	var bombs := level.get_children().filter(func(node: Node) -> bool: return node is Mechanic)
+	await _shoot(level, Vector2(-200, 100), Vector2.ZERO, 0.1)
+	await _click(Vector2(400, 300))
+	_check(level.ball.linear_velocity.y < -700.0 and level.attempts == 3, "o toque explode a dinamite e joga a bola")
+	_check(bombs[0]._exploded and not bombs[1]._exploded, "um toque explode só a primeira")
+	await _seconds(0.1)
+	var before := level.ball.linear_velocity
+	await _click(Vector2(400, 300))
+	_check(bombs[1]._exploded and level.ball.linear_velocity.x == before.x, "longe da bola, a segunda não a empurra")
+	await _seconds(0.4)
+	_check(level.get_node("Crate").position.x > 350.0, "mas empurra a caixa")
+	level.ball.die()
+	await _seconds(0.8)
+	_check(not bombs[0]._exploded and not bombs[1]._exploded, "a bola nova encontra as duas de novo")
 
 
 func test_mechanic_breeze() -> void:
