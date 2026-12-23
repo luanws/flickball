@@ -883,6 +883,14 @@ func test_mechanic_barrier() -> void:
 	_check(top < -120.0, "a barreira pula")
 
 
+func test_mechanic_goal_rail() -> void:
+	var level := await _open_mechanic("goal_rail", Vector2(700, 0))
+	var goal: Node2D = level.get_node("Goal")
+	var before := goal.position.y
+	await _seconds(0.7)
+	_check(absf(goal.position.y - before) > 40.0, "o gol muda de lugar")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
