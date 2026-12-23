@@ -27,6 +27,7 @@ point_count = 2
 z_index = 1
 collision_layer = 2
 mass = 1.0
+can_sleep = false
 physics_material_override = SubResource("PhysicsMaterial_1")
 contact_monitor = true
 max_contacts_reported = 4

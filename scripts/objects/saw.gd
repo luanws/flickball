@@ -10,6 +10,11 @@ var _time := 0.0
 @onready var _origin := position
 
 
+func _ready() -> void:
+	super()
+	add_to_group(Mechanic.MOVERS)
+
+
 func _physics_process(delta: float) -> void:
 	_time += delta
 	rotation_degrees = fmod(rotation_degrees + spin_degrees_per_second * delta, 360.0)
