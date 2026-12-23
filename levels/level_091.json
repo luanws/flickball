@@ -12,6 +12,7 @@
 		{"range": 250, "speed": 300, "type": "saw", "vertical": true, "x": 150, "y": -50},
 		{"type": "coin_bronze", "x": -478, "y": 65},
 		{"type": "coin_silver", "x": -130, "y": -234},
-		{"type": "coin_gold", "x": 351, "y": 251}
+		{"type": "coin_gold", "x": 351, "y": 251},
+		{"angle": 90, "range": 500, "speed": 900, "type": "geyser", "x": -250, "y": 267.5}
 	]
 }
