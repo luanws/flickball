@@ -44,14 +44,6 @@ const BACKGROUNDS := {
 	"volcano": "Vulcão",
 	"space": "Espaço",
 }
-## Piso dos cenários que não têm um com o próprio nome.
-const SCENERY_GROUNDS := {
-	"mountains": "grass",
-	"meadow": "grass",
-	"grove": "forest",
-	"village": "grass",
-	"sunset": "grass",
-}
 ## Objetos comuns a todos os mundos. Os que têm `range` se movem: percurso em pixels,
 ## velocidade em pixels por segundo e direção.
 const BASIC_OBJECTS := {
@@ -228,7 +220,7 @@ func crate_texture() -> Texture2D:
 
 
 func ground_id() -> String:
-	return ground if ground else SCENERY_GROUNDS.get(background, background)
+	return ground if ground else background
 
 
 func instantiate_object(object: Dictionary) -> Node2D:

@@ -56,7 +56,7 @@ Da praia ao espaço, são 20 cenários ao longo das fases.
   <img src="docs/images/editor.webp" alt="Editor de fases" width="800">
 </p>
 
-Pinte o terreno, espalhe obstáculos e as mecânicas de qualquer mundo, escolha entre 24 cenários e 20 pisos e teste na hora com F5. Os atalhos estão no [guia do editor](docs/editor.md).
+Pinte o terreno, espalhe obstáculos e as mecânicas de qualquer mundo, escolha entre 24 cenários e 24 pisos e teste na hora com F5. Os atalhos estão no [guia do editor](docs/editor.md).
 
 ## Mais telas
 

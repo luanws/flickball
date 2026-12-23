@@ -168,7 +168,7 @@ func test_editor_changes_ground() -> void:
 	_check(option.item_count == Terrain.GROUNDS.size() + 1, "o editor oferece todos os pisos")
 	for scenery: String in LevelData.BACKGROUNDS:
 		_scene()._edit_field(func() -> void: _scene().data.background = scenery)
-		_check(_scene().data.ground_id() in Terrain.GROUNDS and shown.call() == Terrain.texture_of(_scene().data.ground_id()),
+		_check(scenery in Terrain.GROUNDS and shown.call() == Terrain.texture_of(scenery),
 				"%s tem piso próprio" % scenery)
 	for index in range(1, option.item_count):
 		option.select(index)
