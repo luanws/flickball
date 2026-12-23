@@ -1,7 +1,8 @@
 extends Node
-## Progresso salvo do jogador: moedas, bolas compradas, fases desbloqueadas e som.
+## Progresso salvo do jogador: moedas, bolas compradas, fases desbloqueadas e volumes.
 
 signal coins_changed(coins: int)
+signal sound_changed
 
 const LEVEL_COUNT := 100
 const INITIAL_COINS := 100
@@ -29,6 +30,7 @@ var sound_enabled: bool:
 		return _config.get_value("settings", "sound", true)
 	set(value):
 		_store("settings", "sound", value)
+		sound_changed.emit()
 
 
 ## Bola em uso, uma chave de BallSkins.ALL.
@@ -49,6 +51,15 @@ func reload() -> void:
 	var error := _config.load(save_path)
 	if error != OK and error != ERR_FILE_NOT_FOUND:
 		push_warning("Não foi possível ler o progresso: %s" % error_string(error))
+
+
+## Volume de 0 a 1 de um canal de áudio: Master, Music ou Effects.
+func volume(bus: StringName) -> float:
+	return _config.get_value("volume", bus, 1.0)
+
+
+func set_volume(bus: StringName, value: float) -> void:
+	_store("volume", bus, value)
 
 
 func is_level_unlocked(number: int) -> bool:

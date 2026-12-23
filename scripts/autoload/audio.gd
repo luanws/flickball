@@ -18,9 +18,11 @@ var _fade: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_music.bus = &"Music"
 	add_child(_music)
 	for i in EFFECT_PLAYERS:
 		_effects.append(AudioStreamPlayer.new())
+		_effects[i].bus = &"Effects"
 		add_child(_effects[i])
 	apply_sound_setting()
 	_play_track(MENU_TRACK)
@@ -53,8 +55,14 @@ static func scenery_track_path(scenery: String) -> String:
 	return "res://assets/audio/sceneries/%s.ogg" % scenery
 
 
+## Aplica o mudo e os volumes salvos. Volume zero silencia o canal.
 func apply_sound_setting() -> void:
-	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), not Progress.sound_enabled)
+	for bus in AudioServer.bus_count:
+		var bus_name := AudioServer.get_bus_name(bus)
+		var volume := Progress.volume(bus_name)
+		var muted := bus_name == &"Master" and not Progress.sound_enabled
+		AudioServer.set_bus_mute(bus, muted or is_zero_approx(volume))
+		AudioServer.set_bus_volume_linear(bus, volume)
 
 
 func _fade_to(start_next: Callable) -> void:

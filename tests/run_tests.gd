@@ -63,10 +63,37 @@ func test_menu_leads_to_level_1() -> void:
 func test_menu_sound_toggle() -> void:
 	await _open(MENU)
 	await _seconds(0.6)
-	await _click_control("Settings/OptionsMask/Options/SoundButton")
+	await _click_control("Toolbar/Buttons/SoundButton")
 	_check(not Progress.sound_enabled and AudioServer.is_bus_mute(0), "o botão silencia o jogo")
-	await _click_control("Settings/OptionsMask/Options/SoundButton")
+	await _click_control("Toolbar/Buttons/SoundButton")
 	_check(Progress.sound_enabled and not AudioServer.is_bus_mute(0), "o botão religa o som")
+
+
+func test_settings_volumes() -> void:
+	await _open(MENU)
+	await _click_control("Toolbar/Buttons/SettingsButton")
+	var panel: Control = _scene().get_node("SettingsPanel")
+	_check(panel.visible, "a engrenagem abre as configurações")
+	await _seconds(0.4)
+	for bus: String in ["Master", "Music", "Effects"]:
+		var index := AudioServer.get_bus_index(bus)
+		_check(is_equal_approx(AudioServer.get_bus_volume_linear(index), 1.0), "%s começa no máximo" % bus)
+		await _click_control("SettingsPanel/Panel/Rows/%sSlider" % bus)
+		_check(is_equal_approx(Progress.volume(bus), 0.5), "clicar no meio salva %s em 50%%" % bus)
+		_check(is_equal_approx(AudioServer.get_bus_volume_linear(index), 0.5), "%s toca na metade" % bus)
+	_check(Audio._music.bus == &"Music" and Audio._effects[0].bus == &"Effects", "música e efeitos têm canais próprios")
+	Progress.sound_enabled = false
+	Audio.apply_sound_setting()
+	var music := AudioServer.get_bus_index(&"Music")
+	panel.get_node("%MusicSlider").value = 0
+	_check(AudioServer.is_bus_mute(music) and not AudioServer.is_bus_mute(0), "zero silencia só a música e sai do mudo")
+	Progress.reload()
+	_check(is_zero_approx(Progress.volume(&"Music")), "o volume fica salvo")
+	_press_escape()
+	_check(not panel.visible and _scene().scene_file_path == MENU, "Esc fecha só as configurações")
+	await _click_control("Toolbar/Buttons/SettingsButton")
+	await _click_control("SettingsPanel/Panel/CloseButton")
+	_check(not panel.visible, "Fechar fecha as configurações")
 
 
 func test_menu_fullscreen_button() -> void:
@@ -74,14 +101,14 @@ func test_menu_fullscreen_button() -> void:
 	await _seconds(0.6)
 	var button: TintButton = _scene().get_node("%FullscreenButton")
 	_check(button.pressed.is_connected(_scene()._on_fullscreen_pressed), "o botão está ligado à tela cheia")
-	await _click_control("Settings/OptionsMask/Options/FullscreenButton")
+	await _click_control("Toolbar/Buttons/FullscreenButton")
 	_check(_scene().scene_file_path == MENU and button.texture_normal != null, "o botão mantém o menu aberto")
 
 
 func test_info_panel() -> void:
 	await _open(MENU)
 	await _seconds(0.6)
-	await _click_control("Settings/OptionsMask/Options/InfoButton")
+	await _click_control("Toolbar/Buttons/InfoButton")
 	var panel: Control = _scene().get_node("InfoPanel")
 	_check(panel.visible, "o ícone de informações abre o painel")
 	await _click_control("InfoPanel/Panel/CloseButton")
@@ -499,10 +526,14 @@ func test_music_follows_scenery() -> void:
 	await _seconds(0.6)
 	_check(Audio._music.stream == Audio.MENU_TRACK and Audio._music.playing, "a seleção de fases volta à música do menu")
 	_check(Audio.MENU_TRACK.loop, "a música do menu toca em laço")
+	# O áudio anda em tempo real, em blocos, e os quadros do teste passam mais rápido que ele.
+	var deadline := Time.get_ticks_msec() + 5000
+	while Audio._music.get_playback_position() <= 0.5 and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
 	var position: float = Audio._music.get_playback_position()
 	await _open(MENU)
 	await _seconds(0.6)
-	_check(Audio._music.stream == Audio.MENU_TRACK and Audio._music.get_playback_position() > position, "a música do menu não recomeça entre as telas")
+	_check(Audio._music.stream == Audio.MENU_TRACK and Audio._music.get_playback_position() >= position and position > 0.5, "a música do menu não recomeça entre as telas")
 
 
 func test_falling_into_pit_kills_ball() -> void:
