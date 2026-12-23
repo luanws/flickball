@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://scripts/objects/ball.gd" id="1_ball"]
 [ext_resource type="AudioStream" path="res://assets/audio/kick.wav" id="2_kick"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ball.png" id="3_ball"]
-[ext_resource type="Texture2D" path="res://assets/ui/arrow_gray.png" id="4_arrow_gray"]
-[ext_resource type="Texture2D" path="res://assets/ui/arrow_green.png" id="5_arrow_green"]
+[ext_resource type="Texture2D" path="res://assets/ui/arrow_empty.png" id="4_arrow_empty"]
+[ext_resource type="Texture2D" path="res://assets/ui/arrow_fill.png" id="5_arrow_fill"]
 [ext_resource type="AudioStream" path="res://assets/audio/bounce.wav" id="bounce"]
 [ext_resource type="AudioStream" path="res://assets/audio/death.wav" id="death"]
 [ext_resource type="Script" path="res://scripts/objects/aim_preview.gd" id="aim_preview"]
@@ -104,15 +104,15 @@ shape = SubResource("CircleShape2D_2")
 visible = false
 
 [node name="Base" type="Sprite2D" parent="Arrow"]
-texture = ExtResource("4_arrow_gray")
-position = Vector2(54.184, -49.19)
-scale = Vector2(0.5426, 0.4823)
+texture = ExtResource("4_arrow_empty")
+position = Vector2(56, -46.24)
+scale = Vector2(0.34, 0.34)
 centered = false
 
 [node name="Fill" type="Sprite2D" parent="Arrow"]
-texture = ExtResource("5_arrow_green")
+texture = ExtResource("5_arrow_fill")
 region_enabled = true
-region_rect = Rect2(0, 0, 272, 204)
-position = Vector2(54.184, -49.19)
-scale = Vector2(0.5426, 0.4823)
+region_rect = Rect2(0, 0, 512, 272)
+position = Vector2(56, -46.24)
+scale = Vector2(0.34, 0.34)
 centered = false
