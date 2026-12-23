@@ -1057,6 +1057,14 @@ func test_mechanic_hydrant() -> void:
 	_check(level.ball.position.y < 50.0, "o jato levanta a bola")
 
 
+func test_mechanic_catapult() -> void:
+	var level := await _open_mechanic("catapult", Vector2(0, 236))
+	await _shoot(level, Vector2(0, 50), Vector2.ZERO, 0.6)
+	_check(level.ball.holder != null, "a bola cai na catapulta")
+	await _until(func() -> bool: return level.ball.holder == null, 2.0)
+	_check(level.ball.linear_velocity.length() > 1200.0 and level.ball.linear_velocity.x > 0.0, "e voa longe")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))

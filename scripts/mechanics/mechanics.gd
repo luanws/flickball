@@ -123,6 +123,9 @@ const ALL := {
 	"hydrant": {name = "Hidrante", world = "city", script = "wind", kind = "hydrant", sprite = "hydrant",
 		size = Vector2(80, 114), grounded = true, width = 120.0, force = 3200.0, on = 1.5, off = 1.0,
 		range = 450.0, angle = 90.0, color = Color(0.55, 0.85, 1.0, 0.9)},
+	# Castelo
+	"catapult": {name = "Catapulta", world = "castle", script = "captor", kind = "catapult", sprite = "catapult",
+		size = Vector2(220, 127), grounded = true, hold = 0.6, speed = 1300.0, angle = 50.0},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
