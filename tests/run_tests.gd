@@ -627,6 +627,59 @@ func test_buy_and_use_ball() -> void:
 	_check(Progress.ball == "brazil" and Progress.coins == 50, "bola comprada não é cobrada de novo")
 
 
+func test_mechanics_table() -> void:
+	for scenery: String in LevelData.BACKGROUNDS:
+		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
+		_check(count in [0, 3], "%s tem três mecânicas, e não %d" % [scenery, count])
+	_check(Mechanics.ALL.size() == 61, "são 60 mecânicas e o botão")
+	for id: String in Mechanics.ALL:
+		var object := LevelData.new_object(id, Vector2(50, 0))
+		for key in LevelData.OPTIONS:
+			_check((key in object) == (key in Mechanics.ALL[id]), "%s guarda a opção %s" % [id, key])
+		var data := LevelData.create_empty()
+		data.objects.append(object)
+		_check(LevelData.from_json(data.to_json()).to_json() == data.to_json(), "%s sobrevive ao arquivo" % id)
+		_check(Mechanics.icon(id) != null, "%s tem ícone" % id)
+
+
+func test_editor_places_mechanics() -> void:
+	await _open(EDITOR)
+	var editor := _scene()
+	var world: OptionButton = editor.get_node("%WorldOption")
+	var grid: Container = editor.get_node("%MechanicGrid")
+	_check(world.item_count == 20, "o editor lista os mundos com mecânicas")
+	var seen := {}
+	for index in world.item_count:
+		world.select(index)
+		world.item_selected.emit(index)
+		for button: Button in grid.get_children():
+			seen[String(button.name)] = true
+			_check(button.icon != null, "%s tem ícone" % button.name)
+	_check(seen.size() == Mechanics.ALL.size(), "todas as mecânicas estão no painel")
+	editor._edit_field(func() -> void: editor.data.background = "castle")
+	_check(grid.has_node("drawbridge") and grid.has_node("button"), "o painel acompanha o cenário da fase")
+	editor._select_tool("drawbridge")
+	await _click(_editor_point(Vector2(0, 150)))
+	editor._select_tool("catapult")
+	await _click(_editor_point(Vector2(300, 250)))
+	_check(editor.data.objects.size() == 2, "as mecânicas são colocadas com um clique")
+	_check(editor.data.objects[0].y + 160.0 == 300.0, "e as de chão encaixam nele")
+	editor._select_tool("select")
+	await _click(_editor_point(Vector2(300, 250)))
+	_check(editor.get_node("%AngleRow").visible and not editor.get_node("%LinkRow").visible, "só aparecem as opções do objeto")
+	editor.get_node("%AngleSpin").value = 120.0
+	_check(editor.data.objects[1].angle == 120.0, "o campo muda o ângulo")
+	_check(not editor.data.objects[0].has("angle"), "e não mexe no resto")
+	editor._select_tool("shield")
+	editor._select_tool("saw")
+	_check(editor.tool == "saw", "as ferramentas comuns continuam funcionando")
+	# Todas precisam poder ser desenhadas paradas no editor.
+	for id: String in Mechanics.ALL:
+		editor.data.objects.append(LevelData.new_object(id, Vector2(0, 0)))
+	editor._canvas.refresh()
+	_check(editor.get_node("Canvas/Objects").get_child_count() == editor.data.objects.size(), "o editor mostra todas")
+
+
 func test_mechanic_loose_rock() -> void:
 	var level := await _open_mechanic("loose_rock", Vector2(100, 242))
 	var rock: Node2D = level.get_node("LooseRock").get_child(0)

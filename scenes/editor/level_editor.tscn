@@ -245,6 +245,29 @@ custom_minimum_size = Vector2(0, 52)
 focus_mode = 0
 text = "Ajustar"
 
+[node name="MechanicCard" type="PanelContainer" parent="Ui/Panel/Scroll/Cards"]
+
+[node name="Box" type="VBoxContainer" parent="Ui/Panel/Scroll/Cards/MechanicCard"]
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Ui/Panel/Scroll/Cards/MechanicCard/Box"]
+
+[node name="Title" type="Label" parent="Ui/Panel/Scroll/Cards/MechanicCard/Box/Header"]
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.55, 0.78, 1, 1)
+text = "Mecânicas"
+
+[node name="WorldOption" type="OptionButton" parent="Ui/Panel/Scroll/Cards/MechanicCard/Box/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(230, 0)
+focus_mode = 0
+
+[node name="MechanicGrid" type="GridContainer" parent="Ui/Panel/Scroll/Cards/MechanicCard/Box"]
+unique_name_in_owner = true
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 4
+
 [node name="ObjectCard" type="PanelContainer" parent="Ui/Panel/Scroll/Cards"]
 unique_name_in_owner = true
 
@@ -255,24 +278,26 @@ theme_override_constants/separation = 8
 theme_override_colors/font_color = Color(0.55, 0.78, 1, 1)
 text = "Objeto selecionado"
 
-[node name="Range" type="HBoxContainer" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box"]
+[node name="RangeRow" type="HBoxContainer" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box"]
+unique_name_in_owner = true
 
-[node name="Label" type="Label" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box/Range"]
+[node name="Label" type="Label" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box/RangeRow"]
 size_flags_horizontal = 3
 text = "Percurso"
 
-[node name="RangeSpin" type="SpinBox" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box/Range"]
+[node name="RangeSpin" type="SpinBox" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box/RangeRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 0)
 step = 10.0
 
-[node name="Speed" type="HBoxContainer" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box"]
+[node name="SpeedRow" type="HBoxContainer" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box"]
+unique_name_in_owner = true
 
-[node name="Label" type="Label" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box/Speed"]
+[node name="Label" type="Label" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box/SpeedRow"]
 size_flags_horizontal = 3
 text = "Velocidade"
 
-[node name="SpeedSpin" type="SpinBox" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box/Speed"]
+[node name="SpeedSpin" type="SpinBox" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box/SpeedRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 0)
 step = 10.0
@@ -280,6 +305,36 @@ step = 10.0
 [node name="VerticalCheck" type="CheckBox" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box"]
 unique_name_in_owner = true
 text = "Move na vertical"
+
+[node name="AngleRow" type="HBoxContainer" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box"]
+unique_name_in_owner = true
+
+[node name="Label" type="Label" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box/AngleRow"]
+size_flags_horizontal = 3
+text = "Ângulo (0 = direita, 90 = cima)"
+
+[node name="AngleSpin" type="SpinBox" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box/AngleRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 0)
+min_value = 0.0
+max_value = 359.0
+step = 5.0
+value = 0.0
+
+[node name="LinkRow" type="HBoxContainer" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box"]
+unique_name_in_owner = true
+
+[node name="Label" type="Label" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box/LinkRow"]
+size_flags_horizontal = 3
+text = "Ligação"
+
+[node name="LinkSpin" type="SpinBox" parent="Ui/Panel/Scroll/Cards/ObjectCard/Box/LinkRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 0)
+min_value = 1.0
+max_value = 9.0
+step = 1.0
+value = 1.0
 
 [node name="LevelCard" type="PanelContainer" parent="Ui/Panel/Scroll/Cards"]
 
