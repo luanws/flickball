@@ -12,6 +12,8 @@ const STAR_REWARD := 25
 enum Star { GOAL = 1, FIRST_TRY = 2, ALL_COINS = 4 }
 
 var save_path := "user://progress.cfg"
+## Libera todas as fases ao rodar pela Godot, sem mexer no progresso salvo. No jogo exportado é falso.
+var all_levels_unlocked := OS.has_feature("editor")
 
 var _config := ConfigFile.new()
 
@@ -50,11 +52,12 @@ func reload() -> void:
 
 
 func is_level_unlocked(number: int) -> bool:
-	return number == 1 or _config.get_value("levels", str(number), false)
+	return all_levels_unlocked or _is_level_earned(number)
 
 
+## Última fase conquistada jogando, mesmo com todas liberadas.
 func last_unlocked_level() -> int:
-	return range(LEVEL_COUNT, 0, -1).filter(is_level_unlocked).front()
+	return range(LEVEL_COUNT, 0, -1).filter(_is_level_earned).front()
 
 
 func unlock_level(number: int) -> void:
@@ -106,6 +109,10 @@ func earn_stars(level: int, earned: int) -> void:
 	var before := star_count(level)
 	_store("stars", str(level), stars(level) | earned)
 	coins += (star_count(level) - before) * STAR_REWARD
+
+
+func _is_level_earned(number: int) -> bool:
+	return number == 1 or _config.get_value("levels", str(number), false)
 
 
 func _store(section: String, key: String, value: Variant) -> void:
