@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/backdrop.gd" id="backdrop"]
+[ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/meadow.webp" id="meadow"]
 [ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
 [ext_resource type="Resource" path="res://assets/tiles/grass_tileset.tres" id="2_grass_tileset"]
 [ext_resource type="PackedScene" path="res://scenes/objects/goal.tscn" id="3_goal"]
@@ -20,6 +22,13 @@ background_color = Color(0, 0.749, 1, 1)
 follow_ball = true
 
 [node name="Camera" type="Camera2D" parent="."]
+
+[node name="Background" type="Sprite2D" parent="."]
+z_index = -1
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("meadow")
+script = ExtResource("backdrop")
+parallax = 0.7
 
 [node name="Tiles" type="TileMapLayer" parent="."]
 scale = Vector2(0.1953, 0.1953)
