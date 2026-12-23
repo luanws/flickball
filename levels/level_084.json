@@ -13,7 +13,7 @@
 		{"type": "coin_bronze", "x": 201, "y": -136},
 		{"type": "coin_silver", "x": -175, "y": -3},
 		{"type": "coin_gold", "x": -445, "y": 80},
-		{"angle": 45, "speed": 1400, "type": "catapult", "x": 400, "y": 236.5},
+		{"angle": 35, "speed": 1200, "type": "catapult", "x": 350, "y": 236.5},
 		{"link": 1, "type": "drawbridge", "x": -100, "y": 140},
 		{"link": 1, "type": "button", "x": -300, "y": 279.5}
 	]
