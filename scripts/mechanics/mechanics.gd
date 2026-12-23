@@ -128,6 +128,8 @@ const ALL := {
 		size = Vector2(220, 127), grounded = true, hold = 0.6, speed = 1300.0, angle = 50.0},
 	"drawbridge": {name = "Ponte levadiça", world = "castle", script = "gate", kind = "drawbridge", sprite = "drawbridge",
 		length = 320.0, size = Vector2(36, 320), grounded = true, link = 1},
+	"shield": {name = "Escudo", world = "castle", script = "world", kind = "shield", sprite = "shield",
+		size = Vector2(38, 220), angle = 180.0},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},

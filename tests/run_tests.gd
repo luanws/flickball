@@ -1076,6 +1076,14 @@ func test_mechanic_drawbridge() -> void:
 	_check(absf(bridge.rotation) < 0.01, "o botão baixa a ponte")
 
 
+func test_mechanic_shield() -> void:
+	var level := await _open_mechanic("shield", Vector2(100, 0))
+	await _shoot(level, Vector2(-100, 0), Vector2(1200, -50), 0.3)
+	_check(level.ball.position.x < 100.0, "o escudo barra pela frente: %s" % level.ball.position)
+	await _shoot(level, Vector2(300, 0), Vector2(-1200, -50), 0.3)
+	_check(level.ball.position.x < 0.0, "e deixa passar por trás: %s" % level.ball.position)
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
