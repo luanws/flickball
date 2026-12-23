@@ -241,10 +241,10 @@ func use(sound: AudioStream = HIT_SOUND, pitch := 1.0) -> void:
 
 
 ## Vai e volta suave entre -1 e 1, na velocidade pedida para o percurso.
-func sway() -> float:
+func sway(pace := speed) -> float:
 	if reach <= 0.0:
 		return 0.0
-	return -cos(time * speed / reach * PI)
+	return -cos(time * pace / reach * PI)
 
 
 ## Lado de uma caixa em que a bola está encostada, como direção para fora.
