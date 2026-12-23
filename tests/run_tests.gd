@@ -50,7 +50,7 @@ func test_menu_leads_to_level_1() -> void:
 	await _scene_change()
 	_check(_scene().name == "LevelSelect", "Jogar abre a seleção de fases")
 	var buttons := _scene().get_node("%Grid").get_children()
-	_check(buttons.size() == 10, "cada página tem dez fases")
+	_check(buttons.size() == LEVELS_PER_SCENERY, "cada mundo tem cinco fases")
 	_check(not buttons[0].disabled, "a fase 1 começa desbloqueada")
 	_check(buttons.slice(1).all(func(b: BaseButton) -> bool: return b.disabled), "as outras começam bloqueadas")
 	await _click(buttons[0].get_global_rect().get_center())
@@ -309,19 +309,21 @@ func test_levels_fit_the_screen_and_share_scenery() -> void:
 	_check(seen.size() == Progress.LEVEL_COUNT / LEVELS_PER_SCENERY, "cada grupo de fases tem um cenário próprio")
 
 
-func test_level_pages() -> void:
+func test_level_select_worlds() -> void:
 	Level.selected = 0
 	Progress.unlock_level(23)
 	await _open(LEVEL_SELECT)
-	_check(_scene().get_node("%PageLabel").text == "21 a 30", "abre na página da última fase liberada")
-	await _click_control("PreviousButton")
-	await _click_control("PreviousButton")
-	_check(_scene().get_node("%PageLabel").text == "1 a 10", "a seta volta as páginas")
-	_check(not _scene().get_node("%PreviousButton").visible, "a primeira página não tem seta de voltar")
-	for page in 9:
+	_check(_scene().get_node("%PageLabel").text == "Mundo 5", "abre no mundo da última fase liberada")
+	_check(_scene().get_node("%WorldName").text == "Vilarejo", "mostra o nome do mundo")
+	_check(_scene().get_node("%Grid").get_child(0).get_node("Number").text == "21", "o mundo começa na primeira fase dele")
+	for world in 4:
+		await _click_control("PreviousButton")
+	_check(_scene().get_node("%WorldName").text == "Montanhas", "a seta volta os mundos")
+	_check(not _scene().get_node("%PreviousButton").visible, "o primeiro mundo não tem seta de voltar")
+	for world in 19:
 		await _click_control("NextButton")
-	_check(_scene().get_node("%PageLabel").text == "91 a 100", "a seta avança até a última página")
-	_check(not _scene().get_node("%NextButton").visible, "a última página não tem seta de avançar")
+	_check(_scene().get_node("%WorldName").text == "Espaço", "a seta avança até o último mundo")
+	_check(not _scene().get_node("%NextButton").visible, "o último mundo não tem seta de avançar")
 
 
 func test_next_button_opens_next_level() -> void:

@@ -1,14 +1,16 @@
 extends Control
 
 const LEVEL_BUTTON := preload("res://scenes/ui/level_button.tscn")
-const LEVELS_PER_PAGE := 10
+const LEVELS_PER_WORLD := 5
 const LONG_NUMBER_FONT_SIZE := 60
 
-var _page := 0
+## Mundo na tela, a partir de 0. Cada mundo reúne as fases seguidas de um mesmo cenário.
+var _world := 0
 
 @onready var _grid: Container = %Grid
 @onready var _total_stars: Label = %TotalStars
 @onready var _scenery: TextureRect = $Scenery
+@onready var _world_name: Label = %WorldName
 @onready var _page_label: Label = %PageLabel
 @onready var _previous_button: BaseButton = %PreviousButton
 @onready var _next_button: BaseButton = %NextButton
@@ -18,17 +20,19 @@ func _ready() -> void:
 	Audio.play_menu_music()
 	_total_stars.text = "%d/%d" % [Progress.total_stars(), Progress.LEVEL_COUNT * 3]
 	var level := Level.selected if Level.selected else Progress.last_unlocked_level()
-	_show_page((level - 1) / LEVELS_PER_PAGE)
+	_show_world((level - 1) / LEVELS_PER_WORLD)
 
 
-func _show_page(page: int) -> void:
-	_page = page
-	var first := page * LEVELS_PER_PAGE + 1
-	var last := mini(first + LEVELS_PER_PAGE - 1, Progress.LEVEL_COUNT)
-	_page_label.text = "%d a %d" % [first, last]
+func _show_world(world: int) -> void:
+	_world = world
+	var first := world * LEVELS_PER_WORLD + 1
+	var last := mini(first + LEVELS_PER_WORLD - 1, Progress.LEVEL_COUNT)
+	var data := LevelFiles.read(Level.data_path(first))
+	_world_name.text = LevelData.BACKGROUNDS[data.background]
+	_page_label.text = "Mundo %d" % (world + 1)
 	_previous_button.visible = first > 1
 	_next_button.visible = last < Progress.LEVEL_COUNT
-	_scenery.texture = LevelFiles.read(Level.data_path(first)).background_texture()
+	_scenery.texture = data.background_texture()
 	for button in _grid.get_children():
 		_grid.remove_child(button)
 		button.queue_free()
@@ -50,11 +54,11 @@ func _show_page(page: int) -> void:
 
 
 func _on_previous_pressed() -> void:
-	_show_page(_page - 1)
+	_show_world(_world - 1)
 
 
 func _on_next_pressed() -> void:
-	_show_page(_page + 1)
+	_show_world(_world + 1)
 
 
 func _on_back_pressed() -> void:
