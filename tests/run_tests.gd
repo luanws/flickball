@@ -782,6 +782,17 @@ func test_mechanic_mine_cart() -> void:
 	_check(level.ball.position.x > 350.0 and level.ball.linear_velocity.x > 300.0, "que a leva até o fim do trilho")
 
 
+func test_mechanic_breeze() -> void:
+	var level := await _open_mechanic("breeze", Vector2(100, 100))
+	var breeze: Mechanic = level.get_node("Breeze")
+	await _until(func() -> bool: return fmod(breeze.time, 3.2) < 0.1, 4.0)
+	await _shoot(level, Vector2(100, 50), Vector2.ZERO, 0.3)
+	_check(level.ball.linear_velocity.x > 200.0, "a brisa sopra para a direita")
+	await _until(func() -> bool: return fmod(breeze.time, 3.2) > 1.65, 4.0)
+	await _shoot(level, Vector2(100, 50), Vector2.ZERO, 0.3)
+	_check(level.ball.linear_velocity.x < -200.0, "e depois para a esquerda")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))

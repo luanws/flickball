@@ -51,6 +51,10 @@ const ALL := {
 	"mine_cart": {name = "Carrinho de mina", world = "canyon", script = "carrier", kind = "mine_cart", sprite = "mine_cart",
 		size = Vector2(150, 102), grounded = true, range = 600.0, speed = 600.0, angle = 50.0, toss = 900.0,
 		from_start = true},
+	# Cerejeiras
+	"breeze": {name = "Brisa", world = "blossom", script = "wind", kind = "breeze", flow_sprite = "petal_wind",
+		flow_alpha = 0.8, size = Vector2(150, 100), width = 260.0, force = 1500.0, turn = 1.6, range = 400.0,
+		color = Color(1.0, 0.75, 0.85, 0.8)},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
