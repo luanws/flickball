@@ -31,6 +31,8 @@ const ALL := {
 	# Bosque
 	"web": {name = "Teia", world = "grove", script = "captor", kind = "web", sprite = "web",
 		size = Vector2(180, 172), hold = 0.8},
+	"log": {name = "Tronco oco", world = "grove", script = "captor", kind = "log", sprite = "log",
+		size = Vector2(280, 116), hold = 0.35, speed = 900.0, angle = 0.0},
 }
 
 
