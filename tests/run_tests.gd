@@ -1150,6 +1150,12 @@ func test_mechanic_planet() -> void:
 	_check(level.ball.linear_velocity.y > 350.0, "o planeta curva a trajetória: %s" % level.ball.linear_velocity)
 
 
+func test_mechanic_wormhole() -> void:
+	var level := await _open_pair("wormhole", Vector2(0, 0), Vector2(500, -200))
+	await _shoot(level, Vector2(-200, 0), Vector2(1000, 0), 0.25)
+	_check(level.ball.linear_velocity.x < -900.0 and level.ball.position.x > 200.0, "o buraco de minhoca inverte a direção")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
