@@ -15,6 +15,7 @@
 		{"type": "crate", "x": 150, "y": -50},
 		{"type": "coin_bronze", "x": -203, "y": -62},
 		{"type": "coin_silver", "x": 298, "y": -162},
-		{"type": "coin_gold", "x": -370, "y": 98}
+		{"type": "coin_gold", "x": -370, "y": 98},
+		{"type": "dry_branch", "x": 200, "y": -150}
 	]
 }
