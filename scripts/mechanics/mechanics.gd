@@ -77,6 +77,8 @@ const ALL := {
 		size = Vector2(92, 170), grounded = true, bounce = 0.7, range = 200.0, speed = 200.0, vertical = false, mover = true},
 	"barrier": {name = "Barreira", world = "stadium", script = "mover", kind = "barrier", sprite = "defender",
 		size = Vector2(170, 180), grounded = true, bounce = 0.5, range = 130.0, mover = true},
+	"goal_rail": {name = "Trave móvel", world = "stadium", script = "world", kind = "goal_rail", sprite = "",
+		icon = "res://assets/sprites/goal.png", size = Vector2(120, 60), range = 250.0, speed = 180.0, vertical = true, mover = true},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
