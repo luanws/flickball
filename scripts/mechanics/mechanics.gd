@@ -65,6 +65,9 @@ const ALL := {
 		size = Vector2(170, 98), grounded = true, range = 900.0, speed = 700.0, mover = true},
 	"giraffe": {name = "Girafa", world = "savanna", script = "mover", kind = "giraffe", sprite = "giraffe_neck",
 		size = Vector2(300, 320), grounded = true, mover = true},
+	# Outono
+	"leaf_pile": {name = "Monte de folhas", world = "autumn", script = "surface", kind = "leaves", sprite = "leaf_pile",
+		size = Vector2(260, 92), grounded = true},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
