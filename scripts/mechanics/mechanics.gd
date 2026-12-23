@@ -135,6 +135,8 @@ const ALL := {
 		size = Vector2(120, 120), angle = 45.0},
 	"darkness": {name = "Escuridão", world = "cave", script = "world", kind = "darkness", sprite = "lantern",
 		size = Vector2(80, 109), range = 420.0},
+	"bats": {name = "Morcegos", world = "cave", script = "bouncer", kind = "bats", sprite = "bat",
+		size = Vector2(170, 130), range = 200.0, speed = 200.0, vertical = false, mover = true},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},

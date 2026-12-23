@@ -11,9 +11,10 @@
 		{"range": 250, "speed": 150, "type": "saw", "vertical": true, "x": 500, "y": -200},
 		{"range": 350, "speed": 400, "type": "saw", "vertical": true, "x": 100, "y": 0},
 		{"range": 100, "speed": 200, "type": "saw", "vertical": true, "x": 500, "y": 150},
-		{"range": 200, "speed": 300, "type": "skewer", "vertical": false, "x": 100, "y": -150},
 		{"type": "coin_bronze", "x": 442, "y": 351},
 		{"type": "coin_silver", "x": -199, "y": -134},
-		{"type": "coin_gold", "x": 132, "y": -258}
+		{"type": "coin_gold", "x": 132, "y": -258},
+		{"range": 420, "type": "darkness", "x": 0, "y": -400},
+		{"range": 200, "speed": 200, "type": "bats", "vertical": false, "x": -200, "y": -150}
 	]
 }
