@@ -26,6 +26,8 @@ const ALL := {
 	"plant": {fill = Vector2(0.939, 0.985)},
 	"monkey": {fill = Vector2(0.941, 0.966)},
 	"waterfall": {fill = Vector2(0.967, 0.99), fps = 9.0},
+	"waterfall_top": {fill = Vector2(0.967, 1.0), fps = 9.0},
+	"waterfall_base": {fill = Vector2(0.967, 1.0), fps = 9.0},
 	"catapult": {fill = Vector2(0.762, 0.538)},
 	"bat": {fill = Vector2(0.993, 0.797), fps = 11.0},
 	"geyser": {fill = Vector2(0.992, 0.757), fps = 6.0},

@@ -2,9 +2,15 @@ extends Mechanic
 ## Empurra a bola enquanto ela passa: corrente de ar, brisa, cachoeira, hidrante e gêiser.
 ## A coluna sai da posição do objeto e vai até `range`. A brisa fica centrada nele.
 
+## Parte da largura da cachoeira ocupada pela coluna de água. O resto é a espuma da base.
+const FALL_BODY := 0.688
+## Velocidade da água que desce, em pixels por segundo.
+const FALL_PACE := 420.0
+
 var _area: Area2D
 var _flow: Node2D
 var _streaks: CPUParticles2D
+var _water: Sprite2D
 var _was_inside := false
 
 
@@ -22,15 +28,47 @@ func _build() -> void:
 		_area.rotation = direction.angle()
 		_flow.rotation = direction.angle()
 		_flow.add_child(_make_streaks(Vector2(reach, width), false))
-	if info.has("flow_sprite"):
+	if info.kind == "waterfall":
+		_flow.add_child(_make_fall(width))
+	elif info.has("flow_sprite"):
 		var tall: bool = info.kind != "breeze"
 		var image := add_sprite(info.flow_sprite, Vector2(width, reach) if tall else Vector2(reach * 0.8, width * 0.6), _flow)
 		image.modulate.a = info.flow_alpha
 		if tall:
 			image.position.x = reach / 2.0
-			image.rotation = PI / 2.0 if not info.get("falls", false) else -PI / 2.0
+			image.rotation = PI / 2.0
 	if info.has("sprite"):
 		add_sprite(info.sprite, size)
+
+
+## O topo e a espuma mantêm a proporção, e a água do meio se repete até completar o alcance.
+func _make_fall(width: float) -> CanvasGroup:
+	# O grupo aplica a transparência uma vez só, mesmo onde as peças se sobrepõem.
+	var fall := CanvasGroup.new()
+	fall.self_modulate.a = info.flow_alpha
+	fall.rotation = -PI / 2.0
+	var top := _fall_piece("waterfall_top", width)
+	var base := _fall_piece("waterfall_base", width)
+	_water = Sprite2D.new()
+	_water.texture = load(SPRITES % "waterfall_body")
+	_water.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_water.scale = Vector2.ONE * width * FALL_BODY / _water.texture.get_width()
+	# A água começa logo abaixo da borda do topo e termina atrás da espuma.
+	var from := top.y * 0.3
+	var to := reach - base.y * 0.45
+	_water.region_enabled = true
+	_water.region_rect.size = Vector2(_water.texture.get_width(), maxf(to - from, 0.0) / _water.scale.y)
+	_water.position.y = (from + to) / 2.0
+	fall.add_child(_water)
+	add_sprite("waterfall_top", top, fall, Vector2(0.0, top.y / 2.0))
+	add_sprite("waterfall_base", base, fall, Vector2(0.0, reach - base.y / 2.0))
+	return fall
+
+
+## Tamanho de uma peça da cachoeira na largura pedida, sem mudar a proporção.
+func _fall_piece(file: String, width: float) -> Vector2:
+	var drawing := MechanicFrames.drawing_size(file)
+	return drawing * width / drawing.x
 
 
 func _make_streaks(area: Vector2, centered: bool) -> CPUParticles2D:
@@ -59,6 +97,8 @@ func is_blowing() -> bool:
 
 
 func _step(delta: float, ball: Ball) -> void:
+	if _water:
+		_water.region_rect.position.y = -fposmod(time * FALL_PACE / _water.scale.y, _water.texture.get_height())
 	var push := direction
 	if info.kind == "breeze":
 		push = Vector2.RIGHT if fmod(time, 2.0 * info.turn) < info.turn else Vector2.LEFT

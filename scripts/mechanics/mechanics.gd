@@ -145,7 +145,7 @@ const ALL := {
 	"monkey": {name = "Macaco", world = "jungle", script = "captor", kind = "monkey", sprite = "monkey",
 		size = Vector2(150, 163), hold = 0.35, range = 300.0, speed = 250.0, vertical = false, angle = 60.0, mover = true},
 	"waterfall": {name = "Cachoeira", world = "jungle", script = "wind", kind = "waterfall", flow_sprite = "waterfall",
-		flow_alpha = 0.8, falls = true, size = Vector2(150, 40), width = 160.0, force = 2600.0, range = 500.0, angle = 270.0,
+		flow_alpha = 0.8, size = Vector2(150, 40), width = 160.0, force = 2600.0, range = 500.0, angle = 270.0,
 		color = Color(0.85, 0.95, 1.0, 0.8)},
 	"macaw": {name = "Arara brava", world = "jungle", script = "patrol", kind = "patrol", sprite = "macaw",
 		size = Vector2(140, 120), faces = true, range = 250.0, speed = 250.0, vertical = true,
