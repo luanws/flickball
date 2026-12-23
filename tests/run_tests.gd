@@ -873,6 +873,16 @@ func test_mechanic_keeper() -> void:
 	_check(level.ball.linear_velocity.x < -300.0, "e defende")
 
 
+func test_mechanic_barrier() -> void:
+	var level := await _open_mechanic("barrier", Vector2(100, 210))
+	var barrier: Node2D = level.get_node("Barrier")._body
+	var top := 0.0
+	for i in 200:
+		await get_tree().physics_frame
+		top = minf(top, barrier.position.y)
+	_check(top < -120.0, "a barreira pula")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
