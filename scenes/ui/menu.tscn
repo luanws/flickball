@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/settings.png" id="7_settings"]
 [ext_resource type="Texture2D" path="res://assets/ui/sound_on.png" id="8_sound_on"]
 [ext_resource type="Texture2D" path="res://assets/ui/info.png" id="9_info"]
+[ext_resource type="Texture2D" path="res://assets/ui/fullscreen_on.png" id="n_fullscreen"]
 [ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/beach.webp" id="n_beach"]
 [ext_resource type="Texture2D" path="res://assets/ui/panel.png" id="n_panel"]
 [ext_resource type="Script" path="res://scripts/ui/back_action.gd" id="n_back_action"]
@@ -210,7 +211,7 @@ layout_mode = 1
 anchors_preset = -1
 anchor_right = 1
 anchor_bottom = 1
-offset_top = -230.505
+offset_top = -341.055
 offset_bottom = -118.425
 grow_horizontal = 2
 grow_vertical = 2
@@ -226,9 +227,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -52.05
-offset_top = -111.075
+offset_top = -166.35
 offset_right = 52.05
-offset_bottom = 111.075
+offset_bottom = 166.35
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -242,9 +243,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -37.5
-offset_top = 23.7
+offset_top = 78.95
 offset_right = 37.5
-offset_bottom = 98.7
+offset_bottom = 153.95
 grow_horizontal = 2
 grow_vertical = 2
 texture_normal = ExtResource("8_sound_on")
@@ -261,9 +262,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -37.5
-offset_top = -86.85
+offset_top = -31.6
 offset_right = 37.5
-offset_bottom = -11.85
+offset_bottom = 43.4
 grow_horizontal = 2
 grow_vertical = 2
 texture_normal = ExtResource("9_info")
@@ -271,6 +272,26 @@ ignore_texture_size = true
 stretch_mode = 0
 script = ExtResource("6_tint_button")
 tint = Color(0.2719, 0.5699, 0.9151, 1)
+
+[node name="FullscreenButton" type="TextureButton" parent="Settings/OptionsMask/Options"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -37.5
+offset_top = -142.15
+offset_right = 37.5
+offset_bottom = -67.15
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("n_fullscreen")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("6_tint_button")
+tint = Color(0.95, 0.62, 0.18, 1)
 
 [node name="InfoPanel" type="Control" parent="."]
 unique_name_in_owner = true
@@ -401,6 +422,7 @@ script = ExtResource("n_back_action")
 [connection signal="pressed" from="PlayButton" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="Settings/OptionsMask/Options/SoundButton" to="." method="_on_sound_pressed"]
 [connection signal="pressed" from="Settings/OptionsMask/Options/InfoButton" to="." method="_on_info_pressed"]
+[connection signal="pressed" from="Settings/OptionsMask/Options/FullscreenButton" to="." method="_on_fullscreen_pressed"]
 [connection signal="pressed" from="InfoPanel/Panel/CloseButton" to="." method="_on_close_info_pressed"]
 [connection signal="requested" from="BackAction" to="." method="_on_back_requested"]
 [connection signal="pressed" from="EditorButton" to="." method="_on_editor_pressed"]

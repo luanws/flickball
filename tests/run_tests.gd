@@ -67,6 +67,15 @@ func test_menu_sound_toggle() -> void:
 	_check(Progress.sound_enabled and not AudioServer.is_bus_mute(0), "o botão religa o som")
 
 
+func test_menu_fullscreen_button() -> void:
+	await _open(MENU)
+	await _seconds(0.6)
+	var button: TintButton = _scene().get_node("%FullscreenButton")
+	_check(button.pressed.is_connected(_scene()._on_fullscreen_pressed), "o botão está ligado à tela cheia")
+	await _click_control("Settings/OptionsMask/Options/FullscreenButton")
+	_check(_scene().scene_file_path == MENU and button.texture_normal != null, "o botão mantém o menu aberto")
+
+
 func test_info_panel() -> void:
 	await _open(MENU)
 	await _seconds(0.6)
