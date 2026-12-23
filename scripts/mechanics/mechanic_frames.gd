@@ -11,6 +11,7 @@ const ALL := {
 	"mole": {fill = Vector2(0.831, 0.989), fps = 6.0},
 	"wave": {fill = Vector2(0.941, 0.988), fps = 6.0},
 	"crab": {fill = Vector2(0.953, 0.974), fps = 9.0},
+	"bee": {fill = Vector2(0.918, 0.985), fps = 18.0},
 }
 
 
