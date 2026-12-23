@@ -222,6 +222,8 @@ const ALL := {
 		size = Vector2(80, 109), range = 420.0},
 	"bats": {name = "Morcegos", world = "cave", script = "bouncer", kind = "bats", sprite = "bat",
 		size = Vector2(170, 130), range = 200.0, speed = 200.0, vertical = false, mover = true},
+	"magnet": {name = "Ímã", world = "cave", script = "magnet", kind = "magnet", sprite = "magnet",
+		size = Vector2(110, 117), range = 420.0},
 	"dark_eye": {name = "Olho das trevas", world = "cave", script = "patrol", kind = "patrol", sprite = "dark_eye",
 		size = Vector2(116, 116), sway = 20.0, range = 250.0, speed = 250.0, vertical = true,
 		from_start = true, mover = true},

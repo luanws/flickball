@@ -801,7 +801,7 @@ func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
 		_check(count == 0 or count >= 4, "%s tem ao menos quatro mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 98, "são 97 mecânicas e o botão")
+	_check(Mechanics.ALL.size() == 99, "são 98 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -1732,6 +1732,25 @@ func test_mechanic_bats() -> void:
 	var bats: Mechanic = level.get_node("Bats")
 	await _shoot(level, bats._area.global_position + Vector2(-150, 0), Vector2(1000, 0), 0.2)
 	_check(level.ball.linear_velocity.y < -300.0, "os morcegos desviam a bola: %s" % level.ball.linear_velocity)
+
+
+func test_mechanic_magnet() -> void:
+	var level := await _open_mechanic("magnet", Vector2(0, -150))
+	await _shoot(level, Vector2(200, 100), Vector2.ZERO, 0.3)
+	_check(level.ball.linear_velocity.x == 0.0, "sem o dedo, o ímã não puxa")
+	_mouse_button(Vector2(400, 300), true)
+	await _seconds(1.5)
+	_check(level.ball.position.distance_to(Vector2(0, -150)) < 80.0, "segurar o dedo puxa a bola e a mantém no ímã")
+	_press_escape()
+	await _seconds(0.6)
+	_press_escape()
+	await _seconds(0.6)
+	_check(level.ball.position.y > 0.0, "a pausa conta como soltar o dedo")
+	await _shoot(level, Vector2(700, -200), Vector2.ZERO, 0.0)
+	_mouse_button(Vector2(400, 300), true)
+	await _seconds(0.3)
+	_check(level.ball.linear_velocity.x == 0.0, "longe dele, o dedo não faz nada")
+	_mouse_button(Vector2(400, 300), false)
 
 
 func test_mechanic_geyser() -> void:
