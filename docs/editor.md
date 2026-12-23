@@ -2,7 +2,12 @@
 
 [Voltar ao README](../README.md)
 
-Abra pelo menu do jogo. Escolha uma ferramenta no painel e clique na fase, ou arraste para pintar terreno. No cartão "Fase" ficam o nome, o cenário, o piso, a largura e o número de tentativas. O piso acompanha o cenário, a menos que você escolha outro. Selecione uma serra ou um espeto para mudar o percurso, a velocidade e a direção.
+Abra pelo menu do jogo. Escolha uma ferramenta no painel e clique na fase, ou arraste para pintar terreno. No cartão "Fase" ficam o nome, o cenário, o piso, a largura e o número de tentativas. O piso acompanha o cenário, a menos que você escolha outro. Selecione um objeto para mudar as opções dele, como percurso, velocidade e direção.
+
+O cartão "Mecânicas" mostra as do cenário da fase, e a lista ao lado do título troca de mundo. Qualquer mecânica funciona em qualquer cenário. Duas opções merecem explicação:
+
+- **Ângulo:** para onde a mecânica empurra ou arremessa. 0 é para a direita e 90 é para cima.
+- **Ligação:** o botão abre os portões e as pontes levadiças com o mesmo número. Lápides e buracos de minhoca com o mesmo número formam um par.
 
 | Ação | Atalho |
 | --- | --- |
