@@ -1252,6 +1252,11 @@ func test_mechanic_monkey() -> void:
 	_check(level.ball.holder == monkey, "o macaco pega a bola")
 	await _until(func() -> bool: return level.ball.holder == null, 2.0)
 	_check(level.ball.linear_velocity.y < -200.0, "e a joga de volta: %s" % level.ball.linear_velocity)
+	level = await _open_mechanic("monkey", Vector2(100, -100), {"range": 200, "speed": 1000})
+	monkey = level.get_node("Monkey")
+	var start: float = monkey._area.position.x
+	await _seconds(0.5)
+	_check(absf(monkey._area.position.x - start) < 100.0, "balança devagar mesmo com arremesso forte")
 
 
 func test_mechanic_waterfall() -> void:

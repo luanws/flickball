@@ -5,6 +5,8 @@ extends Mechanic
 ## Quem passa mais rápido que isto escapa da mão de zumbi.
 const ZOMBIE_SPEED := 650.0
 const SUCTION := 4200.0
+## Velocidade do balanço do macaco. A opção de velocidade dele é só a do arremesso.
+const MONKEY_PACE := 110.0
 ## Onde o cipó do macaco continua no quadro, em pixels a partir do centro dele.
 const VINE_JOINT := Vector2(47.0, -163.0)
 
@@ -56,7 +58,7 @@ func _step(delta: float, ball: Ball) -> void:
 	if info.kind == "whirl":
 		_sprite.rotation += delta * (12.0 if _held else 3.0)
 	if info.kind == "monkey" and _held == null:
-		var offset := axis * sway() * reach / 2.0
+		var offset := axis * sway(MONKEY_PACE) * reach / 2.0
 		_area.position = offset
 		_sprite.position = offset
 	if _held:
