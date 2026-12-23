@@ -22,7 +22,7 @@
 
 1. Acrescente a entrada em `Mechanics.ALL`, com nome, mundo, tamanho, script, `kind` e as opções que ela usa.
 2. Trate o `kind` novo no script da família ou crie um que estenda `Mechanic`, com `_build` (desenhos e colisões) e `_step` (cada passo da física).
-3. Ponha a imagem em `assets/sprites/mechanics`.
+3. Ponha a imagem em `assets/sprites/mechanics`. Para animar, use uma tira de quatro quadros lado a lado e registre-a em `scripts/mechanics/mechanic_frames.gd`.
 
 O editor, o formato das fases e os ícones usam a tabela, então não precisam de mudança. Para segurar, soltar ou transportar a bola, use `hold`, `release`, `stick` e `teleport` de `Ball`.
 
