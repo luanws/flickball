@@ -80,6 +80,8 @@ func _pose(ball: Ball) -> void:
 		"elephant":
 			var sucking := _held != null or (_lock <= 0.0 and touches(_suction, ball))
 			_sprite.frame = 3 if _since_throw < 0.4 else 2 if sucking else int(idle % 6 == 0)
+		"zombie":
+			_sprite.frame = (2 if _held_time < 0.1 else 3) if _held else idle % 2
 
 
 func _grab(ball: Ball) -> void:
