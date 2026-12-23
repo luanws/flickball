@@ -111,6 +111,8 @@ const ALL := {
 		size = Vector2(190, 174), hold = 0.7, speed = 1000.0, angle = 45.0},
 	"dry_branch": {name = "Galho seco", world = "autumn", script = "breakable", kind = "branch", sprite = "dry_branch",
 		size = Vector2(320, 79)},
+	"glider": {name = "Folha planadora", world = "autumn", script = "glider", kind = "glider", sprite = "glider_leaf",
+		size = Vector2(160, 99)},
 	"burr": {name = "Castanha espinhosa", world = "autumn", script = "patrol", kind = "patrol", sprite = "burr",
 		size = Vector2(112, 112), spin = 120.0, range = 250.0, speed = 250.0, vertical = true,
 		from_start = true, mover = true},
