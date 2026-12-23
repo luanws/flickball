@@ -31,7 +31,11 @@ func _build() -> void:
 				return
 			_body = add_hazard(box(Vector2(LAVA_WIDTH, 300.0)))
 			for i in range(-6, 7):
-				_sprite = add_sprite(info.sprite, Vector2(330.0, 300.0), _body, Vector2(i * 320.0, 0.0))
+				# Camadas intercaladas, com as de baixo na frente, preenchem o fundo.
+				for layer in 3:
+					var offset := Vector2(i * 320.0 + layer * 107.0, -86.0 + layer * 86.0)
+					_sprite = add_sprite(info.sprite, Vector2(321.0, 128.0), _body, offset)
+					_sprite.z_index = layer
 			_body.z_index = 1
 			_reset_lava()
 

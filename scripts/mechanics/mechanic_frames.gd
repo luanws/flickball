@@ -29,6 +29,7 @@ const ALL := {
 	"catapult": {fill = Vector2(0.762, 0.538)},
 	"bat": {fill = Vector2(0.993, 0.797), fps = 11.0},
 	"geyser": {fill = Vector2(0.992, 0.757), fps = 6.0},
+	"lava": {fill = Vector2(1.0, 0.609), fps = 4.0},
 }
 
 
