@@ -93,6 +93,9 @@ const ALL := {
 		icon = "res://assets/sprites/goal.png", size = Vector2(252, 262), grounded = true},
 	"cactus": {name = "Cacto", world = "desert", script = "captor", kind = "cactus", sprite = "cactus",
 		size = Vector2(120, 119), hold = 0.0},
+	# Cemitério
+	"ghost": {name = "Fantasma", world = "haunted", script = "toggler", kind = "ghost", sprite = "ghost",
+		size = Vector2(160, 128), on = 1.5, off = 1.4},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
