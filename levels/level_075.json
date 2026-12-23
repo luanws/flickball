@@ -10,11 +10,11 @@
 	"objects": [
 		{"range": 250, "speed": 200, "type": "skewer", "vertical": false, "x": 200, "y": 0},
 		{"range": 350, "speed": 350, "type": "saw", "vertical": true, "x": -300, "y": -200},
-		{"range": 200, "speed": 200, "type": "skewer", "vertical": false, "x": 0, "y": -250},
 		{"type": "crate", "x": 500, "y": 250},
-		{"type": "tnt", "x": 100, "y": 238},
 		{"type": "coin_bronze", "x": 127, "y": 106},
 		{"type": "coin_silver", "x": 513, "y": -92},
-		{"type": "coin_gold", "x": -333, "y": -317}
+		{"type": "coin_gold", "x": -333, "y": -317},
+		{"type": "snow_patch", "x": 250, "y": 270},
+		{"range": 560, "type": "stalactite", "vertical": true, "x": -200, "y": -350}
 	]
 }

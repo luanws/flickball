@@ -1017,6 +1017,14 @@ func test_mechanic_snow_patch() -> void:
 	_check(is_equal_approx(level.ball.get_node("Shape").shape.radius, Ball.RADIUS), "a bola nova tem o tamanho normal")
 
 
+func test_mechanic_stalactite() -> void:
+	var level := await _open_mechanic("stalactite", Vector2(100, -300))
+	await _seconds(0.5)
+	_check(level.get_node("Stalactite")._body.position == Vector2.ZERO, "a estalactite espera")
+	await _shoot(level, Vector2(100, 240), Vector2.ZERO, 1.2)
+	_check(level.attempts == 2, "e cai em quem passa embaixo")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
