@@ -6,6 +6,8 @@ const PANEL_TIME := 0.5
 ## Espera antes do painel final, para dar tempo de ver o gol ou a última bola.
 const WIN_DELAY := 0.9
 const LOSE_DELAY := 0.4
+## Opacidade do botão de reiniciar a bola quando não há chute para desistir.
+const DISABLED_ALPHA := 0.35
 
 var _panel_tween: Tween
 
@@ -13,6 +15,7 @@ var _panel_tween: Tween
 @onready var _attempts: Label = %Attempts
 @onready var _ball: TextureRect = %Ball
 @onready var _pause_button: TextureButton = %PauseButton
+@onready var _reset_button: TextureButton = %ResetButton
 @onready var _win_panel: Control = %WinPanel
 @onready var _stars: StarRow = %Stars
 @onready var _lose_panel: Control = %LosePanel
@@ -25,6 +28,17 @@ func _ready() -> void:
 	_level.attempts_changed.connect(_on_attempts_changed)
 	_level.won.connect(_finish.bind(_win_panel, WIN_DELAY))
 	_level.lost.connect(_finish.bind(_lose_panel, LOSE_DELAY))
+
+
+func _process(_delta: float) -> void:
+	_reset_button.disabled = not _can_reset_ball()
+	_reset_button.modulate.a = DISABLED_ALPHA if _reset_button.disabled else 1.0
+
+
+## Só há o que reiniciar com a bola em jogo.
+func _can_reset_ball() -> bool:
+	return not get_tree().paused and not _level.finished \
+			and is_instance_valid(_level.ball) and _level.ball.kicked
 
 
 func _on_attempts_changed(attempts: int) -> void:
@@ -47,6 +61,12 @@ func _open(panel: Control) -> void:
 	_panel_tween = create_tween()
 	_panel_tween.tween_property(panel, "position:y", final_y, PANEL_TIME) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## Desiste do chute: gasta uma tentativa e a bola volta ao início.
+func _on_reset_pressed() -> void:
+	if _can_reset_ball():
+		_level.ball.die()
 
 
 func _on_pause_pressed() -> void:

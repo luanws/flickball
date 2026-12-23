@@ -47,7 +47,7 @@ Da praia ao espaço, são 20 cenários ao longo das fases.
 ## Como jogar
 
 1. **Puxe** a bola para o lado oposto ao do chute. Quanto maior o puxão, mais forte ela vai.
-2. **Solte** para chutar. Se saiu errado, clique em qualquer lugar para desistir do chute.
+2. **Solte** para chutar. Se saiu errado, use o botão de reiniciar, ao lado da pausa, para desistir do chute.
 3. **Faça o gol** em até três tentativas. Bater em um perigo, sair do campo ou desistir gasta uma.
 
 ## Crie suas fases

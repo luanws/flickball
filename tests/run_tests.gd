@@ -408,8 +408,9 @@ func test_lose_after_three_deaths() -> void:
 	for expected in [2, 1, 0]:
 		await _kick(level, 80.0, 0.3)
 		await _seconds(0.2)
-		# Clicar com a bola em jogo desiste do chute.
 		await _click(Vector2(960, 500))
+		_check(level.attempts == expected + 1, "tocar na tela não reinicia a bola")
+		await _click_control("Hud/TopBar/ResetButton")
 		_check(level.attempts == expected, "restam %d tentativas" % expected)
 		_check(level.get_node("%s/%%Attempts" % "Hud").text == str(expected), "a barra mostra %d" % expected)
 		await _seconds(1.0)
@@ -598,7 +599,7 @@ func test_camera_follows_and_returns() -> void:
 	await _kick(level, 30.0, 1.0)
 	await _seconds(1.0)
 	_check(absf(camera.position.x - level.ball.position.x) < 20.0, "a câmera segue a bola")
-	await _click(Vector2(960, 500))
+	await _click_control("Hud/TopBar/ResetButton")
 	await _seconds(1.5)
 	_check(absf(camera.position.x - start_x) < 1.0, "a câmera volta para a bola nova")
 
@@ -1014,8 +1015,8 @@ func test_mechanic_hourglass() -> void:
 	await _seconds(0.1)
 	_check(Engine.time_scale == 1.0 and level.ball.linear_velocity.y < -900.0 and absf(level.ball.linear_velocity.x) < 50.0,
 			"o segundo chute troca a direção e solta o tempo")
-	await _click(Vector2(100, 100))
-	_check(level.attempts == 2, "depois dele, o toque desiste do chute")
+	await _click_control("Hud/TopBar/ResetButton")
+	_check(level.attempts == 2, "depois dele, o botão desiste do chute")
 	await _seconds(0.8)
 	await _shoot(level, Vector2(-250, -100), Vector2(1000, -100), 4.6)
 	_check(Engine.time_scale == 1.0 and not level.ball.can_rekick, "sem o chute, o tempo volta sozinho")
@@ -1328,7 +1329,8 @@ func test_mechanic_spring() -> void:
 	await _shoot(level, Vector2(500, 0), Vector2(0, 100), 0.6)
 	_check(level.ball.linear_velocity.y < -500.0, "a mola lança a bola para cima")
 	_drag(spring._body.global_position, Vector2(0, 255))
-	_check(spring._body.position.x == 500.0 and level.attempts == 2, "depois do chute ela não se move mais")
+	_check(spring._body.position.x == 500.0 and level.attempts == 3, "depois do chute ela não se move mais")
+	await _click_control("Hud/TopBar/ResetButton")
 	await _seconds(0.8)
 	_check(spring._body.position.x == 500.0, "a bola nova encontra a mola onde ela ficou")
 
@@ -1359,11 +1361,21 @@ func test_mechanic_cannon() -> void:
 	_check(level.ball.holder == cannon, "e não dispara sozinho")
 	var aim := Vector2.from_angle(cannon._barrel.global_rotation)
 	await _click(Vector2(400, 300))
-	_check(level.attempts == 3 and level.ball.holder == null, "o toque dispara em vez de desistir")
+	_check(level.attempts == 3 and level.ball.holder == null, "o toque dispara o canhão")
 	_check(level.ball.linear_velocity.normalized().dot(aim) > 0.99, "a bola sai na direção do cano")
 	await _seconds(0.1)
 	await _click(Vector2(400, 300))
-	_check(level.attempts == 2, "no ar, o toque volta a desistir do chute")
+	_check(level.attempts == 3, "no ar, o toque não faz nada")
+	await _click_control("Hud/TopBar/ResetButton")
+	_check(level.attempts == 2, "e o botão reinicia a bola")
+	await _seconds(0.8)
+	await _shoot(level, Vector2(-300, 185), Vector2(900, 0), 1.0)
+	_check(level.ball.holder == cannon, "a bola nova entra no canhão")
+	await _click_control("Hud/TopBar/ResetButton")
+	_check(level.attempts == 1, "o botão também vale com a bola no canhão")
+	await _seconds(0.8)
+	_check(level.ball.holder == null and not cannon._hint.visible, "e o canhão fica livre")
+	_check(level.get_node("Hud/TopBar/ResetButton").disabled, "antes do chute, o botão fica desligado")
 
 
 func test_mechanic_drawbridge() -> void:
