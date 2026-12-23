@@ -1293,7 +1293,8 @@ func test_planet_contact_is_quiet() -> void:
 		var last: int = Audio._next_effect
 		for i in FPS * 4:
 			await get_tree().physics_frame
-			sounds[0 if i < FPS else 1] += posmod(Audio._next_effect - last, Audio.EFFECT_PLAYERS)
+			# Nos dois primeiros segundos a bola ainda pode escapar e pousar de novo.
+			sounds[0 if i < FPS * 2 else 1] += posmod(Audio._next_effect - last, Audio.EFFECT_PLAYERS)
 			last = Audio._next_effect
 		_check(level.ball.position.distance_to(Vector2(100, 0)) < 200.0, "a bola fica presa no planeta")
 		_check(sounds[0] >= 1, "a batida no planeta faz som")
