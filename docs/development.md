@@ -26,6 +26,10 @@ godot --headless --path . --fixed-fps 120 res://tests/run_tests.tscn
 
 Para rodar só uma parte, passe trechos dos nomes no final, por exemplo `-- pause tnt`.
 
+## Publicação
+
+Cada push na `main` roda os testes, exporta a versão web e publica em https://luanws.github.io/flickball/ (`.github/workflows/pages.yml`). Se um teste falhar, a versão anterior continua no ar.
+
 ## Exportação
 
 Instale antes os templates de exportação do Godot 4.8, em Editor > Gerenciar templates de exportação. Crie também as pastas `build/web` e `build/android`, que ficam fora do git.

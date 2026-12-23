@@ -4,7 +4,8 @@
 
 <p align="center">
   <b>Puxe, mire e solte.</b><br>
-  Um jogo de chute a gol em que há serras, espetos e barris de TNT no caminho da rede.
+  Um jogo de chute a gol em que há serras, espetos e barris de TNT no caminho da rede.<br><br>
+  <a href="https://luanws.github.io/flickball/"><b>▶ Jogar no navegador</b></a>
 </p>
 
 <p align="center">
