@@ -823,6 +823,13 @@ func test_mechanic_elephant() -> void:
 	_check(level.ball.linear_velocity.y < -700.0, "e a cospe")
 
 
+func test_mechanic_stampede() -> void:
+	var level := await _open_mechanic("stampede", Vector2(100, 251))
+	await _shoot(level, Vector2(100, 250), Vector2.ZERO, 0.1)
+	await _until(func() -> bool: return level.attempts < 3, 5.0)
+	_check(level.attempts == 2, "a manada atropela a bola")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))

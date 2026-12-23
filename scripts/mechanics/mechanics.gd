@@ -61,6 +61,8 @@ const ALL := {
 	# Savana
 	"elephant": {name = "Elefante", world = "savanna", script = "captor", kind = "elephant", sprite = "elephant",
 		size = Vector2(300, 199), grounded = true, hold = 0.5, speed = 1100.0, angle = 60.0},
+	"stampede": {name = "Estouro da manada", world = "savanna", script = "mover", kind = "stampede", sprite = "buffalo",
+		size = Vector2(170, 98), grounded = true, range = 900.0, speed = 700.0, mover = true},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
