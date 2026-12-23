@@ -987,6 +987,15 @@ func test_mechanic_plant() -> void:
 	_check(level.ball.linear_velocity.x < -900.0, "e cospe para trás")
 
 
+func test_mechanic_monkey() -> void:
+	var level := await _open_mechanic("monkey", Vector2(100, -100))
+	var monkey: Mechanic = level.get_node("Monkey")
+	await _shoot(level, monkey._area.global_position, Vector2.ZERO, 0.1)
+	_check(level.ball.holder == monkey, "o macaco pega a bola")
+	await _until(func() -> bool: return level.ball.holder == null, 2.0)
+	_check(level.ball.linear_velocity.y < -200.0, "e a joga de volta: %s" % level.ball.linear_velocity)
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))

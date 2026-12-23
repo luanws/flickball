@@ -103,6 +103,8 @@ const ALL := {
 	# Selva
 	"plant": {name = "Planta carnívora", world = "jungle", script = "captor", kind = "plant", sprite = "plant",
 		size = Vector2(170, 188), grounded = true, hold = 0.5},
+	"monkey": {name = "Macaco", world = "jungle", script = "captor", kind = "monkey", sprite = "monkey",
+		size = Vector2(150, 163), hold = 0.35, range = 300.0, speed = 250.0, vertical = false, angle = 60.0, mover = true},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
