@@ -86,6 +86,8 @@ func _pose(ball: Ball) -> void:
 				_sprite.frame = 1 if _held_time < 0.08 else 2 + chewing
 			else:
 				_sprite.frame = 1 if _since_throw < 0.1 or idle % 7 == 0 else 0
+		"monkey":
+			_sprite.frame = 2 if _held else 3 if _since_throw < 0.35 else idle % 2
 		"zombie":
 			_sprite.frame = (2 if _held_time < 0.1 else 3) if _held else idle % 2
 
