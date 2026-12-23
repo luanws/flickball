@@ -3,11 +3,12 @@ extends Mechanic
 ## moinho, girafa e a manada, que atropela.
 
 const HOP_TIME := 0.7
-const RUN_PAUSE := 1.4
+const RUN_PAUSE := 0.7
 
 var _body: Node2D
 var _sprite: Sprite2D
 var _players: Array[Sprite2D] = []
+var _herd: Array[Sprite2D] = []
 var _going := false
 var _wait := 0.0
 
@@ -41,6 +42,7 @@ func _build() -> void:
 			(_body as Hazard).body_entered.connect(func(_ball: Node2D) -> void: use())
 			for i in 3:
 				_sprite = add_sprite(info.sprite, Vector2(150.0, size.y), _body, Vector2((i - 1) * 120.0, -size.y * 0.08))
+				_herd.append(_sprite)
 		"elevator":
 			# Só o piso é sólido. A grade fica atrás da bola.
 			_body = add_solid(box(Vector2(size.x, 40.0)), true)
@@ -75,13 +77,20 @@ func _step(delta: float, _ball: Ball) -> void:
 			# Come embaixo e sorri no alto, piscando de vez em quando.
 			_sprite.frame = 1 if fmod(time, 2.3) < 0.15 else 2 if _body.rotation > 0.1 else 3 if _body.rotation < -0.55 else 0
 		"stampede":
+			# Corre até a ponta do percurso, descansa, vira e volta, sempre à vista.
 			var run_time := reach / speed
-			var beat := fmod(time, run_time + RUN_PAUSE) - RUN_PAUSE
+			var lap := fmod(time, (run_time + RUN_PAUSE) * 2.0)
+			var returning := lap >= run_time + RUN_PAUSE
+			var beat := fmod(lap, run_time + RUN_PAUSE) - RUN_PAUSE
 			var running := beat >= 0.0
-			_body.visible = running
-			(_body as Area2D).monitoring = running
-			_body.position.x = reach / 2.0 - maxf(beat, 0.0) * speed
-			_body.position.y = size.y * 0.08 - absf(sin(time * 16.0)) * 10.0
+			var side := -1.0 if returning else 1.0
+			_body.position.x = side * (reach / 2.0 - maxf(beat, 0.0) * speed)
+			_body.position.y = size.y * 0.08 - (absf(sin(time * 16.0)) * 10.0 if running else 0.0)
+			for buffalo in _herd:
+				buffalo.flip_h = returning
+				if not running:
+					# O quadro com mais patas no chão.
+					buffalo.frame = 3
 		"cart":
 			_wait = maxf(_wait - delta, 0.0)
 			var target := reach if _going else 0.0

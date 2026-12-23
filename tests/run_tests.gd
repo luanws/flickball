@@ -997,6 +997,24 @@ func test_mechanic_stampede() -> void:
 	_check(level.attempts == 2, "a manada atropela a bola")
 
 
+func test_mechanic_stampede_never_vanishes() -> void:
+	var level := await _open_mechanic("stampede", Vector2(100, 251))
+	var herd: Node2D = level.get_node("Stampede")._body
+	var last := herd.position.x
+	var biggest_step := 0.0
+	var always_visible := true
+	var ends := [last, last]
+	for i in 540:
+		await get_tree().physics_frame
+		biggest_step = maxf(biggest_step, absf(herd.position.x - last))
+		last = herd.position.x
+		always_visible = always_visible and herd.visible
+		ends = [minf(ends[0], last), maxf(ends[1], last)]
+	_check(always_visible, "a manada fica sempre à vista")
+	_check(biggest_step < 40.0, "e não salta de um lado para o outro: %s" % biggest_step)
+	_check(ends[0] < -400.0 and ends[1] > 400.0, "e percorre o caminho todo: %s" % [ends])
+
+
 func test_mechanic_giraffe() -> void:
 	var level := await _open_mechanic("giraffe", Vector2(100, 140))
 	var neck: Node2D = level.get_node("Giraffe")._body
