@@ -75,6 +75,8 @@ const ALL := {
 	"mine_cart": {name = "Carrinho de mina", world = "canyon", script = "carrier", kind = "mine_cart", sprite = "mine_cart",
 		size = Vector2(150, 102), grounded = true, range = 600.0, speed = 600.0, angle = 50.0, toss = 900.0,
 		from_start = true},
+	"detonator": {name = "Dinamite", world = "canyon", script = "detonator", kind = "detonator", sprite = "dynamite",
+		size = Vector2(92, 114), grounded = true, range = 300.0, speed = 1400.0, link = 1},
 	"vulture": {name = "Urubu", world = "canyon", script = "patrol", kind = "patrol", sprite = "vulture",
 		size = Vector2(142, 120), faces = true, range = 250.0, speed = 250.0, vertical = true,
 		from_start = true, mover = true},
