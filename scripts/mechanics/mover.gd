@@ -30,13 +30,14 @@ func _build() -> void:
 			add_shape(_body as CollisionObject2D, box(Vector2(34.0, size.y * 0.96)))
 			_sprite = add_sprite(info.sprite, size, _body)
 		"giraffe":
-			var torso := add_sprite("giraffe_body", Vector2(200.0, 210.0), self, Vector2(-20.0, size.y / 2.0 - 105.0))
-			torso.flip_h = true
-			_body = add_solid(box(Vector2(270.0, 44.0)), true, Vector2(50.0, size.y / 2.0 - 170.0))
+			_body = add_solid(box(Vector2(270.0, 44.0)), true, Vector2(42.0, size.y / 2.0 - 188.0))
 			_body.get_child(0).position.x = 125.0
 			_sprite = add_sprite(info.sprite, Vector2(300.0, 78.0), _body, Vector2(130.0, 0.0))
 			_sprite.flip_h = true
 			_body.rotation = deg_to_rad(20.0)
+			# O tronco fica na frente e esconde a base do pescoço.
+			var torso := add_sprite("giraffe_body", Vector2(200.0, 210.0), self, Vector2(-20.0, size.y / 2.0 - 105.0))
+			torso.flip_h = true
 		"stampede":
 			_body = add_hazard(box(Vector2(330.0, size.y * 0.75)), Vector2(0.0, size.y * 0.08))
 			(_body as Hazard).body_entered.connect(func(_ball: Node2D) -> void: use())
