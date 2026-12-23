@@ -10,6 +10,8 @@ const ALL := {
 	# Montanhas
 	"loose_rock": {name = "Pedra solta", world = "mountains", script = "physical", kind = "rock", sprite = "loose_rock",
 		size = Vector2(116, 116), grounded = true},
+	"seesaw": {name = "Gangorra", world = "mountains", script = "physical", kind = "seesaw", sprite = "seesaw_plank",
+		base_sprite = "seesaw_base", size = Vector2(360, 100), grounded = true},
 }
 
 
