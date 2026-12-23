@@ -16,6 +16,8 @@ var _entry := Vector2.ZERO
 ## Lado do tronco por onde a bola sai: 1 é a ponta para onde ele aponta.
 var _exit_side := 1.0
 var _spent := false
+## Tempo desde que soltou a bola, para o gesto do arremesso.
+var _since_throw := INF
 
 
 func _build() -> void:
@@ -46,6 +48,8 @@ func _on_new_ball() -> void:
 
 
 func _step(delta: float, ball: Ball) -> void:
+	_since_throw += delta
+	_pose(ball)
 	if info.kind == "whirl":
 		_sprite.rotation += delta * (12.0 if _held else 3.0)
 	if info.kind == "monkey" and _held == null:
@@ -67,6 +71,15 @@ func _step(delta: float, ball: Ball) -> void:
 	if info.kind == "zombie" and ball.linear_velocity.length() > ZOMBIE_SPEED:
 		return
 	_grab(ball)
+
+
+## Quadro de cada momento: esperando, segurando a bola e arremessando.
+func _pose(ball: Ball) -> void:
+	var idle := int(time * 3.0)
+	match info.kind:
+		"elephant":
+			var sucking := _held != null or (_lock <= 0.0 and touches(_suction, ball))
+			_sprite.frame = 3 if _since_throw < 0.4 else 2 if sucking else int(idle % 6 == 0)
 
 
 func _grab(ball: Ball) -> void:
@@ -105,6 +118,7 @@ func _hold() -> void:
 func _let_go() -> void:
 	var ball := _held
 	_held = null
+	_since_throw = 0.0
 	_lock = 0.7
 	ball.show()
 	var velocity := direction * speed
