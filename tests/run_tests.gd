@@ -801,7 +801,7 @@ func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
 		_check(count == 0 or count >= 4, "%s tem ao menos quatro mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 96, "são 95 mecânicas e o botão")
+	_check(Mechanics.ALL.size() == 97, "são 96 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -1552,6 +1552,21 @@ func test_mechanic_waterfall() -> void:
 		_check(pieces.size() == 3, "a cachoeira tem topo, água e espuma")
 		_check(pieces.all(func(piece: Sprite2D) -> bool: return is_equal_approx(piece.scale.x, piece.scale.y)),
 				"com alcance %d, a cachoeira não estica" % reach)
+
+
+func test_mechanic_totem() -> void:
+	var level := await _open_mechanic("totem", Vector2(0, 0))
+	var totem: Mechanic = level.get_node("Totem")
+	await _shoot(level, Vector2(-300, 0), Vector2(1200, -150), 0.35)
+	_check(level.ball.linear_velocity.y < -500.0, "inclinada para cima, a prancha manda a bola para o alto")
+	await _click(Vector2(400, 300))
+	await _seconds(0.3)
+	_check(absf(angle_difference(totem._body.rotation, deg_to_rad(45.0))) < 0.05, "o toque gira 90 graus")
+	await _shoot(level, Vector2(-300, 0), Vector2(1200, -150), 0.35)
+	_check(level.ball.linear_velocity.y > 500.0, "e a bola passa a descer")
+	level.ball.die()
+	await _seconds(0.8)
+	_check(absf(angle_difference(totem._body.rotation, deg_to_rad(-45.0))) < 0.05, "com a bola nova, a prancha volta ao começo")
 
 
 func test_mechanic_ice() -> void:
