@@ -1136,6 +1136,14 @@ func test_mechanic_hot_rock() -> void:
 	_check(hot._broken, "e quebra no segundo")
 
 
+func test_mechanic_gravity() -> void:
+	var level := await _open_mechanic("gravity", Vector2(0, 0))
+	await _shoot(level, Vector2(0, -100), Vector2.ZERO, 0.4)
+	_check(level.ball.linear_velocity.y < 200.0, "a bola cai devagar na zona")
+	await _shoot(level, Vector2(600, -300), Vector2.ZERO, 0.4)
+	_check(level.ball.gravity_scale == 1.0 and level.ball.linear_velocity.y > 300.0, "fora dela a gravidade volta")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))

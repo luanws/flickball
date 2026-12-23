@@ -145,6 +145,9 @@ const ALL := {
 		size = Vector2(200, 65), range = 350.0, speed = 80.0, rises = true},
 	"hot_rock": {name = "Rocha quente", world = "volcano", script = "breakable", kind = "hot_rock", sprite = "hot_rock",
 		size = Vector2(110, 110)},
+	# Espaço
+	"gravity": {name = "Gravidade baixa", world = "space", script = "world", kind = "gravity", sprite = "gravity",
+		size = Vector2(80, 82), range = 600.0},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
