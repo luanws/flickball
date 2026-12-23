@@ -86,6 +86,9 @@ const ALL := {
 		size = Vector2(190, 230), grounded = true},
 	"fireflies": {name = "Vaga-lumes", world = "forest", script = "toggler", kind = "fireflies", sprite = "glow_platform",
 		size = Vector2(230, 60)},
+	# Deserto
+	"quicksand": {name = "Areia movediça", world = "desert", script = "surface", kind = "quicksand", sprite = "quicksand",
+		size = Vector2(300, 100), grounded = true},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
