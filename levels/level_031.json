@@ -10,7 +10,7 @@
 	"objects": [
 		{"type": "crate", "x": -400, "y": 250},
 		{"type": "crate", "x": -400, "y": 150},
-		{"type": "tnt", "x": -200, "y": 238},
+		{"type": "shuriken", "x": -200, "y": 150, "range": 100, "speed": 100, "vertical": true},
 		{"type": "coin_bronze", "x": 190, "y": 251},
 		{"type": "coin_silver", "x": -388, "y": 4},
 		{"type": "coin_gold", "x": 89, "y": -182},

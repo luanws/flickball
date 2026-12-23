@@ -229,6 +229,7 @@ func _refresh() -> void:
 	_ground.select(Terrain.GROUNDS.keys().find(data.ground) + 1)
 	for id: String in TERRAIN_ICONS:
 		_tool_buttons[id].icon = Terrain.icon(data.ground_id(), TERRAIN_ICONS[id])
+	_tool_buttons["crate"].icon = data.crate_texture()
 	_columns.value = data.columns
 	_attempts.value = data.attempts
 	if _shown_background != data.background:

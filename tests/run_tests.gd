@@ -311,6 +311,35 @@ func test_levels_fit_the_screen_and_share_scenery() -> void:
 	_check(seen.size() == Progress.LEVEL_COUNT / LEVELS_PER_SCENERY, "cada grupo de fases tem um cenário próprio")
 
 
+## Cada mundo só usa as próprias mecânicas. Os espetos ficam no castelo e o TNT, na mina do cânion.
+func test_levels_are_thematic() -> void:
+	var themed := {"skewer": "castle", "small_skewer": "castle", "tnt": "canyon", "saw": ""}
+	for number in range(1, Progress.LEVEL_COUNT + 1):
+		var data := LevelFiles.read(Level.data_path(number))
+		for object in data.objects:
+			var world: String = themed.get(object.type, data.background)
+			if object.type in Mechanics.ALL and object.type != "button":
+				world = Mechanics.ALL[object.type].world
+			_check(world == data.background, "%s combina com a fase %d" % [object.type, number])
+
+
+func test_crates_match_scenery() -> void:
+	var worlds := {}
+	for number in range(1, Progress.LEVEL_COUNT + 1):
+		var data := LevelFiles.read(Level.data_path(number))
+		if data.objects.any(func(object: Dictionary) -> bool: return object.type == "crate"):
+			var path := data.crate_texture().resource_path
+			_check(worlds.get(path, data.background) == data.background, "a caixa da fase %d é só do mundo dela" % number)
+			worlds[path] = data.background
+	var data := LevelData.create_empty()
+	data.background = "space"
+	data.objects.append(LevelData.new_object("crate", Vector2(200, 250)))
+	var level := await _open_custom(data)
+	_check(level.get_node("Crate/Sprite").texture.resource_path.ends_with("crates/space.webp"), "a caixa aparece com o desenho do cenário")
+	data.background = "village"
+	_check(data.crate_texture().resource_path.ends_with("crate.png"), "sem desenho próprio, vale a de madeira")
+
+
 func test_level_select_worlds() -> void:
 	Level.selected = 0
 	Progress.unlock_level(23)
@@ -507,7 +536,12 @@ func test_pause() -> void:
 
 
 func test_tnt_and_crates() -> void:
-	var level := await _open_level(3)
+	var data := LevelData.create_empty()
+	for y in [250, 150, 50, -50]:
+		data.objects.append(LevelData.new_object("crate", Vector2(-130, y)))
+	for x in [69, 383]:
+		data.objects.append(LevelData.new_object("tnt", Vector2(x, 238)))
+	var level := await _open_custom(data)
 	await _seconds(3.0)
 	var top: Node2D = level.get_node("Crate4")
 	_check(top.position.distance_to(Vector2(-130.0, -50.0)) < 15.0, "a pilha de caixas fica de pé: %s" % top.position)
@@ -645,8 +679,8 @@ func test_buy_and_use_ball() -> void:
 func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
-		_check(count in [0, 3], "%s tem três mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 61, "são 60 mecânicas e o botão")
+		_check(count in [0, 4], "%s tem quatro mecânicas, e não %d" % [scenery, count])
+	_check(Mechanics.ALL.size() == 81, "são 80 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -1251,10 +1285,41 @@ func test_mechanic_planet() -> void:
 	_check(level.ball.linear_velocity.y > 350.0, "o planeta curva a trajetória: %s" % level.ball.linear_velocity)
 
 
+func test_planet_contact_is_quiet() -> void:
+	for speed: float in [0.0, 300.0, 700.0]:
+		var level := await _open_mechanic("planet", Vector2(100, 0))
+		await _shoot(level, Vector2(100, -200), Vector2(speed, 0), 0.0)
+		var sounds := [0, 0]
+		var last: int = Audio._next_effect
+		for i in FPS * 4:
+			await get_tree().physics_frame
+			sounds[0 if i < FPS else 1] += posmod(Audio._next_effect - last, Audio.EFFECT_PLAYERS)
+			last = Audio._next_effect
+		_check(level.ball.position.distance_to(Vector2(100, 0)) < 200.0, "a bola fica presa no planeta")
+		_check(sounds[0] >= 1, "a batida no planeta faz som")
+		_check(sounds[1] == 0, "encostada no planeta, a bola não repete o som: %s a %d px/s" % [sounds, speed])
+
+
 func test_mechanic_wormhole() -> void:
 	var level := await _open_pair("wormhole", Vector2(0, 0), Vector2(500, -200))
 	await _shoot(level, Vector2(-200, 0), Vector2(1000, 0), 0.25)
 	_check(level.ball.linear_velocity.x < -900.0 and level.ball.position.x > 200.0, "o buraco de minhoca inverte a direção")
+
+
+func test_mechanic_patrols() -> void:
+	for id: String in Mechanics.ALL:
+		if Mechanics.ALL[id].script != "patrol":
+			continue
+		var level := await _open_mechanic(id, Vector2(100, 0), {range = 200.0, vertical = false})
+		var patrol: Mechanic = level.get_node(id.to_pascal_case())
+		_check(patrol.is_in_group(Mechanic.MOVERS), "o gongo consegue parar %s" % id)
+		var farthest := 0.0
+		for i in 20:
+			farthest = maxf(farthest, patrol._body.position.x)
+			await _seconds(0.1)
+		_check(farthest > 150.0, "%s faz a ronda" % id)
+		await _shoot(level, patrol._body.global_position, Vector2.ZERO, 0.2)
+		_check(level.attempts == 2, "%s mata a bola" % id)
 
 
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:

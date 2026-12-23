@@ -121,5 +121,7 @@ func _on_new_ball() -> void:
 	_near = false
 
 
-func ball_hit(_ball: Ball, _velocity: Vector2) -> void:
-	use()
+func ball_hit(ball: Ball, velocity: Vector2) -> void:
+	# Rolando presa ao planeta, a bola perde e refaz o contato sem parar. Só batida de verdade conta.
+	if (ball.linear_velocity - velocity).length() > Ball.MIN_IMPACT:
+		use()

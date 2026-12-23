@@ -10,8 +10,8 @@
 	"objects": [
 		{"type": "crate", "x": 300, "y": -50},
 		{"type": "crate", "x": 300, "y": -150},
-		{"range": 0, "speed": 200, "type": "small_skewer", "vertical": false, "x": 150, "y": -250},
-		{"type": "tnt", "x": -300, "y": 238},
+		{"range": 0, "speed": 200, "type": "skull", "vertical": false, "x": 150, "y": -250},
+		{"type": "skull", "x": -300, "y": 150, "range": 100, "speed": 100, "vertical": true},
 		{"type": "coin_bronze", "x": -545, "y": 80},
 		{"type": "coin_silver", "x": -208, "y": -229},
 		{"type": "coin_gold", "x": -602, "y": -254},
