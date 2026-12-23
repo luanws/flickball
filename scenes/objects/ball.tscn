@@ -8,6 +8,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/bounce.wav" id="bounce"]
 [ext_resource type="AudioStream" path="res://assets/audio/death.wav" id="death"]
 [ext_resource type="Script" path="res://scripts/objects/aim_preview.gd" id="aim_preview"]
+[ext_resource type="Script" path="res://scripts/objects/ball_trail.gd" id="ball_trail"]
+[ext_resource type="Shader" path="res://assets/shaders/ball_trail.gdshader" id="trail_shader"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_1"]
 friction = 0.4
@@ -16,12 +18,35 @@ friction = 0.4
 radius = 49.38
 
 [sub_resource type="Gradient" id="Gradient_3"]
-offsets = PackedFloat32Array(0, 0.526, 1)
-colors = PackedColorArray(0, 0.916, 1, 1, 0, 0.134, 1, 0.474, 0.187, 0.296, 1, 0)
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(0.35, 0.95, 1, 1, 0.1, 0.6, 1, 0.95, 0.5, 0.3, 1, 0.75, 0.9, 0.35, 1, 0)
 
 [sub_resource type="Curve" id="Curve_4"]
 _data = [Vector2(0, 1), 0.0, -0.56, 0, 0, Vector2(1, 0), -1.8, 0.0, 0, 0]
 point_count = 2
+
+[sub_resource type="ShaderMaterial" id="trail_material"]
+shader = ExtResource("trail_shader")
+
+[sub_resource type="Gradient" id="spark_glow"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.7, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="spark_texture"]
+gradient = SubResource("spark_glow")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Curve" id="spark_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.5, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="spark_colors"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.45, 0.9, 1, 0.9, 0.75, 0.4, 1, 0)
 
 [node name="Ball" type="RigidBody2D"]
 z_index = 1
@@ -39,9 +64,30 @@ kick_sound = ExtResource("2_kick")
 [node name="Trail" type="Line2D" parent="."]
 z_index = -1
 top_level = true
+material = SubResource("trail_material")
 width = 98.76
 width_curve = SubResource("Curve_4")
 gradient = SubResource("Gradient_3")
+texture_mode = 2
+joint_mode = 2
+script = ExtResource("ball_trail")
+
+[node name="Sparks" type="CPUParticles2D" parent="Trail"]
+emitting = false
+amount = 28
+lifetime = 0.55
+local_coords = false
+texture = SubResource("spark_texture")
+emission_shape = 1
+emission_sphere_radius = 34.0
+spread = 180.0
+gravity = Vector2(0, 120)
+initial_velocity_min = 15.0
+initial_velocity_max = 70.0
+scale_amount_min = 0.25
+scale_amount_max = 0.75
+scale_amount_curve = SubResource("spark_scale")
+color_ramp = SubResource("spark_colors")
 
 [node name="AimPreview" type="Node2D" parent="."]
 top_level = true

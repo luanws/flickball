@@ -10,7 +10,6 @@ const SPAWN_TIME := 0.5
 const FULL_POWER_DISTANCE := 200.0
 ## Abaixo desta fração da força máxima o chute é cancelado.
 const MIN_POWER := 0.1
-const TRAIL_TIME := 0.2
 const MAX_GROWTH := 1.5
 ## Mudança de velocidade a partir da qual a batida faz som e a que toca no volume máximo.
 const MIN_IMPACT := 120.0
@@ -33,8 +32,6 @@ var _spawned := false
 var _aiming := false
 var _dead := false
 var _pointer := Vector2.ZERO
-var _trail_times: PackedFloat64Array = []
-var _clock := 0.0
 var _last_velocity := Vector2.ZERO
 ## Batidas em mecânicas, resolvidas no passo seguinte da física: [mecânica, velocidade antes da batida].
 var _hits: Array[Array] = []
@@ -46,7 +43,7 @@ var _jump := []
 @onready var _arrow: Node2D = $Arrow
 @onready var _arrow_fill: Sprite2D = $Arrow/Fill
 @onready var _preview: Node2D = $AimPreview
-@onready var _trail: Line2D = $Trail
+@onready var _trail: BallTrail = $Trail
 
 
 func _ready() -> void:
@@ -68,7 +65,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _aiming:
 		_update_aim()
-	_update_trail(delta)
+	_trail.follow(global_position, _growth, delta)
 
 
 func _physics_process(_delta: float) -> void:
@@ -145,8 +142,7 @@ func _integrate_forces(state: PhysicsDirectBodyState2D) -> void:
 	state.linear_velocity = _jump[1]
 	_last_velocity = _jump[1]
 	_jump = []
-	_trail.clear_points()
-	_trail_times.clear()
+	_trail.clear()
 
 
 ## Cresce e pesa mais, até um limite, enquanto rola na neve.
@@ -221,12 +217,3 @@ func _on_body_entered(body: Node) -> void:
 
 func _to_world(screen_position: Vector2) -> Vector2:
 	return get_canvas_transform().affine_inverse() * screen_position
-
-
-func _update_trail(delta: float) -> void:
-	_clock += delta
-	_trail.add_point(global_position, 0)
-	_trail_times.insert(0, _clock)
-	while _clock - _trail_times[-1] > TRAIL_TIME:
-		_trail_times.remove_at(_trail_times.size() - 1)
-		_trail.remove_point(_trail.get_point_count() - 1)
