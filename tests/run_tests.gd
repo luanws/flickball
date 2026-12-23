@@ -774,6 +774,14 @@ func test_mechanic_updraft() -> void:
 	_check(level.ball.position.y < 50.0, "a corrente de ar levanta a bola")
 
 
+func test_mechanic_mine_cart() -> void:
+	var level := await _open_mechanic("mine_cart", Vector2(-200, 249))
+	await _shoot(level, Vector2(-200, 50), Vector2.ZERO, 0.8)
+	_check(level.ball.holder != null, "a bola cai no carrinho")
+	await _until(func() -> bool: return level.ball.holder == null, 3.0)
+	_check(level.ball.position.x > 350.0 and level.ball.linear_velocity.x > 300.0, "que a leva até o fim do trilho")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))

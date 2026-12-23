@@ -48,6 +48,9 @@ const ALL := {
 	"updraft": {name = "Corrente de ar", world = "canyon", script = "wind", kind = "updraft", flow_sprite = "dust_swirl",
 		flow_alpha = 0.75, size = Vector2(150, 40), grounded = true, width = 170.0, force = 2100.0,
 		range = 500.0, angle = 90.0, color = Color(1.0, 0.85, 0.6, 0.6)},
+	"mine_cart": {name = "Carrinho de mina", world = "canyon", script = "carrier", kind = "mine_cart", sprite = "mine_cart",
+		size = Vector2(150, 102), grounded = true, range = 600.0, speed = 600.0, angle = 50.0, toss = 900.0,
+		from_start = true},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
