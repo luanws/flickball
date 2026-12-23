@@ -105,14 +105,14 @@ visible = false
 
 [node name="Base" type="Sprite2D" parent="Arrow"]
 texture = ExtResource("4_arrow_empty")
-position = Vector2(56, -46.24)
-scale = Vector2(0.34, 0.34)
+position = Vector2(54.184, -49.19)
+scale = Vector2(0.5426, 0.4823)
 centered = false
 
 [node name="Fill" type="Sprite2D" parent="Arrow"]
 texture = ExtResource("5_arrow_fill")
 region_enabled = true
-region_rect = Rect2(0, 0, 512, 272)
-position = Vector2(56, -46.24)
-scale = Vector2(0.34, 0.34)
+region_rect = Rect2(0, 0, 272, 204)
+position = Vector2(54.184, -49.19)
+scale = Vector2(0.5426, 0.4823)
 centered = false
