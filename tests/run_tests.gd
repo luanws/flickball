@@ -813,6 +813,9 @@ func test_mechanic_beehive() -> void:
 	_check(level.get_node("Beehive")._bees.size() == 4, "a colmeia atingida solta abelhas")
 	await _until(func() -> bool: return level.attempts < 3, 6.0)
 	_check(level.attempts == 2, "e elas matam a bola")
+	await _shoot(level, Vector2(-100, -100), Vector2(700, -100), 0.4)
+	await _until(func() -> bool: return level.attempts < 2, 6.0)
+	_check(level.attempts == 1, "a colmeia continua funcionando com a bola seguinte")
 
 
 func test_mechanic_clothesline() -> void:

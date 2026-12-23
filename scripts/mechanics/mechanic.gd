@@ -54,8 +54,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	time += delta
 	for sprite in _loops:
-		if is_instance_valid(sprite):
-			sprite.frame = int(time * _loops[sprite]) % sprite.hframes
+		sprite.frame = int(time * _loops[sprite]) % sprite.hframes
 	_lock = maxf(_lock - delta, 0.0)
 	var ball := current_ball()
 	if ball != _seen_ball:
@@ -118,6 +117,8 @@ func add_sprite(file: String, area: Vector2, parent: Node = self, at := Vector2.
 		sprite.scale = area / MechanicFrames.drawing_size(file)
 		if frames.has("fps"):
 			_loops[sprite] = frames.fps
+			# Percorrer o dicionário com um sprite já liberado trava o jogo em um loop infinito.
+			sprite.tree_exiting.connect(func() -> void: _loops.erase(sprite))
 	sprite.position = at
 	parent.add_child(sprite)
 	return sprite
