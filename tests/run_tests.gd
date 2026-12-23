@@ -149,6 +149,27 @@ func test_editor_changes_scenery() -> void:
 	_check(_scene().data.background == LevelData.BACKGROUNDS.keys()[-2], "desfazer volta o cenário anterior")
 
 
+func test_editor_changes_ground() -> void:
+	await _open(EDITOR)
+	var option: OptionButton = _scene().get_node("%GroundOption")
+	var terrain: Terrain = _scene().get_node("Canvas/Terrain")
+	var shown := func() -> Texture2D: return terrain.tile_set.get_source(0).texture
+	_check(option.item_count == Terrain.GROUNDS.size() + 1, "o editor oferece todos os pisos")
+	for scenery: String in LevelData.BACKGROUNDS:
+		_scene()._edit_field(func() -> void: _scene().data.background = scenery)
+		_check(_scene().data.ground_id() in Terrain.GROUNDS and shown.call() == Terrain.texture_of(_scene().data.ground_id()),
+				"%s tem piso próprio" % scenery)
+	for index in range(1, option.item_count):
+		option.select(index)
+		option.item_selected.emit(index)
+		_check(shown.call() == Terrain.texture_of(Terrain.GROUNDS.keys()[index - 1]), "mostra o piso %s" % option.get_item_text(index))
+	var copy := LevelData.from_json(_scene().data.to_json())
+	_check(copy.ground == Terrain.GROUNDS.keys()[-1], "a fase salva guarda o piso")
+	option.select(0)
+	option.item_selected.emit(0)
+	_check(_scene().data.ground.is_empty(), "o piso volta a seguir o cenário")
+
+
 func test_editor_selection() -> void:
 	await _open(EDITOR)
 	var editor := _scene()
@@ -217,7 +238,7 @@ func test_editor_level_fills_wide_screens() -> void:
 	await _open(CustomLevel.EDITOR_SCENE.get_base_dir() + "/custom_level.tscn")
 	var terrain: Terrain = _scene().get_node("Terrain")
 	for column: int in [-10, 9]:
-		_check(terrain.get_cell_source_id(Vector2i(column, LevelData.GROUND_ROW)) == Terrain.Tile.GRASS,
+		_check(terrain.tile_at(Vector2i(column, LevelData.GROUND_ROW)) == Terrain.Tile.SURFACE,
 				"o chão continua fora do campo na coluna %d" % column)
 
 

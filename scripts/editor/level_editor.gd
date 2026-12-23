@@ -10,14 +10,15 @@ const PAN := "pan"
 const PLACE_BALL := "ball"
 const PLACE_GOAL := "goal"
 const TERRAIN_TOOLS := {"block": Terrain.BLOCK, "ramp_up": Terrain.RAMP_UP, "ramp_down": Terrain.RAMP_DOWN}
-## Ferramentas na ordem do painel: nome, ícone e tecla.
+const TERRAIN_ICONS := {"block": Terrain.Tile.SURFACE, "ramp_up": Terrain.Tile.RAMP_UP, "ramp_down": Terrain.Tile.RAMP_DOWN}
+## Ferramentas na ordem do painel: nome, ícone e tecla. O ícone do terreno vem do piso da fase.
 const TOOLS := {
 	SELECT: ["Seleção", "res://assets/ui/cursor.png", KEY_V],
 	ERASE: ["Apagar", "res://assets/ui/eraser.png", KEY_E],
 	PAN: ["Vista", "res://assets/ui/hand.png", KEY_H],
-	"block": ["Terreno", "res://assets/tiles/GrassJoinHillLeft2.png", KEY_1],
-	"ramp_up": ["Subida", "res://assets/tiles/GrassHillLeft.png", KEY_2],
-	"ramp_down": ["Descida", "res://assets/tiles/GrassHillRight.png", KEY_3],
+	"block": ["Terreno", "", KEY_1],
+	"ramp_up": ["Subida", "", KEY_2],
+	"ramp_down": ["Descida", "", KEY_3],
 	PLACE_BALL: ["Bola", "res://assets/sprites/ball.png", KEY_B],
 	PLACE_GOAL: ["Gol", "res://assets/sprites/goal.png", KEY_G],
 	"crate": ["Caixa", "res://assets/sprites/crate.png", KEY_C],
@@ -62,6 +63,7 @@ var _listed_paths: PackedStringArray = []
 @onready var _tool_grid: Container = %ToolGrid
 @onready var _name: LineEdit = %NameEdit
 @onready var _background: OptionButton = %BackgroundOption
+@onready var _ground: OptionButton = %GroundOption
 @onready var _columns: SpinBox = %ColumnsSpin
 @onready var _attempts: SpinBox = %AttemptsSpin
 @onready var _object_card: Control = %ObjectCard
@@ -108,7 +110,8 @@ func _build_tools() -> void:
 		var button := Button.new()
 		button.name = id
 		button.text = info[0]
-		button.icon = load(info[1])
+		if info[1]:
+			button.icon = load(info[1])
 		button.tooltip_text = "%s (%s)" % [info[0], OS.get_keycode_string(info[2])]
 		button.toggle_mode = true
 		button.button_group = group
@@ -128,6 +131,9 @@ func _build_tools() -> void:
 func _setup_fields() -> void:
 	for id: String in LevelData.BACKGROUNDS:
 		_background.add_item(LevelData.BACKGROUNDS[id])
+	_ground.add_item("Do cenário")
+	for id: String in Terrain.GROUNDS:
+		_ground.add_item(Terrain.GROUNDS[id])
 	_name.max_length = LevelData.MAX_NAME_LENGTH
 	_columns.min_value = LevelData.MIN_COLUMNS
 	_columns.max_value = LevelData.MAX_COLUMNS
@@ -138,6 +144,9 @@ func _setup_fields() -> void:
 	_name.text_changed.connect(func(text: String) -> void: _edit_field(func() -> void: data.name = text))
 	_background.item_selected.connect(func(index: int) -> void:
 		_edit_field(func() -> void: data.background = LevelData.BACKGROUNDS.keys()[index]))
+	# O primeiro item deixa o piso por conta do cenário.
+	_ground.item_selected.connect(func(index: int) -> void:
+		_edit_field(func() -> void: data.ground = Terrain.GROUNDS.keys()[index - 1] if index else ""))
 	_columns.value_changed.connect(func(value: float) -> void:
 		_edit_field(func() -> void:
 			_canvas.selection = []
@@ -181,6 +190,9 @@ func _refresh() -> void:
 	if _name.text != data.name:
 		_name.text = data.name
 	_background.select(LevelData.BACKGROUNDS.keys().find(data.background))
+	_ground.select(Terrain.GROUNDS.keys().find(data.ground) + 1)
+	for id: String in TERRAIN_ICONS:
+		_tool_buttons[id].icon = Terrain.icon(data.ground_id(), TERRAIN_ICONS[id])
 	_columns.value = data.columns
 	_attempts.value = data.attempts
 	var moving := _moving_objects()

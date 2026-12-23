@@ -15,7 +15,7 @@
 ## O jogo
 
 - ⚽ **100 fases**, cada uma inteira na tela
-- 🌄 **Cenário e música novos** a cada cinco fases
+- 🌄 **Cenário e música novos** a cada cinco fases, com pisos que combinam
 - ⭐ **Três estrelas por fase:** faça o gol, acerte de primeira e pegue todas as moedas
 - 🛒 **Loja** para trocar suas moedas por bolas novas
 - 🛠️ **Editor** para criar as suas próprias fases
@@ -55,7 +55,7 @@ Da praia ao espaço, são 20 cenários ao longo das fases.
   <img src="docs/images/editor.webp" alt="Editor de fases" width="800">
 </p>
 
-Pinte o terreno, espalhe obstáculos, escolha um dos 24 cenários e teste na hora com F5. Os atalhos estão no [guia do editor](docs/editor.md).
+Pinte o terreno, espalhe obstáculos, escolha entre 24 cenários e 20 pisos e teste na hora com F5. Os atalhos estão no [guia do editor](docs/editor.md).
 
 ## Mais telas
 
@@ -82,4 +82,4 @@ Testes, exportação para web e Android e organização do código estão no [gu
 - Versão em Godot do [football-game](https://github.com/luanws/football-game), feito originalmente em Unity.
 - Músicas do menu: "Cute" e "Ukulele", por [Bensound](https://www.bensound.com).
 - Músicas das fases: sintetizadas por código para este jogo.
-- Parte das imagens, como a maioria dos cenários, foi gerada com o Codex.
+- Parte das imagens, como a maioria dos cenários e dos pisos, foi gerada com o Codex.

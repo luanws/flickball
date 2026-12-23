@@ -44,6 +44,14 @@ const BACKGROUNDS := {
 	"volcano": "Vulcão",
 	"space": "Espaço",
 }
+## Piso dos cenários que não têm um com o próprio nome.
+const SCENERY_GROUNDS := {
+	"mountains": "grass",
+	"meadow": "grass",
+	"grove": "forest",
+	"village": "grass",
+	"sunset": "grass",
+}
 ## Objetos que podem ser colocados. Os que têm `range` se movem: percurso em pixels,
 ## velocidade em pixels por segundo e direção.
 const OBJECTS := {
@@ -62,6 +70,8 @@ const OBJECTS := {
 
 var name := "Minha fase"
 var background := "meadow"
+## Vazio para usar o piso que combina com o cenário.
+var ground := ""
 var columns := MIN_COLUMNS
 var attempts := 3
 var ball := Vector2(-650.0, 250.0)
@@ -94,6 +104,8 @@ static func from_json(text: String) -> LevelData:
 	data.name = str(source.get("name", data.name)).left(MAX_NAME_LENGTH)
 	if source.get("background") in BACKGROUNDS:
 		data.background = source.background
+	if source.get("ground") in Terrain.GROUNDS:
+		data.ground = source.ground
 	if _is_number(source.get("columns")):
 		data.columns = clampi(int(source.columns), MIN_COLUMNS, MAX_COLUMNS)
 	if _is_number(source.get("attempts")):
@@ -125,7 +137,7 @@ func to_json() -> String:
 		cells.append([cell.x, cell.y, terrain[cell]])
 	cells.sort()
 	return JSON.stringify({
-		version = VERSION, name = name, background = background, columns = columns, attempts = attempts,
+		version = VERSION, name = name, background = background, ground = ground, columns = columns, attempts = attempts,
 		ball = [ball.x, ball.y], goal = [goal.x, goal.y], terrain = cells, objects = objects,
 	})
 
@@ -195,6 +207,10 @@ static func cell_at(point: Vector2) -> Vector2i:
 
 func background_texture() -> Texture2D:
 	return load("res://assets/sprites/backgrounds/%s.webp" % background)
+
+
+func ground_id() -> String:
+	return ground if ground else SCENERY_GROUNDS.get(background, background)
 
 
 func instantiate_object(object: Dictionary) -> Node2D:

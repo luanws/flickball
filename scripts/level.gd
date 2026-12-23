@@ -118,7 +118,7 @@ func _build(data: LevelData) -> void:
 	Audio.play_scenery_music(data.background)
 	backdrop.parallax = 0.7 if follow_ball else 0.0
 	var terrain: Terrain = $Terrain
-	terrain.show_cells(_with_edges(data))
+	terrain.show_cells(_with_edges(data), data.ground_id())
 	$BallSpawn.position = data.ball
 	$Goal.position = data.goal
 	for object in data.objects:

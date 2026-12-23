@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dsoxhhdq234gu"
-path="res://.godot/imported/GrassJoinHillLeft2.png-9f94cdf0ef289c9ef6abfa6e3de4ce7d.ctex"
+uid="uid://nmutdjt30y1e"
+path="res://.godot/imported/savanna.webp-f7bed0271e7374e9127daa6a251a550d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tiles/GrassJoinHillLeft2.png"
-dest_files=["res://.godot/imported/GrassJoinHillLeft2.png-9f94cdf0ef289c9ef6abfa6e3de4ce7d.ctex"]
+source_file="res://assets/tiles/savanna.webp"
+dest_files=["res://.godot/imported/savanna.webp-f7bed0271e7374e9127daa6a251a550d.ctex"]
 
 [params]
 

@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://scripts/editor/editor_canvas.gd" id="2_editor_canvas"]
 [ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/meadow.webp" id="3_meadow"]
 [ext_resource type="Script" path="res://scripts/backdrop.gd" id="4_backdrop"]
-[ext_resource type="Resource" path="res://assets/tiles/grass_tileset.tres" id="5_grass_tileset"]
 [ext_resource type="Script" path="res://scripts/editor/terrain.gd" id="6_terrain"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ball.png" id="7_ball"]
 [ext_resource type="PackedScene" path="res://scenes/objects/goal.tscn" id="8_goal"]
@@ -100,8 +99,7 @@ texture = ExtResource("3_meadow")
 script = ExtResource("4_backdrop")
 
 [node name="Terrain" type="TileMapLayer" parent="Canvas"]
-scale = Vector2(0.1953125, 0.1953125)
-tile_set = ExtResource("5_grass_tileset")
+scale = Vector2(0.390625, 0.390625)
 collision_enabled = false
 script = ExtResource("6_terrain")
 
@@ -303,6 +301,16 @@ size_flags_horizontal = 3
 text = "Cenário"
 
 [node name="BackgroundOption" type="OptionButton" parent="Ui/Panel/Scroll/Cards/LevelCard/Box/Scenery"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(270, 0)
+
+[node name="Ground" type="HBoxContainer" parent="Ui/Panel/Scroll/Cards/LevelCard/Box"]
+
+[node name="Label" type="Label" parent="Ui/Panel/Scroll/Cards/LevelCard/Box/Ground"]
+size_flags_horizontal = 3
+text = "Piso"
+
+[node name="GroundOption" type="OptionButton" parent="Ui/Panel/Scroll/Cards/LevelCard/Box/Ground"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(270, 0)
 
