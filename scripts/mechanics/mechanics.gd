@@ -17,6 +17,8 @@ const ALL := {
 	# Campo
 	"mushroom": {name = "Cogumelo", world = "meadow", script = "bouncer", kind = "mushroom", sprite = "mushroom",
 		size = Vector2(170, 90), grounded = true, speed = 950.0, angle = 90.0},
+	"mole": {name = "Toupeira", world = "meadow", script = "mover", kind = "mole", sprite = "mole",
+		size = Vector2(100, 144), grounded = true, bounce = 0.9, mover = true},
 }
 
 
