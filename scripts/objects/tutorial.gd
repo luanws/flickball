@@ -12,9 +12,10 @@ const GIVE_UP_TEXT := "Toque na tela para desistir do chute"
 
 
 func _ready() -> void:
-	if Progress.stars(_level.number):
+	if _level.number != 1 or Progress.stars(1):
 		queue_free()
 		return
+	position = _level.get_node("BallSpawn").position
 	_level.won.connect(queue_free)
 	_level.lost.connect(queue_free)
 	var tween := create_tween().set_loops()

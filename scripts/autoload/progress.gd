@@ -3,7 +3,7 @@ extends Node
 
 signal coins_changed(coins: int)
 
-const LEVEL_COUNT := 10
+const LEVEL_COUNT := 100
 const INITIAL_COINS := 100
 ## Moedas ganhas por estrela nova.
 const STAR_REWARD := 25
@@ -51,6 +51,10 @@ func reload() -> void:
 
 func is_level_unlocked(number: int) -> bool:
 	return number == 1 or _config.get_value("levels", str(number), false)
+
+
+func last_unlocked_level() -> int:
+	return range(LEVEL_COUNT, 0, -1).filter(is_level_unlocked).front()
 
 
 func unlock_level(number: int) -> void:
@@ -102,10 +106,6 @@ func earn_stars(level: int, earned: int) -> void:
 	var before := star_count(level)
 	_store("stars", str(level), stars(level) | earned)
 	coins += (star_count(level) - before) * STAR_REWARD
-
-
-func level_path(number: int) -> String:
-	return "res://scenes/levels/level_%d.tscn" % number
 
 
 func _store(section: String, key: String, value: Variant) -> void:

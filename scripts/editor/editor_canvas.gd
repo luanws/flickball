@@ -41,7 +41,7 @@ func _ready() -> void:
 
 
 func refresh() -> void:
-	_background.texture = load("res://assets/sprites/backgrounds/%s.webp" % data.background)
+	_background.texture = data.background_texture()
 	_background.queue_redraw()
 	_terrain.show_cells(data.terrain)
 	_ball.position = data.ball

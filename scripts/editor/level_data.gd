@@ -1,6 +1,6 @@
 class_name LevelData
 extends RefCounted
-## Fase criada no editor, salva em JSON. As posições estão em pixels do mundo e o terreno em células.
+## Fase em JSON, tanto as do jogo quanto as criadas no editor. As posições estão em pixels do mundo e o terreno em células.
 
 const VERSION := 1
 const CELL := 100
@@ -19,13 +19,30 @@ const MAX_SPEED := 1000.0
 
 const TERRAIN_KINDS: Array[String] = [Terrain.BLOCK, Terrain.RAMP_UP, Terrain.RAMP_DOWN]
 const BACKGROUNDS := {
+	"mountains": "Montanhas",
 	"meadow": "Campo",
-	"sunset": "Pôr do sol",
-	"forest": "Floresta",
-	"canyon": "Cânion",
-	"snow": "Neve",
 	"beach": "Praia",
+	"grove": "Bosque",
+	"village": "Vilarejo",
+	"canyon": "Cânion",
+	"blossom": "Cerejeiras",
+	"savanna": "Savana",
+	"autumn": "Outono",
 	"stadium": "Estádio",
+	"forest": "Floresta",
+	"desert": "Deserto",
+	"haunted": "Cemitério",
+	"jungle": "Selva",
+	"snow": "Neve",
+	"city": "Cidade",
+	"castle": "Castelo",
+	"ruins": "Ruínas",
+	"sunset": "Pôr do sol",
+	"swamp": "Pântano",
+	"neon_city": "Cidade à noite",
+	"cave": "Caverna",
+	"volcano": "Vulcão",
+	"space": "Espaço",
 }
 ## Objetos que podem ser colocados. Os que têm `range` se movem: percurso em pixels,
 ## velocidade em pixels por segundo e direção.
@@ -174,6 +191,10 @@ func problem() -> String:
 
 static func cell_at(point: Vector2) -> Vector2i:
 	return Vector2i((point / CELL).floor())
+
+
+func background_texture() -> Texture2D:
+	return load("res://assets/sprites/backgrounds/%s.webp" % background)
 
 
 func instantiate_object(object: Dictionary) -> Node2D:

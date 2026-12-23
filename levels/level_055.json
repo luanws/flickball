@@ -1,0 +1,20 @@
+{
+	"version": 1,
+	"name": "Fase 55",
+	"background": "forest",
+	"columns": 18,
+	"attempts": 3,
+	"ball": [-650, 250],
+	"goal": [700, -131],
+	"terrain": [[-9,3,"#"],[-8,3,"#"],[-7,3,"#"],[-6,3,"#"],[-5,3,"#"],[-1,-2,"#"],[0,-2,"#"],[2,0,"#"],[3,0,"#"],[5,0,"#"],[5,1,"#"],[5,2,"#"],[5,3,"#"],[5,4,"#"],[6,0,"#"],[6,1,"#"],[6,2,"#"],[6,3,"#"],[6,4,"#"],[7,0,"#"],[7,1,"#"],[7,2,"#"],[7,3,"#"],[7,4,"#"],[8,0,"#"],[8,1,"#"],[8,2,"#"],[8,3,"#"],[8,4,"#"]],
+	"objects": [
+		{"range": 200, "speed": 150, "type": "skewer", "vertical": false, "x": 0, "y": 150},
+		{"range": 50, "speed": 250, "type": "saw", "vertical": true, "x": 50, "y": 250},
+		{"range": 50, "speed": 200, "type": "skewer", "vertical": false, "x": -400, "y": -50},
+		{"range": 0, "speed": 250, "type": "small_skewer", "vertical": true, "x": -100, "y": 250},
+		{"range": 50, "speed": 350, "type": "small_skewer", "vertical": true, "x": -150, "y": -250},
+		{"type": "coin_bronze", "x": 331, "y": -92},
+		{"type": "coin_silver", "x": -477, "y": 156},
+		{"type": "coin_gold", "x": -82, "y": -46}
+	]
+}

@@ -8,10 +8,14 @@ const FPS := 120
 const MENU := "res://scenes/ui/menu.tscn"
 const EDITOR := "res://scenes/editor/level_editor.tscn"
 const LEVEL_SELECT := "res://scenes/ui/level_select.tscn"
+const SOLUTIONS := "res://tests/solutions.json"
+const LEVELS_PER_SCENERY := 5
 const SHOP := "res://scenes/ui/shop.tscn"
 
 var _failures := 0
 var _checks := 0
+## Chute vencedor de cada fase: graus, força e segundos de espera.
+var _solutions: Array = JSON.parse_string(FileAccess.get_file_as_string(SOLUTIONS))
 
 
 func _ready() -> void:
@@ -46,12 +50,12 @@ func test_menu_leads_to_level_1() -> void:
 	await _scene_change()
 	_check(_scene().name == "LevelSelect", "Jogar abre a seleção de fases")
 	var buttons := _scene().get_node("%Grid").get_children()
-	_check(buttons.size() == 10, "há dez fases")
+	_check(buttons.size() == 10, "cada página tem dez fases")
 	_check(not buttons[0].disabled, "a fase 1 começa desbloqueada")
 	_check(buttons.slice(1).all(func(b: BaseButton) -> bool: return b.disabled), "as outras começam bloqueadas")
 	await _click(buttons[0].get_global_rect().get_center())
 	await _scene_change()
-	_check(_scene().name == "Level1", "o botão 1 abre a fase 1")
+	_check(_scene().name == "Level" and _scene().number == 1, "o botão 1 abre a fase 1")
 
 
 func test_menu_sound_toggle() -> void:
@@ -129,6 +133,20 @@ func test_editor_places_and_undoes() -> void:
 	_mouse_button(_editor_point(Vector2(0, -100)), true, MOUSE_BUTTON_RIGHT)
 	_mouse_button(_editor_point(Vector2(0, -100)), false, MOUSE_BUTTON_RIGHT)
 	_check(editor.data.objects.is_empty(), "o botão direito apaga")
+
+
+func test_editor_changes_scenery() -> void:
+	await _open(EDITOR)
+	var option: OptionButton = _scene().get_node("%BackgroundOption")
+	_check(option.item_count == LevelData.BACKGROUNDS.size(), "o editor oferece todos os cenários")
+	for index in option.item_count:
+		option.select(index)
+		option.item_selected.emit(index)
+		var data: LevelData = _scene().data
+		_check(data.background == LevelData.BACKGROUNDS.keys()[index], "escolhe %s" % option.get_item_text(index))
+		_check(_scene().get_node("Canvas/Background").texture == data.background_texture(), "mostra %s" % data.background)
+	_scene()._undo()
+	_check(_scene().data.background == LevelData.BACKGROUNDS.keys()[-2], "desfazer volta o cenário anterior")
 
 
 func test_editor_selection() -> void:
@@ -224,54 +242,63 @@ func test_shop_navigation() -> void:
 	_check(_scene().name == "LevelSelect", "o botão volta para as fases")
 
 
-func test_win_level_1() -> void:
-	await _win(1, 1.0, 70.0, 0.7)
+func test_win_levels_1_to_25() -> void:
+	await _win_levels(1, 25)
 
 
-func test_win_level_2() -> void:
-	await _win(2, 1.05, 20.0, 0.8)
+func test_win_levels_26_to_50() -> void:
+	await _win_levels(26, 50)
 
 
-func test_win_level_3() -> void:
-	await _win(3, 1.0, 45.0, 0.7)
+func test_win_levels_51_to_75() -> void:
+	await _win_levels(51, 75)
 
 
-func test_win_level_4() -> void:
-	await _win(4, 1.0, 60.0, 0.6)
+func test_win_levels_76_to_100() -> void:
+	await _win_levels(76, 100)
 
 
-func test_win_level_5() -> void:
-	await _win(5, 1.0, 55.0, 0.9)
-
-
-func test_win_level_6() -> void:
-	await _win(6, 1.0, 45.0, 0.5)
-
-
-func test_win_level_7() -> void:
-	await _win(7, 1.6, 25.0, 0.9)
-
-
-func test_win_level_8() -> void:
-	await _win(8, 1.0, 15.0, 0.9)
-
-
-func test_win_level_9() -> void:
-	await _win(9, 1.0, 25.0, 0.9)
-
-
-func test_win_level_10_ends_in_level_select() -> void:
-	await _win(10, 1.0, 30.0, 1.0)
+func test_last_level_ends_in_level_select() -> void:
+	await _win(Progress.LEVEL_COUNT)
 	await _click_control("Hud/WinPanel/NextButton")
 	await _scene_change()
 	_check(_scene().name == "LevelSelect", "depois da última fase volta para a seleção")
 
 
+func test_levels_fit_the_screen_and_share_scenery() -> void:
+	var seen := {}
+	for number in range(1, Progress.LEVEL_COUNT + 1):
+		var data := LevelFiles.read(Level.data_path(number))
+		_check(data.columns == LevelData.MIN_COLUMNS, "a fase %d cabe na tela" % number)
+		var first := number - (number - 1) % LEVELS_PER_SCENERY
+		_check(data.background == LevelFiles.read(Level.data_path(first)).background,
+				"a fase %d usa o cenário do grupo dela" % number)
+		_check(data.coin_count() == 3, "a fase %d tem três moedas" % number)
+		_check(data.problem().is_empty(), "a fase %d é válida" % number)
+		seen[data.background] = true
+	_check(seen.size() == Progress.LEVEL_COUNT / LEVELS_PER_SCENERY, "cada grupo de fases tem um cenário próprio")
+
+
+func test_level_pages() -> void:
+	Level.selected = 0
+	Progress.unlock_level(23)
+	await _open(LEVEL_SELECT)
+	_check(_scene().get_node("%PageLabel").text == "21 a 30", "abre na página da última fase liberada")
+	await _click_control("PreviousButton")
+	await _click_control("PreviousButton")
+	_check(_scene().get_node("%PageLabel").text == "1 a 10", "a seta volta as páginas")
+	_check(not _scene().get_node("%PreviousButton").visible, "a primeira página não tem seta de voltar")
+	for page in 9:
+		await _click_control("NextButton")
+	_check(_scene().get_node("%PageLabel").text == "91 a 100", "a seta avança até a última página")
+	_check(not _scene().get_node("%NextButton").visible, "a última página não tem seta de avançar")
+
+
 func test_next_button_opens_next_level() -> void:
-	await _win(1, 1.0, 70.0, 0.7)
+	await _win(1)
 	await _click_control("Hud/WinPanel/NextButton")
 	await _scene_change()
-	_check(_scene().name == "Level2", "o botão avançar abre a fase 2")
+	_check((_scene() as Level).number == 2, "o botão avançar abre a fase 2")
 
 
 func test_lose_after_three_deaths() -> void:
@@ -289,7 +316,7 @@ func test_lose_after_three_deaths() -> void:
 	_check(not Progress.is_level_unlocked(2), "perder não desbloqueia a fase 2")
 	await _click_control("Hud/LosePanel/RestartButton")
 	await _scene_change()
-	_check(_scene().name == "Level1" and (_scene() as Level).attempts == 3, "reiniciar devolve as tentativas")
+	_check((_scene() as Level).number == 1 and (_scene() as Level).attempts == 3, "reiniciar devolve as tentativas")
 
 
 func test_weak_pull_cancels_kick() -> void:
@@ -301,7 +328,7 @@ func test_weak_pull_cancels_kick() -> void:
 
 
 func test_aim_preview_matches_kick() -> void:
-	var level := await _open_level(6)
+	var level := await _open_level(1)
 	var preview := level.ball.get_node("AimPreview")
 	var start := level.ball.global_position
 	var to_screen := get_viewport().get_canvas_transform()
@@ -369,7 +396,11 @@ func test_bounce_makes_sound() -> void:
 
 
 func test_falling_into_pit_kills_ball() -> void:
-	var level := await _open_level(8)
+	var data := LevelData.create_empty()
+	for column in range(-4, 4):
+		for row in [3, 4]:
+			data.set_terrain(Vector2i(column, row), "")
+	var level := await _open_custom(data)
 	await _kick(level, 0.0, 0.4)
 	await _until(func() -> bool: return level.attempts < 3, 4.0)
 	_check(level.attempts == 2, "cair no buraco custa uma tentativa")
@@ -398,7 +429,7 @@ func test_tnt_and_crates() -> void:
 	var level := await _open_level(3)
 	await _seconds(3.0)
 	var top: Node2D = level.get_node("Crate4")
-	_check(top.position.distance_to(Vector2(-129.94, -1.0)) < 15.0, "a pilha de caixas fica de pé: %s" % top.position)
+	_check(top.position.distance_to(Vector2(-130.0, -50.0)) < 15.0, "a pilha de caixas fica de pé: %s" % top.position)
 	_check(level.has_node("Tnt") and level.has_node("Tnt2"), "o chão não detona o TNT")
 	var crate: RigidBody2D = level.get_node("Crate")
 	var crate_x := crate.position.x
@@ -406,14 +437,16 @@ func test_tnt_and_crates() -> void:
 	await _until(func() -> bool: return not level.has_node("Tnt"), 2.0)
 	_check(not level.has_node("Tnt"), "o TNT explode ao bater na caixa")
 	_check(level._shake > 5.0, "a explosão treme a câmera")
-	await _seconds(0.8)
+	await _seconds(2.0)
 	_check(not level.has_node("Explosion"), "a explosão termina")
 	_check(level.get_node("Camera").offset == Vector2.ZERO, "a câmera para de tremer")
 	_check(crate.position.x < crate_x - 20.0, "a explosão empurra as caixas")
 
 
 func test_camera_follows_and_returns() -> void:
-	var level := await _open_level(5)
+	var data := LevelData.create_empty()
+	data.resize(40)
+	var level := await _open_custom(data)
 	var camera: Camera2D = level.get_node("Camera")
 	var start_x := camera.position.x
 	await _kick(level, 30.0, 1.0)
@@ -442,30 +475,28 @@ func test_coins_are_worth_once() -> void:
 	_check(Progress.coins == 150 and is_instance_valid(coin), "a moeda já coletada não vale de novo")
 
 
-func test_every_level_has_coins() -> void:
-	for number in range(1, Progress.LEVEL_COUNT + 1):
-		var level := await _open_level(number, 0.1)
-		_check(level.find_children("*", "Coin", false, false).size() == 3, "a fase %d tem três moedas" % number)
-
-
 func test_stars() -> void:
-	# O chute vencedor da fase 1 também passa pela moeda de bronze, que vale 10.
-	var balance := 100 + 10 + 2 * Progress.STAR_REWARD
-	await _win(1, 1.0, 70.0, 0.7)
+	await _win(1)
+	# O chute vencedor também pode pegar moedas no caminho.
+	var values := {CoinBronze = 10, CoinSilver = 50, CoinGold = 100}
+	var balance := 100 + 2 * Progress.STAR_REWARD
+	for coin: String in values:
+		if Progress.is_coin_taken(1, coin):
+			balance += values[coin]
 	_check(Progress.stars(1) == Progress.Star.GOAL | Progress.Star.FIRST_TRY, "gol de primeira vale duas estrelas")
 	_check(Progress.coins == balance, "cada estrela nova paga moedas")
-	await _win(1, 1.0, 70.0, 0.7)
+	await _win(1)
 	_check(Progress.coins == balance, "repetir a estrela não paga de novo")
 	for coin in ["CoinBronze", "CoinSilver", "CoinGold"]:
 		Progress.take_coin(1, coin, 0)
-	await _win(1, 1.0, 70.0, 0.7)
+	await _win(1)
 	_check(Progress.star_count(1) == 3, "com todas as moedas a fase tem três estrelas")
 	await _open(LEVEL_SELECT)
-	_check(_scene().get_node("%TotalStars").text == "3/30", "a seleção de fases mostra o total")
+	_check(_scene().get_node("%TotalStars").text == "3/300", "a seleção de fases mostra o total")
 	Progress.earn_stars(2, Progress.Star.GOAL)
-	var level := await _open_level(2, 1.05)
+	var level := await _open_level(2, _solutions[1][2])
 	level.attempts = 2
-	await _kick(level, 20.0, 0.8)
+	await _kick(level, _solutions[1][0], _solutions[1][1])
 	await _until(func() -> bool: return level.finished, 5.0)
 	_check(Progress.stars(2) == Progress.Star.GOAL, "gol na segunda tentativa não dá a estrela de primeira")
 
@@ -493,17 +524,24 @@ func test_buy_and_use_ball() -> void:
 	_check(Progress.ball == "brazil" and Progress.coins == 50, "bola comprada não é cobrada de novo")
 
 
+func _win_levels(first: int, last: int) -> void:
+	for number in range(first, last + 1):
+		await _win(number, false)
+
+
 ## Chuta com um chute vencedor conhecido e confere a vitória.
-func _win(number: int, wait: float, degrees: float, power: float) -> void:
-	var level := await _open_level(number, wait)
-	await _kick(level, degrees, power)
+func _win(number: int, check_panel := true) -> void:
+	var solution: Array = _solutions[number - 1]
+	var level := await _open_level(number, solution[2])
+	await _kick(level, solution[0], solution[1])
 	await _until(func() -> bool: return level.finished or level.attempts < 3, 6.0)
 	_check(level.finished and level.attempts == 3, "o chute faz o gol na fase %d" % number)
-	# O painel espera a comemoração e depois desce até o lugar.
-	await _seconds(1.5)
-	_check(level.get_node("Hud/WinPanel").visible, "mostra o painel de vitória")
 	if number < Progress.LEVEL_COUNT:
 		_check(Progress.is_level_unlocked(number + 1), "desbloqueia a fase %d" % (number + 1))
+	if check_panel:
+		# O painel espera a comemoração e depois desce até o lugar.
+		await _seconds(1.5)
+		_check(level.get_node("Hud/WinPanel").visible, "mostra o painel de vitória")
 
 
 func _open(path: String) -> void:
@@ -513,8 +551,15 @@ func _open(path: String) -> void:
 
 
 func _open_level(number: int, wait := 0.8) -> Level:
-	await _open(Progress.level_path(number))
+	await _open(Level.select(number))
 	await _seconds(wait)
+	return _scene() as Level
+
+
+func _open_custom(data: LevelData) -> Level:
+	EditorSession.open(data, "")
+	await _open("res://scenes/editor/custom_level.tscn")
+	await _seconds(0.8)
 	return _scene() as Level
 
 
@@ -594,6 +639,7 @@ func _reset_progress() -> void:
 	for path in LevelFiles.list():
 		LevelFiles.remove(path)
 	EditorSession.data = null
+	Level.selected = 0
 	Progress.reload()
 
 

@@ -1,11 +1,12 @@
 class_name Level
 extends Node2D
-## Controla uma fase: tentativas, bola, câmera, vitória e derrota.
+## Monta uma fase a partir dos dados dela e controla tentativas, bola, câmera, vitória e derrota.
 
 signal attempts_changed(attempts: int)
 signal won
 signal lost
 
+const SCENE := "res://scenes/levels/level.tscn"
 const BALL_SCENE := preload("res://scenes/objects/ball.tscn")
 const SPLASH_SCENE := preload("res://scenes/objects/death_splash.tscn")
 ## Altura visível do cenário (10 unidades do projeto original, 100 px cada).
@@ -13,15 +14,19 @@ const VIEW_HEIGHT := 1000.0
 const CAMERA_RETURN_SPEED := 6.0
 const SHAKE_FADE := 9.0
 const DEATH_SHAKE := 10.0
-
-@export var number := 1
-@export var attempts := 3
-@export var limit_left := -862.0
-@export var limit_right := 847.0
 ## Cair abaixo desta altura também custa uma tentativa.
-@export var limit_bottom := 700.0
-@export var follow_ball := false
-@export var background_color := Color.BLACK
+const LIMIT_BOTTOM := 700.0
+## Colunas a mais de cada lado, que só aparecem em telas largas.
+const EDGE_COLUMNS := 8
+
+## Última fase escolhida. 0 enquanto nenhuma foi aberta.
+static var selected := 0
+
+var number := 1
+var attempts := 3
+var limit_left := LevelData.LEFT
+var limit_right := -LevelData.LEFT
+var follow_ball := false
 
 var ball: Ball
 var finished := false
@@ -38,10 +43,15 @@ var _coins: Array[String] = []
 @onready var _goal: Goal = $Goal
 
 
+# Monta a fase antes de os filhos ficarem prontos, para eles já nascerem no lugar.
+func _enter_tree() -> void:
+	number = _level_number()
+	_build(_read_data())
+
+
 func _ready() -> void:
 	add_to_group(&"level")
 	_first_attempts = attempts
-	RenderingServer.set_default_clear_color(background_color)
 	get_viewport().size_changed.connect(_update_view)
 	_update_view()
 	_goal.scored.connect(_on_goal_scored)
@@ -63,13 +73,23 @@ func _physics_process(_delta: float) -> void:
 		ball.die()
 
 
+## Escolhe a fase e devolve a cena que a abre.
+static func select(level_number: int) -> String:
+	selected = level_number
+	return SCENE
+
+
+static func data_path(level_number: int) -> String:
+	return "res://levels/level_%03d.json" % level_number
+
+
 ## Cenas abertas pelos botões da interface.
 func restart_scene() -> String:
-	return Progress.level_path(number)
+	return scene_file_path
 
 
 func next_scene() -> String:
-	return Progress.level_path(number + 1) if number < Progress.LEVEL_COUNT else "res://scenes/ui/level_select.tscn"
+	return select(number + 1) if number < Progress.LEVEL_COUNT else "res://scenes/ui/level_select.tscn"
 
 
 func menu_scene() -> String:
@@ -79,6 +99,45 @@ func menu_scene() -> String:
 ## Treme a câmera por um instante. A força é o deslocamento máximo em pixels.
 func shake(strength: float) -> void:
 	_shake = maxf(_shake, strength)
+
+
+func _level_number() -> int:
+	return maxi(selected, 1)
+
+
+func _read_data() -> LevelData:
+	return LevelFiles.read(data_path(number))
+
+
+func _build(data: LevelData) -> void:
+	attempts = data.attempts
+	limit_right = data.right()
+	follow_ball = data.columns > LevelData.MIN_COLUMNS
+	var backdrop: Backdrop = $Background
+	backdrop.texture = data.background_texture()
+	backdrop.parallax = 0.7 if follow_ball else 0.0
+	var terrain: Terrain = $Terrain
+	terrain.show_cells(_with_edges(data))
+	$BallSpawn.position = data.ball
+	$Goal.position = data.goal
+	for object in data.objects:
+		add_child(data.instantiate_object(object), true)
+
+
+## Repete os blocos das bordas para fora do campo, para o chão não acabar no meio da tela.
+func _with_edges(data: LevelData) -> Dictionary:
+	var cells := data.terrain.duplicate()
+	var first := roundi(LevelData.LEFT / LevelData.CELL)
+	var last := first + data.columns - 1
+	for cell: Vector2i in data.terrain:
+		if data.terrain[cell] != Terrain.BLOCK:
+			continue
+		for i in range(1, EDGE_COLUMNS + 1):
+			if cell.x == first:
+				cells[cell + Vector2i.LEFT * i] = Terrain.BLOCK
+			if cell.x == last:
+				cells[cell + Vector2i.RIGHT * i] = Terrain.BLOCK
+	return cells
 
 
 func _setup_coins() -> void:
@@ -126,7 +185,7 @@ func _on_goal_scored(scorer: Ball) -> void:
 
 
 func _is_outside(point: Vector2) -> bool:
-	return point.x < limit_left or point.x > limit_right or point.y > limit_bottom
+	return point.x < limit_left or point.x > limit_right or point.y > LIMIT_BOTTOM
 
 
 func _save_victory() -> void:

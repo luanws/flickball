@@ -1,0 +1,19 @@
+{
+	"version": 1,
+	"name": "Fase 33",
+	"background": "blossom",
+	"columns": 18,
+	"attempts": 3,
+	"ball": [-650, 250],
+	"goal": [700, 169],
+	"terrain": [[-9,3,"#"],[-9,4,"#"],[-8,3,"#"],[-8,4,"#"],[-7,3,"#"],[-7,4,"#"],[-6,3,"#"],[-6,4,"#"],[-5,3,"#"],[-5,4,"#"],[4,3,"#"],[4,4,"#"],[5,3,"#"],[5,4,"#"],[6,3,"#"],[6,4,"#"],[7,3,"#"],[7,4,"#"],[8,3,"#"],[8,4,"#"]],
+	"objects": [
+		{"type": "crate", "x": 500, "y": 250},
+		{"range": 300, "speed": 150, "type": "skewer", "vertical": true, "x": 150, "y": 250},
+		{"range": 300, "speed": 400, "type": "saw", "vertical": true, "x": -100, "y": -200},
+		{"range": 200, "speed": 200, "type": "skewer", "vertical": false, "x": 450, "y": -150},
+		{"type": "coin_bronze", "x": 402, "y": 111},
+		{"type": "coin_silver", "x": -264, "y": 179},
+		{"type": "coin_gold", "x": -532, "y": -61}
+	]
+}

@@ -7,12 +7,12 @@ Jogo de chute a gol: desvie dos obstáculos e acerte o gol para avançar de fase
 1. Pressione sobre a bola, puxe para o lado oposto ao do chute e solte. Quanto maior o puxão, mais forte o chute.
 2. Com a bola em jogo, clique em qualquer lugar para desistir do chute. Isso custa uma tentativa.
 3. Cada fase tem três tentativas. Serras, espetos e sair do campo também custam uma.
-4. São dez fases com até três estrelas cada: fazer o gol, acertar na primeira tentativa e pegar todas as moedas da fase.
+4. São 100 fases, todas de uma tela só, com um cenário novo a cada cinco. Cada uma vale até três estrelas: fazer o gol, acertar na primeira tentativa e pegar todas as moedas da fase.
 5. Moedas e estrelas dão dinheiro para comprar bolas na loja.
 
 ## Editor de fases
 
-O botão "Editor de fases" do menu abre o editor. Escolha uma ferramenta no painel e clique na fase, ou arraste para pintar terreno. As fases ficam em `user://levels`, um JSON para cada uma. Elas não dão moedas nem estrelas.
+O botão "Editor de fases" do menu abre o editor. Escolha uma ferramenta no painel e clique na fase, ou arraste para pintar terreno. O cartão "Fase" define o nome, o cenário (entre 24), a largura e as tentativas. As fases ficam em `user://levels`, um JSON para cada uma. Elas não dão moedas nem estrelas.
 
 | Ação | Atalho |
 | --- | --- |
@@ -61,8 +61,10 @@ A versão web precisa ser aberta por um servidor, por exemplo `python -m http.se
 
 ## Estrutura
 
-- `scenes/levels`: as dez fases. Em cada uma, `BallSpawn` marca onde a bola nasce.
-- `scenes/objects`: bola, gol, caixa, TNT, serra, espetos e moedas, prontos para arrastar para uma fase.
+- `levels`: as 100 fases, um JSON para cada uma, no mesmo formato do editor.
+- `scenes/levels`: a cena que monta qualquer fase a partir do JSON.
+- `tests/solutions.json`: um chute vencedor de cada fase, usado nos testes. Quem mudar uma fase precisa atualizar o chute dela.
+- `scenes/objects`: bola, gol, caixa, TNT, serra, espetos e moedas.
 - `scenes/ui`: menu, seleção de fases, loja e interface da fase.
 - `scenes/editor` e `scripts/editor`: editor de fases e a cena que joga as fases criadas nele.
 - `scripts/autoload`: progresso salvo e áudio.

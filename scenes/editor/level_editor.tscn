@@ -296,8 +296,15 @@ text = "Fase"
 unique_name_in_owner = true
 placeholder_text = "Nome da fase"
 
-[node name="BackgroundOption" type="OptionButton" parent="Ui/Panel/Scroll/Cards/LevelCard/Box"]
+[node name="Scenery" type="HBoxContainer" parent="Ui/Panel/Scroll/Cards/LevelCard/Box"]
+
+[node name="Label" type="Label" parent="Ui/Panel/Scroll/Cards/LevelCard/Box/Scenery"]
+size_flags_horizontal = 3
+text = "Cenário"
+
+[node name="BackgroundOption" type="OptionButton" parent="Ui/Panel/Scroll/Cards/LevelCard/Box/Scenery"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(270, 0)
 
 [node name="Columns" type="HBoxContainer" parent="Ui/Panel/Scroll/Cards/LevelCard/Box"]
 

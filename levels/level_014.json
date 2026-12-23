@@ -1,0 +1,17 @@
+{
+	"version": 1,
+	"name": "Fase 14",
+	"background": "beach",
+	"columns": 18,
+	"attempts": 3,
+	"ball": [-550, 250],
+	"goal": [700, -231],
+	"terrain": [[-9,3,"#"],[-9,4,"#"],[-8,3,"#"],[-8,4,"#"],[-7,3,"#"],[-7,4,"#"],[-6,3,"#"],[-6,4,"#"],[-5,3,"#"],[-5,4,"#"],[-4,3,"#"],[-4,4,"#"],[5,-1,"#"],[6,-1,"#"],[7,-1,"#"],[8,-1,"#"]],
+	"objects": [
+		{"range": 300, "speed": 200, "type": "small_skewer", "vertical": true, "x": 400, "y": 0},
+		{"range": 0, "speed": 400, "type": "saw", "vertical": false, "x": 100, "y": 150},
+		{"type": "coin_bronze", "x": 261, "y": -167},
+		{"type": "coin_silver", "x": -288, "y": 88},
+		{"type": "coin_gold", "x": 282, "y": 100}
+	]
+}
