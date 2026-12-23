@@ -76,10 +76,16 @@ func _step(delta: float, ball: Ball) -> void:
 ## Quadro de cada momento: esperando, segurando a bola e arremessando.
 func _pose(ball: Ball) -> void:
 	var idle := int(time * 3.0)
+	var chewing := int(_held_time * 9.0) % 2
 	match info.kind:
 		"elephant":
 			var sucking := _held != null or (_lock <= 0.0 and touches(_suction, ball))
 			_sprite.frame = 3 if _since_throw < 0.4 else 2 if sucking else int(idle % 6 == 0)
+		"plant":
+			if _held:
+				_sprite.frame = 1 if _held_time < 0.08 else 2 + chewing
+			else:
+				_sprite.frame = 1 if _since_throw < 0.1 or idle % 7 == 0 else 0
 		"zombie":
 			_sprite.frame = (2 if _held_time < 0.1 else 3) if _held else idle % 2
 
@@ -112,6 +118,8 @@ func _hold() -> void:
 			target = global_position + Vector2.from_angle(progress * TAU * 2.0) * 60.0
 		"zombie":
 			target = _area.global_position + Vector2.DOWN * 70.0 * progress
+		"plant":
+			_held.visible = _held_time < 0.1
 	_held.global_position = _entry.lerp(target, minf(_held_time / 0.12, 1.0))
 	if _held_time >= info.hold:
 		_let_go()
