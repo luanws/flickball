@@ -1,5 +1,5 @@
 class_name Mechanics
-## Tabela das mecânicas, quatro para cada mundo na ordem das fases, mais o botão que abre portões.
+## Tabela das mecânicas, ao menos quatro para cada mundo na ordem das fases, mais o botão que abre portões.
 ##
 ## `world` é o cenário em que ela estreia, `script` o comportamento e `kind` a variante dele.
 ## `range`, `speed`, `vertical`, `angle` e `link` só aparecem em quem usa essas opções, com o
@@ -176,6 +176,8 @@ const ALL := {
 		size = Vector2(220, 127), grounded = true, hold = 0.6, speed = 1300.0, angle = 50.0},
 	"drawbridge": {name = "Ponte levadiça", world = "castle", script = "gate", kind = "drawbridge", sprite = "drawbridge",
 		length = 320.0, size = Vector2(36, 320), grounded = true, link = 1},
+	"cannon": {name = "Canhão", world = "castle", script = "cannon", kind = "cannon", sprite = "cannon_barrel",
+		size = Vector2(190, 170), grounded = true, speed = 1300.0, angle = 60.0},
 	"shield": {name = "Escudo", world = "castle", script = "world", kind = "shield", sprite = "shield",
 		size = Vector2(38, 220), angle = 180.0},
 	"mace": {name = "Maça de espinhos", world = "castle", script = "patrol", kind = "patrol", sprite = "mace",
