@@ -221,6 +221,12 @@ func background_texture() -> Texture2D:
 	return load("res://assets/sprites/backgrounds/%s.webp" % background)
 
 
+## A caixa tem o desenho do cenário. Os que não têm um próprio usam a de madeira.
+func crate_texture() -> Texture2D:
+	var path := "res://assets/sprites/crates/%s.webp" % background
+	return load(path if ResourceLoader.exists(path) else "res://assets/sprites/crate.png")
+
+
 func ground_id() -> String:
 	return ground if ground else SCENERY_GROUNDS.get(background, background)
 
@@ -232,6 +238,10 @@ func instantiate_object(object: Dictionary) -> Node2D:
 		return mechanic
 	var node: Node2D = load(OBJECTS[object.type].scene).instantiate()
 	node.position = Vector2(object.x, object.y)
+	if object.type == "crate":
+		var sprite: Sprite2D = node.get_node("Sprite")
+		sprite.texture = crate_texture()
+		sprite.scale = BASIC_OBJECTS.crate.size / sprite.texture.get_size()
 	if "range" in object:
 		var direction := Vector2.DOWN if object.vertical else Vector2.RIGHT
 		if object.type == "saw":

@@ -12,8 +12,8 @@
 		{"type": "crate", "x": -128, "y": 136},
 		{"type": "crate", "x": -130, "y": 39},
 		{"type": "crate", "x": -130, "y": -59},
-		{"type": "tnt", "x": 69, "y": 241},
-		{"type": "tnt", "x": 383, "y": 241},
+		{"type": "loose_rock", "x": 69, "y": 242},
+		{"type": "loose_rock", "x": 383, "y": 242},
 		{"type": "coin_bronze", "x": -355, "y": 67},
 		{"type": "coin_silver", "x": -53, "y": -198},
 		{"type": "coin_gold", "x": 500, "y": -118}

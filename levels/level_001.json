@@ -10,7 +10,7 @@
 	"objects": [
 		{"type": "crate", "x": 246, "y": 237},
 		{"type": "crate", "x": 245, "y": 132},
-		{"type": "saw", "x": 547, "y": 59, "range": 247, "speed": 247, "vertical": true},
+		{"type": "eagle", "x": 547, "y": 59, "range": 197, "speed": 247, "vertical": true},
 		{"type": "coin_bronze", "x": -450, "y": -151},
 		{"type": "coin_silver", "x": -60, "y": 169},
 		{"type": "coin_gold", "x": 246, "y": -41}

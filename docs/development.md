@@ -12,6 +12,7 @@
 | `scenes/ui` | Menu, seleção de fases, loja e interface da fase |
 | `scenes/editor` | Editor e a cena que testa a fase aberta nele |
 | `assets/audio/sceneries` | A música de cada cenário, com o mesmo nome do fundo em `assets/sprites/backgrounds` |
+| `assets/sprites/crates` | O desenho da caixa em cada cenário, com o mesmo nome do fundo. Os cenários sem um usam a de madeira |
 | `assets/tiles` | Uma imagem para cada piso, com todas as peças e rampas. Os nomes estão em `Terrain.GROUNDS` |
 | `scripts` | Código, com a mesma divisão das cenas. Em `autoload` ficam o progresso salvo e o áudio |
 | `scripts/mechanics` | As mecânicas dos mundos. A tabela de todas está em `mechanics.gd`, e cada script cuida de uma família parecida |
@@ -25,6 +26,10 @@
 3. Ponha a imagem em `assets/sprites/mechanics`. Para animar, use uma tira de quatro quadros lado a lado e registre-a em `scripts/mechanics/mechanic_frames.gd`.
 
 O editor, o formato das fases e os ícones usam a tabela, então não precisam de mudança. Para segurar, soltar ou transportar a bola, use `hold`, `release`, `stick` e `teleport` de `Ball`.
+
+## Itens de cada mundo
+
+As fases só usam as mecânicas do próprio mundo, e um teste confere isso. O TNT fica no cânion e os espetos no castelo. A serra só existe no editor. O perigo que faz ronda em cada mundo (`patrol.gd`) ocupa o lugar que era deles nos outros.
 
 ## Testes
 

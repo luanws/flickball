@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>Puxe, mire e solte.</b><br>
-  Um jogo de chute a gol em que há serras, espetos e barris de TNT no caminho da rede.<br><br>
+  Um jogo de chute a gol em que há águias, asteroides e catapultas no caminho da rede.<br><br>
   <a href="https://luanws.github.io/flickball/"><b>▶ Jogar no navegador</b></a>
 </p>
 
@@ -16,7 +16,7 @@
 
 - ⚽ **100 fases**, cada uma inteira na tela
 - 🌄 **Cenário e música novos** a cada cinco fases, com pisos que combinam
-- 🌀 **60 mecânicas**, três em cada mundo: cogumelos que lançam a bola, portais, catapultas, gravidade baixa e muito mais
+- 🌀 **80 mecânicas**, quatro em cada mundo: cogumelos que lançam a bola, portais, catapultas, gravidade baixa e muito mais
 - ⭐ **Três estrelas por fase:** faça o gol, acerte de primeira e pegue todas as moedas
 - 🛒 **Loja com 100 bolas** para comprar com suas moedas: seleções, frutas, bichos, planetas e muito mais
 - 🛠️ **Editor** para criar as suas próprias fases
@@ -48,7 +48,7 @@ Da praia ao espaço, são 20 cenários ao longo das fases.
 
 1. **Puxe** a bola para o lado oposto ao do chute. Quanto maior o puxão, mais forte ela vai.
 2. **Solte** para chutar. Se saiu errado, clique em qualquer lugar para desistir do chute.
-3. **Faça o gol** em até três tentativas. Bater em serras ou espetos, sair do campo ou desistir gasta uma.
+3. **Faça o gol** em até três tentativas. Bater em um perigo, sair do campo ou desistir gasta uma.
 
 ## Crie suas fases
 

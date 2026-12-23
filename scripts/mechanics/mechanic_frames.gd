@@ -32,6 +32,20 @@ const ALL := {
 	"lava": {fill = Vector2(1.0, 0.609), fps = 4.0},
 	"quicksand": {fill = Vector2(0.993, 0.983), fps = 5.0},
 	"giraffe_neck": {fill = Vector2(0.992, 0.893)},
+	"eagle": {fill = Vector2(0.818, 0.694), fps = 9.0},
+	"hedgehog": {fill = Vector2(0.936, 0.952), fps = 8.0},
+	"jellyfish": {fill = Vector2(0.676, 0.748), fps = 5.0},
+	"spider": {fill = Vector2(0.961, 0.854), fps = 8.0},
+	"goose": {fill = Vector2(0.921, 0.712), fps = 10.0},
+	"vulture": {fill = Vector2(0.773, 0.684), fps = 8.0},
+	"tsetse": {fill = Vector2(0.801, 0.756), fps = 18.0},
+	"drone": {fill = Vector2(0.99, 0.87), fps = 16.0},
+	"owl": {fill = Vector2(0.802, 0.831), fps = 9.0},
+	"skull": {fill = Vector2(0.891, 0.939), fps = 8.0},
+	"macaw": {fill = Vector2(0.789, 0.719), fps = 11.0},
+	"pigeon": {fill = Vector2(0.865, 0.717), fps = 11.0},
+	"dark_eye": {fill = Vector2(0.982, 0.96), fps = 3.0},
+	"fireball": {fill = Vector2(0.9, 0.833), fps = 9.0},
 }
 
 
