@@ -801,7 +801,7 @@ func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
 		_check(count == 0 or count >= 4, "%s tem ao menos quatro mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 100, "são 99 mecânicas e o botão")
+	_check(Mechanics.ALL.size() == 101, "são 100 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -1806,6 +1806,22 @@ func test_mechanic_gravity() -> void:
 	_check(level.ball.linear_velocity.y < 200.0, "a bola cai devagar na zona")
 	await _shoot(level, Vector2(600, -300), Vector2.ZERO, 0.4)
 	_check(level.ball.gravity_scale == 1.0 and level.ball.linear_velocity.y > 300.0, "fora dela a gravidade volta")
+
+
+func test_mechanic_gravity_switch() -> void:
+	var level := await _open_mechanic("gravity_switch", Vector2(-600, -300))
+	await _shoot(level, Vector2(0, 100), Vector2.ZERO, 0.1)
+	await _click(Vector2(400, 300))
+	await _seconds(0.6)
+	_check(level.ball.linear_velocity.y < -300.0, "o toque faz a bola cair para cima")
+	await _click(Vector2(400, 300))
+	await _seconds(0.7)
+	_check(level.ball.linear_velocity.y > 100.0, "e outro toque desfaz")
+	await _click(Vector2(400, 300))
+	await _until(func() -> bool: return level.attempts == 2, 3.0)
+	_check(level.attempts == 2, "cair para fora pelo alto gasta a bola")
+	await _seconds(0.8)
+	_check(level.ball.gravity_scale == 1.0, "a bola nova cai para baixo")
 
 
 func test_mechanic_planet() -> void:

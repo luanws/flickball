@@ -248,6 +248,8 @@ const ALL := {
 		size = Vector2(150, 152), range = 600.0},
 	"wormhole": {name = "Buraco de minhoca", world = "space", script = "portal", kind = "wormhole", sprite = "wormhole",
 		size = Vector2(150, 151), link = 1},
+	"gravity_switch": {name = "Inversor de gravidade", world = "space", script = "gravity_switch", kind = "gravity_switch",
+		sprite = "gravity_switch", size = Vector2(110, 110)},
 	"asteroid": {name = "Asteroide", world = "space", script = "patrol", kind = "patrol", sprite = "asteroid",
 		size = Vector2(114, 114), spin = 60.0, range = 250.0, speed = 250.0, vertical = true,
 		from_start = true, mover = true},

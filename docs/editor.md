@@ -8,7 +8,8 @@ O cartão "Mecânicas" mostra as do cenário da fase, e a lista ao lado do títu
 
 - **Ângulo:** para onde a mecânica empurra ou arremessa. 0 é para a direita e 90 é para cima.
 - **Percurso da mola:** é o trilho por onde o jogador pode arrastá-la antes do chute.
-- **Ligação:** o botão abre os portões e as pontes levadiças com o mesmo número. Lápides e buracos de minhoca com o mesmo número formam um par. Nos alvos, é a ordem em que a bola precisa passar por eles.
+- **Percurso de outras mecânicas:** no balde, é o comprimento de areia. No tapete, é quanto ele voa. Na dinamite e no ímã, é até onde eles alcançam. Na tirolesa, é o comprimento do cabo.
+- **Ligação:** o botão abre os portões e as pontes levadiças com o mesmo número. Lápides e buracos de minhoca com o mesmo número formam um par. Nos alvos, é a ordem em que a bola precisa passar por eles. Nas dinamites, é a ordem em que elas explodem.
 
 | Ação | Atalho |
 | --- | --- |

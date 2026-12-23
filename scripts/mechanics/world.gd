@@ -105,7 +105,8 @@ func _step(delta: float, ball: Ball) -> void:
 			if inside and not _near:
 				use(null)
 			if inside != _near and current_ball():
-				current_ball().gravity_scale = LOW_GRAVITY if inside else 1.0
+				# O sinal é de quem inverteu a gravidade.
+				current_ball().gravity_scale = signf(current_ball().gravity_scale) * (LOW_GRAVITY if inside else 1.0)
 			_near = inside
 		"planet":
 			var pulling := touches(_area, ball)
