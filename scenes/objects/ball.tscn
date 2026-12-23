@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ball.png" id="3_ball"]
 [ext_resource type="Texture2D" path="res://assets/ui/arrow_gray.png" id="4_arrow_gray"]
 [ext_resource type="Texture2D" path="res://assets/ui/arrow_green.png" id="5_arrow_green"]
+[ext_resource type="AudioStream" path="res://assets/audio/bounce.wav" id="bounce"]
+[ext_resource type="AudioStream" path="res://assets/audio/death.wav" id="death"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_1"]
 friction = 0.4
@@ -25,7 +27,11 @@ z_index = 1
 collision_layer = 2
 mass = 1.0
 physics_material_override = SubResource("PhysicsMaterial_1")
+contact_monitor = true
+max_contacts_reported = 4
 script = ExtResource("1_ball")
+bounce_sound = ExtResource("bounce")
+death_sound = ExtResource("death")
 kick_sound = ExtResource("2_kick")
 
 [node name="Trail" type="Line2D" parent="."]

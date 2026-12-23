@@ -88,7 +88,6 @@ func test_win_level_4() -> void:
 
 func test_win_level_5_ends_in_level_select() -> void:
 	await _win(5, 1.0, 35.0, 0.9)
-	await _seconds(0.6)
 	await _click_control("Hud/WinPanel/NextButton")
 	await _scene_change()
 	_check(_scene().name == "LevelSelect", "depois da última fase volta para a seleção")
@@ -96,7 +95,6 @@ func test_win_level_5_ends_in_level_select() -> void:
 
 func test_next_button_opens_next_level() -> void:
 	await _win(1, 1.0, 70.0, 0.7)
-	await _seconds(0.6)
 	await _click_control("Hud/WinPanel/NextButton")
 	await _scene_change()
 	_check(_scene().name == "Level2", "o botão avançar abre a fase 2")
@@ -111,7 +109,7 @@ func test_lose_after_three_deaths() -> void:
 		await _click(Vector2(960, 500))
 		_check(level.attempts == expected, "restam %d tentativas" % expected)
 		_check(level.get_node("%s/%%Attempts" % "Hud").text == str(expected), "a barra mostra %d" % expected)
-		await _seconds(0.7)
+		await _seconds(1.0)
 	_check(level.finished and level.get_node("Hud/LosePanel").visible, "mostra o painel de derrota")
 	_check(not is_instance_valid(level.ball), "não surge outra bola")
 	_check(not Progress.is_level_unlocked(2), "perder não desbloqueia a fase 2")
@@ -155,6 +153,17 @@ func test_leaving_the_field_kills_ball() -> void:
 	_check(level.attempts == 2, "sair do campo custa uma tentativa")
 
 
+func test_bounce_makes_sound() -> void:
+	var level := await _open_level(1)
+	var bounce: AudioStream = level.ball.bounce_sound
+	var played := func() -> bool: return Audio._effects.any(func(p: AudioStreamPlayer) -> bool: return p.stream == bounce)
+	await _kick(level, 60.0, 0.4)
+	await _seconds(0.1)
+	_check(not played.call(), "o chute não faz som de quique")
+	await _until(played, 3.0)
+	_check(played.call(), "a bola faz som ao bater no chão")
+
+
 func test_pause() -> void:
 	var level := await _open_level(1)
 	await _kick(level, 80.0, 0.8)
@@ -185,8 +194,10 @@ func test_tnt_and_crates() -> void:
 	level.get_node("Tnt").apply_central_impulse(Vector2(-600.0, 0.0))
 	await _until(func() -> bool: return not level.has_node("Tnt"), 2.0)
 	_check(not level.has_node("Tnt"), "o TNT explode ao bater na caixa")
-	await _seconds(0.5)
+	_check(level._shake > 5.0, "a explosão treme a câmera")
+	await _seconds(0.8)
 	_check(not level.has_node("Explosion"), "a explosão termina")
+	_check(level.get_node("Camera").offset == Vector2.ZERO, "a câmera para de tremer")
 	_check(crate.position.x < crate_x - 20.0, "a explosão empurra as caixas")
 
 
@@ -255,6 +266,8 @@ func _win(number: int, wait: float, degrees: float, power: float) -> void:
 	await _kick(level, degrees, power)
 	await _until(func() -> bool: return level.finished or level.attempts < 3, 5.0)
 	_check(level.finished and level.attempts == 3, "o chute faz o gol na fase %d" % number)
+	# O painel espera a comemoração e depois desce até o lugar.
+	await _seconds(1.5)
 	_check(level.get_node("Hud/WinPanel").visible, "mostra o painel de vitória")
 	if number < Progress.LEVEL_COUNT:
 		_check(Progress.is_level_unlocked(number + 1), "desbloqueia a fase %d" % (number + 1))

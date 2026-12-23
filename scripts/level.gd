@@ -11,6 +11,8 @@ const SPLASH_SCENE := preload("res://scenes/objects/death_splash.tscn")
 ## Altura visível do cenário (10 unidades do projeto original, 100 px cada).
 const VIEW_HEIGHT := 1000.0
 const CAMERA_RETURN_SPEED := 6.0
+const SHAKE_FADE := 9.0
+const DEATH_SHAKE := 10.0
 
 @export var number := 1
 @export var attempts := 3
@@ -23,6 +25,7 @@ var ball: Ball
 var finished := false
 
 var _camera_offset := 0.0
+var _shake := 0.0
 
 @onready var _spawn: Marker2D = $BallSpawn
 @onready var _camera: Camera2D = $Camera
@@ -30,6 +33,7 @@ var _camera_offset := 0.0
 
 
 func _ready() -> void:
+	add_to_group(&"level")
 	RenderingServer.set_default_clear_color(background_color)
 	get_viewport().size_changed.connect(_update_view)
 	_update_view()
@@ -40,6 +44,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_shake *= exp(-SHAKE_FADE * delta)
+	_camera.offset = Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake)) if _shake > 0.5 else Vector2.ZERO
 	if follow_ball and is_instance_valid(ball):
 		_camera_offset *= exp(-CAMERA_RETURN_SPEED * delta)
 		_camera.position.x = _camera_target() + _camera_offset
@@ -48,6 +54,11 @@ func _process(delta: float) -> void:
 func _physics_process(_delta: float) -> void:
 	if is_instance_valid(ball) and (ball.position.x < limit_left or ball.position.x > limit_right):
 		ball.die()
+
+
+## Treme a câmera por um instante. A força é o deslocamento máximo em pixels.
+func shake(strength: float) -> void:
+	_shake = maxf(_shake, strength)
 
 
 func _setup_coins() -> void:
@@ -71,6 +82,7 @@ func _on_ball_died() -> void:
 	var splash: Node2D = SPLASH_SCENE.instantiate()
 	splash.position = ball.position
 	add_child.call_deferred(splash)
+	shake(DEATH_SHAKE)
 	ball.queue_free()
 	attempts -= 1
 	attempts_changed.emit(attempts)
@@ -87,6 +99,7 @@ func _on_goal_scored(scorer: Ball) -> void:
 	finished = true
 	scorer.immortal = true
 	Progress.unlock_level(number + 1)
+	_goal.celebrate()
 	won.emit()
 
 

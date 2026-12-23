@@ -11,9 +11,14 @@ const FULL_POWER_DISTANCE := 200.0
 ## Abaixo desta fração da força máxima o chute é cancelado.
 const MIN_POWER := 0.1
 const TRAIL_TIME := 0.2
+## Mudança de velocidade a partir da qual a batida faz som e a que toca no volume máximo.
+const MIN_IMPACT := 120.0
+const LOUD_IMPACT := 1200.0
 
 @export var max_kick_speed := 2000.0
 @export var kick_sound: AudioStream
+@export var bounce_sound: AudioStream
+@export var death_sound: AudioStream
 
 var kicked := false
 ## Quando verdadeiro, a bola já fez o gol e não pode mais morrer.
@@ -27,6 +32,7 @@ var _dead := false
 var _pointer := Vector2.ZERO
 var _trail_times: PackedFloat64Array = []
 var _clock := 0.0
+var _last_velocity := Vector2.ZERO
 
 @onready var _sprite: Sprite2D = $Sprite
 @onready var _arrow: Node2D = $Arrow
@@ -35,6 +41,7 @@ var _clock := 0.0
 
 
 func _ready() -> void:
+	body_entered.connect(_on_body_entered)
 	_arrow.hide()
 	_sprite.texture = BallSkins.texture(Progress.ball)
 	_sprite.scale = Vector2.ONE * RADIUS * 2.0 / _sprite.texture.get_width()
@@ -53,6 +60,10 @@ func _process(delta: float) -> void:
 	if _aiming:
 		_update_aim()
 	_update_trail(delta)
+
+
+func _physics_process(_delta: float) -> void:
+	_last_velocity = linear_velocity
 
 
 # O pressionar só chega aqui quando nenhum botão da interface o consumiu.
@@ -81,6 +92,7 @@ func die() -> void:
 	if _dead or immortal:
 		return
 	_dead = true
+	Audio.play(death_sound)
 	died.emit()
 
 
@@ -114,6 +126,12 @@ func _kick() -> void:
 	kicked = true
 	apply_central_impulse(Vector2.from_angle(aim_angle) * power * max_kick_speed * mass)
 	Audio.play(kick_sound)
+
+
+func _on_body_entered(_body: Node) -> void:
+	var impact := (linear_velocity - _last_velocity).length()
+	if kicked and impact > MIN_IMPACT:
+		Audio.play(bounce_sound, linear_to_db(minf(impact / LOUD_IMPACT, 1.0)), randf_range(0.92, 1.08))
 
 
 func _to_world(screen_position: Vector2) -> Vector2:

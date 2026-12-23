@@ -3,22 +3,44 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/explosion/explosion_1.png" id="1_explosion_1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/explosion/explosion_2.png" id="2_explosion_2"]
 [ext_resource type="Script" path="res://scripts/objects/explosion.gd" id="3_explosion"]
+[ext_resource type="AudioStream" path="res://assets/audio/explosion.wav" id="sound"]
+[ext_resource type="Texture2D" path="res://assets/sprites/explosion/explosion_3.png" id="explosion_3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/explosion/explosion_4.png" id="explosion_4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/explosion/explosion_5.png" id="explosion_5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/explosion/explosion_6.png" id="explosion_6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/explosion/explosion_7.png" id="explosion_7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/explosion/explosion_8.png" id="explosion_8"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_1"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": null
-}, {
-"duration": 1.0,
 "texture": ExtResource("1_explosion_1")
 }, {
 "duration": 1.0,
 "texture": ExtResource("2_explosion_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("explosion_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("explosion_4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("explosion_5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("explosion_6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("explosion_7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("explosion_8")
 }],
 "loop": false,
 "name": &"default",
-"speed": 10.0
+"speed": 18.0
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_2"]
@@ -28,6 +50,7 @@ radius = 181.0
 collision_layer = 0
 collision_mask = 3
 script = ExtResource("3_explosion")
+sound = ExtResource("sound")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 sprite_frames = SubResource("SpriteFrames_1")

@@ -5,6 +5,9 @@ const MENU_SCENE := "res://scenes/ui/menu.tscn"
 const LEVEL_SELECT_SCENE := "res://scenes/ui/level_select.tscn"
 const PANEL_DROP := 572.0
 const PANEL_TIME := 0.5
+## Espera antes do painel final, para dar tempo de ver o gol ou a última bola.
+const WIN_DELAY := 0.9
+const LOSE_DELAY := 0.4
 
 var _panel_tween: Tween
 
@@ -19,12 +22,13 @@ var _panel_tween: Tween
 func _ready() -> void:
 	_attempts.text = str(_level.attempts)
 	_level.attempts_changed.connect(func(attempts: int) -> void: _attempts.text = str(attempts))
-	_level.won.connect(_finish.bind(_win_panel))
-	_level.lost.connect(_finish.bind(_lose_panel))
+	_level.won.connect(_finish.bind(_win_panel, WIN_DELAY))
+	_level.lost.connect(_finish.bind(_lose_panel, LOSE_DELAY))
 
 
-func _finish(panel: Control) -> void:
+func _finish(panel: Control, delay: float) -> void:
 	_pause_button.disabled = true
+	await get_tree().create_timer(delay).timeout
 	_open(panel)
 
 

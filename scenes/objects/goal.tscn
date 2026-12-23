@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/objects/goal.gd" id="1_goal"]
 [ext_resource type="Texture2D" path="res://assets/sprites/goal.png" id="2_goal"]
+[ext_resource type="AudioStream" path="res://assets/audio/goal.wav" id="goal_sound"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_1"]
 friction = 0.4
@@ -9,6 +10,7 @@ friction = 0.4
 [node name="Goal" type="Node2D"]
 z_index = 2
 script = ExtResource("1_goal")
+goal_sound = ExtResource("goal_sound")
 
 [node name="Sprite" type="Sprite2D" parent="."]
 scale = Vector2(0.25, 0.25)
