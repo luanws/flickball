@@ -124,6 +124,58 @@ body {
 	-webkit-text-stroke-width: 4px;
 }
 
+/* No celular em pé, o jogo pede para virar o aparelho. */
+#rotate {
+	position: fixed;
+	inset: 0;
+	display: none;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6vh;
+	color: white;
+	font-family: Joystick, 'Trebuchet MS', sans-serif;
+	font-size: 32px;
+	line-height: 1.3;
+	text-align: center;
+	background: var(--background) center / cover no-repeat;
+	-webkit-text-stroke: 0.22em #14421f;
+	paint-order: stroke fill;
+	user-select: none;
+}
+
+#phone {
+	width: 84px;
+	height: 150px;
+	border: 8px solid white;
+	border-radius: 20px;
+	background: #14421f var(--ball-image) center / 50px no-repeat;
+	box-shadow: 0 0 0 5px #14421f;
+	animation: turn 2.6s ease-in-out infinite;
+}
+
+#rotate button {
+	padding: 14px 34px;
+	border: 4px solid white;
+	border-radius: 99px;
+	color: inherit;
+	font: inherit;
+	-webkit-text-stroke: inherit;
+	paint-order: inherit;
+	background: linear-gradient(#35c935, #1f9a2c);
+}
+
+@media (orientation: portrait) and (pointer: coarse) {
+	.ready #rotate {
+		display: flex;
+	}
+}
+
+@keyframes turn {
+	0%, 20% { transform: rotate(0); }
+	60%, 100% { transform: rotate(-90deg); }
+}
+
 @keyframes pop {
 	from { opacity: 0; transform: scale(0.6); }
 }
@@ -138,7 +190,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	#title, #runner, #runner div {
+	#title, #runner, #runner div, #phone {
 		animation: none;
 	}
 }
@@ -158,6 +210,11 @@ body {
 				<div id="status" aria-live="polite">Carregando...</div>
 				<div id="tip"></div>
 			</div>
+		</div>
+		<div id="rotate">
+			<div id="phone"></div>
+			<div>Vire o celular para jogar</div>
+			<button id="landscape" type="button" hidden>Jogar em tela cheia</button>
 		</div>
 		<noscript>Ative o JavaScript para jogar.</noscript>
 
@@ -180,6 +237,8 @@ const TIP_TIME = 4500;
 (function () {
 	const loading = document.getElementById('loading');
 	const bar = document.getElementById('bar');
+	const fill = document.getElementById('fill');
+	const runner = document.getElementById('runner');
 	const status = document.getElementById('status');
 	const tip = document.getElementById('tip');
 	let nextTip = Math.floor(Math.random() * TIPS.length);
@@ -197,8 +256,8 @@ const TIP_TIME = 4500;
 			return;
 		}
 		const percent = Math.min(100, Math.floor(current / total * 100));
-		document.getElementById('fill').style.width = percent + '%';
-		document.getElementById('runner').style.left = percent + '%';
+		fill.style.width = percent + '%';
+		runner.style.left = percent + '%';
 		bar.setAttribute('aria-valuenow', percent);
 		status.textContent = percent < 100 ? 'Carregando... ' + percent + '%' : 'Entrando em campo...';
 	}
@@ -210,6 +269,20 @@ const TIP_TIME = 4500;
 		status.textContent = 'Não foi possível abrir o jogo. Recarregue a página para tentar de novo. (' + (error && error.message || error) + ')';
 	}
 
+	// Em tela cheia o celular fica travado na horizontal, onde o navegador permite.
+	const canvas = document.getElementById('canvas');
+	const landscape = document.getElementById('landscape');
+	document.addEventListener('fullscreenchange', function () {
+		if (document.fullscreenElement && matchMedia('(pointer: coarse)').matches && screen.orientation && screen.orientation.lock) {
+			screen.orientation.lock('landscape').catch(function () {});
+		}
+	});
+	landscape.hidden = !(document.fullscreenEnabled && canvas.requestFullscreen);
+	landscape.addEventListener('click', function () {
+		canvas.requestFullscreen().catch(console.error);
+		canvas.focus();
+	});
+
 	showTip();
 	const tips = setInterval(showTip, TIP_TIME);
 	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
@@ -220,8 +293,9 @@ const TIP_TIME = 4500;
 	new Engine(GODOT_CONFIG).startGame({ onProgress: showProgress }).then(function () {
 		clearInterval(tips);
 		loading.classList.add('done');
+		document.body.classList.add('ready');
 		setTimeout(function () { loading.remove(); }, 600);
-		document.getElementById('canvas').focus();
+		canvas.focus();
 	}, showError);
 }());
 		</script>
