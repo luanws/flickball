@@ -1065,6 +1065,17 @@ func test_mechanic_catapult() -> void:
 	_check(level.ball.linear_velocity.length() > 1200.0 and level.ball.linear_velocity.x > 0.0, "e voa longe")
 
 
+func test_mechanic_drawbridge() -> void:
+	var data := LevelData.create_empty()
+	data.objects.append(LevelData.new_object("drawbridge", Vector2(100, 140)))
+	data.objects.append(LevelData.new_object("button", Vector2(-200, 279.5)))
+	var level := await _open_custom(data)
+	var bridge: Node2D = level.get_node("Drawbridge")._body
+	_check(bridge.rotation < -1.5, "a ponte começa em pé")
+	await _shoot(level, Vector2(-350, 240), Vector2(600, 0), 1.2)
+	_check(absf(bridge.rotation) < 0.01, "o botão baixa a ponte")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
