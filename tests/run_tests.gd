@@ -738,6 +738,22 @@ func test_mechanic_clothesline() -> void:
 	_check(level.ball.linear_velocity.y < -300.0, "o varal devolve a bola")
 
 
+func test_mechanic_gate() -> void:
+	var data := LevelData.create_empty()
+	data.objects.append(LevelData.new_object("gate", Vector2(300, 150)))
+	data.objects.append(LevelData.new_object("button", Vector2(0, 279.5)))
+	var other := LevelData.new_object("gate", Vector2(500, 150))
+	other.link = 2
+	data.objects.append(other)
+	var level := await _open_custom(data)
+	await _shoot(level, Vector2(100, 240), Vector2(700, 0), 0.6)
+	_check(level.ball.position.x < 260.0, "o portão fechado barra a bola")
+	await _shoot(level, Vector2(-150, 240), Vector2(500, 0), 1.0)
+	_check(level.get_node("Gate")._open and not level.get_node("Gate2")._open, "o botão abre só o portão da ligação dele")
+	await _shoot(level, Vector2(100, 240), Vector2(700, 0), 0.4)
+	_check(level.ball.position.x > 300.0, "o portão aberto deixa passar")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
