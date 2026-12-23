@@ -22,6 +22,7 @@ const ALL := {
 	"firefly": {fill = Vector2(0.897, 0.972), fps = 12.0},
 	"ghost": {fill = Vector2(0.943, 0.949), fps = 5.0},
 	"zombie_hand": {fill = Vector2(0.96, 0.987)},
+	"tombstone": {fill = Vector2(0.974, 0.98), fps = 7.0},
 }
 
 
