@@ -20,6 +20,12 @@
 - 🛒 **Loja** para trocar suas moedas por bolas novas
 - 🛠️ **Editor** para criar as suas próprias fases
 
+## Trailer
+
+<p align="center">
+  <a href="https://luanws.github.io/flickball/trailer.mp4"><img src="docs/images/trailer.webp" alt="Assistir ao trailer" width="800"></a>
+</p>
+
 ## Cenários
 
 Da praia ao espaço, são 20 cenários ao longo das fases.

@@ -28,7 +28,7 @@ Para rodar só uma parte, passe trechos dos nomes no final, por exemplo `-- paus
 
 ## Publicação
 
-Cada push na `main` roda os testes, exporta a versão web e publica em https://luanws.github.io/flickball/ (`.github/workflows/pages.yml`). Se um teste falhar, a versão anterior continua no ar.
+Cada push na `main` roda os testes, exporta a versão web e publica em https://luanws.github.io/flickball/ (`.github/workflows/pages.yml`). Se um teste falhar, a versão anterior continua no ar. O trailer do README (`docs/video/trailer.mp4`) é publicado junto, porque o GitHub não toca vídeos do repositório dentro do README.
 
 ## Exportação
 
