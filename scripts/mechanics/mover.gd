@@ -4,6 +4,8 @@ extends Mechanic
 
 const HOP_TIME := 0.7
 const RUN_PAUSE := 0.7
+## Onde as cordas do elevador continuam na imagem, em pixels a partir do centro dela.
+const ROPE_JOINTS: Array[Vector2] = [Vector2(-187.0, -104.0), Vector2(187.0, -108.0)]
 
 var _body: Node2D
 var _sprite: Sprite2D
@@ -49,6 +51,8 @@ func _build() -> void:
 			_body = add_solid(box(Vector2(size.x, 40.0)), true)
 			_body.get_child(0).position.y = size.y / 2.0 - 24.0
 			_sprite = add_sprite(info.sprite, size, _body)
+			for joint in ROPE_JOINTS:
+				hang(_sprite, "elevator_rope", joint)
 		"cart":
 			_body = add_solid(box(Vector2(size.x, size.y * 0.45)), true)
 			_body.get_child(0).position.y = -size.y * 0.27
