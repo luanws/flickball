@@ -801,7 +801,7 @@ func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
 		_check(count == 0 or count >= 4, "%s tem ao menos quatro mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 97, "são 96 mecânicas e o botão")
+	_check(Mechanics.ALL.size() == 98, "são 97 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -1573,6 +1573,25 @@ func test_mechanic_ice() -> void:
 	var level := await _open_mechanic("ice", Vector2(100, 275), {})
 	await _shoot(level, Vector2(-30, 195), Vector2(300, 0), 0.5)
 	_check(level.ball.linear_velocity.x > 450.0, "a bola dispara no gelo: %s" % level.ball.linear_velocity)
+
+
+func test_mechanic_ice_block() -> void:
+	var data := LevelData.create_empty()
+	for y in [150, 250]:
+		data.objects.append(LevelData.new_object("ice_block", Vector2(200, y)))
+	var level := await _open_custom(data)
+	var blocks := level.get_children().filter(func(node: Node) -> bool: return node is Mechanic)
+	await _shoot(level, Vector2(200, 0), Vector2.ZERO, 1.5)
+	_check(absf(level.ball.position.y - 50.0) < 8.0, "a bola se apoia no gelo")
+	await _click(Vector2(100, 100))
+	_check(not blocks[0]._melted and level.attempts == 3, "tocar fora dele não derrete")
+	await _act(level, [0.0, "tap", 200, 195])
+	_check(blocks[0]._melted and not blocks[1]._melted, "tocar entre dois derrete só o mais perto")
+	await _seconds(0.8)
+	_check(absf(level.ball.position.y - 150.0) < 8.0, "a bola desce para o de baixo: %.0f" % level.ball.position.y)
+	level.ball.die()
+	await _seconds(0.8)
+	_check(not blocks[0]._melted and blocks[0]._sprite.modulate.a == 1.0, "o gelo volta com a bola nova")
 
 
 func test_mechanic_snow_patch() -> void:
