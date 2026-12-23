@@ -108,6 +108,9 @@ const ALL := {
 	"waterfall": {name = "Cachoeira", world = "jungle", script = "wind", kind = "waterfall", flow_sprite = "waterfall",
 		flow_alpha = 0.8, falls = true, size = Vector2(150, 40), width = 160.0, force = 2600.0, range = 500.0, angle = 270.0,
 		color = Color(0.85, 0.95, 1.0, 0.8)},
+	# Neve
+	"ice": {name = "Gelo", world = "snow", script = "surface", kind = "ice", sprite = "ice",
+		size = Vector2(300, 50), grounded = true},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
