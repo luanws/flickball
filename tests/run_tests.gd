@@ -815,6 +815,14 @@ func test_mechanic_paper_door() -> void:
 	_check(level.ball.position.x > 200.0, "chute forte rasga e segue: %s" % level.ball.position)
 
 
+func test_mechanic_elephant() -> void:
+	var level := await _open_mechanic("elephant", Vector2(200, 200))
+	await _shoot(level, Vector2(-120, 200), Vector2(200, -100), 0.5)
+	_check(level.ball.holder != null, "o elefante suga a bola")
+	await _until(func() -> bool: return level.ball.holder == null, 2.0)
+	_check(level.ball.linear_velocity.y < -700.0, "e a cospe")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
