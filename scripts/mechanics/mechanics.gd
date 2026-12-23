@@ -150,6 +150,8 @@ const ALL := {
 		size = Vector2(80, 82), range = 600.0},
 	"planet": {name = "Planeta", world = "space", script = "world", kind = "planet", sprite = "planet",
 		size = Vector2(150, 152), range = 600.0},
+	"wormhole": {name = "Buraco de minhoca", world = "space", script = "portal", kind = "wormhole", sprite = "wormhole",
+		size = Vector2(150, 151), link = 1},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
