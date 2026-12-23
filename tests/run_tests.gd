@@ -1113,6 +1113,20 @@ func test_mechanic_geyser() -> void:
 	_check(level.ball.position.y < 0.0, "o gêiser lança a bola")
 
 
+func test_mechanic_lava() -> void:
+	var level := await _open_mechanic("lava", Vector2(0, 450), {range = 420.0, speed = 200.0})
+	var lava: Node2D = level.get_node("Lava")._body
+	var start := lava.global_position.y
+	await _seconds(0.5)
+	_check(lava.global_position.y == start, "a lava espera o chute")
+	await _shoot(level, Vector2(0, 240), Vector2.ZERO, 0.2)
+	_check(lava.global_position.y < start, "e sobe com a bola em jogo")
+	await _until(func() -> bool: return level.attempts < 3, 4.0)
+	_check(level.attempts == 2, "até queimar a bola")
+	await _seconds(0.3)
+	_check(lava.global_position.y == start, "a lava recua para a bola nova")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
