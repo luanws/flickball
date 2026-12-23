@@ -951,6 +951,17 @@ func test_mechanic_cactus() -> void:
 	_check(level.ball.kicked and level.ball.position.x > 300.0, "que pode ser chutada dali")
 
 
+func test_mechanic_ghost() -> void:
+	var level := await _open_mechanic("ghost", Vector2(100, 200))
+	var ghost: Mechanic = level.get_node("Ghost")
+	await _until(func() -> bool: return not ghost._solid, 3.0)
+	await _shoot(level, Vector2(-100, 200), Vector2(1000, 0), 0.3)
+	_check(level.ball.position.x > 180.0, "sumido, o fantasma deixa passar")
+	await _until(func() -> bool: return ghost._solid, 3.0)
+	await _shoot(level, Vector2(-100, 200), Vector2(1000, 0), 0.3)
+	_check(level.ball.position.x < 20.0, "visível, ele bloqueia")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
