@@ -28,6 +28,8 @@ var link := 1
 var time := 0.0
 
 var _seen_ball: Ball
+## Sprites que repetem os quadros sozinhos, com os quadros por segundo de cada um.
+var _loops: Dictionary[Sprite2D, float] = {}
 var _lock := 0.0
 
 
@@ -51,6 +53,9 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	time += delta
+	for sprite in _loops:
+		if is_instance_valid(sprite):
+			sprite.frame = int(time * _loops[sprite]) % sprite.hframes
 	_lock = maxf(_lock - delta, 0.0)
 	var ball := current_ball()
 	if ball != _seen_ball:
@@ -106,6 +111,13 @@ func add_sprite(file: String, area: Vector2, parent: Node = self, at := Vector2.
 	var sprite := Sprite2D.new()
 	sprite.texture = load(SPRITES % file)
 	sprite.scale = area / sprite.texture.get_size()
+	if file in MechanicFrames.ALL:
+		var frames: Dictionary = MechanicFrames.ALL[file]
+		sprite.hframes = MechanicFrames.COUNT
+		# `area` é o tamanho do desenho. O quadro tem sobra em volta para os movimentos.
+		sprite.scale = area / MechanicFrames.drawing_size(file)
+		if frames.has("fps"):
+			_loops[sprite] = frames.fps
 	sprite.position = at
 	parent.add_child(sprite)
 	return sprite

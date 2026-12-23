@@ -1,0 +1,27 @@
+class_name MechanicFrames
+## Imagens de mecânicas com animação. Cada uma é uma tira de quadros lado a lado.
+##
+## `fill` é a parte do quadro que o desenho ocupa no primeiro quadro, e o resto é a
+## sobra para os movimentos. Com `fps`, a animação se repete sozinha. Sem ele, a
+## mecânica escolhe o quadro conforme o que está fazendo.
+
+const COUNT := 4
+
+const ALL := {}
+
+
+## Tamanho do desenho no primeiro quadro, sem a sobra.
+static func drawing_size(file: String) -> Vector2:
+	var texture: Texture2D = load(Mechanic.SPRITES % file)
+	return texture.get_size() / Vector2(COUNT, 1) * (ALL[file].fill as Vector2)
+
+
+## Primeiro quadro sem a sobra, para ícones.
+static func first(file: String) -> Texture2D:
+	var texture: Texture2D = load(Mechanic.SPRITES % file)
+	var drawing := drawing_size(file)
+	var frame := texture.get_size() / Vector2(COUNT, 1)
+	var icon := AtlasTexture.new()
+	icon.atlas = texture
+	icon.region = Rect2((frame - drawing) / 2.0, drawing)
+	return icon

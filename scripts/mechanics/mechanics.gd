@@ -172,4 +172,7 @@ static func of_world(world: String) -> Array:
 
 static func icon(id: String) -> Texture2D:
 	var info: Dictionary = ALL[id]
-	return load(info.get("icon", Mechanic.SPRITES % info.get("sprite", info.get("flow_sprite", ""))))
+	if info.has("icon"):
+		return load(info.icon)
+	var file: String = info.get("sprite", info.get("flow_sprite", ""))
+	return MechanicFrames.first(file) if file in MechanicFrames.ALL else load(Mechanic.SPRITES % file)
