@@ -38,6 +38,8 @@ const ALL := {
 		size = Vector2(280, 248), grounded = true, on = 2.0, off = 1.4},
 	"crab": {name = "Caranguejo", world = "beach", script = "carrier", kind = "crab", sprite = "crab",
 		size = Vector2(150, 98), grounded = true, range = 400.0, speed = 260.0, angle = 60.0, toss = 750.0, mover = true},
+	"sand": {name = "Balde de areia", world = "beach", script = "sand", kind = "sand", sprite = "sand_bucket",
+		size = Vector2(110, 110), range = 600.0},
 	"jellyfish": {name = "Água-viva", world = "beach", script = "patrol", kind = "patrol", sprite = "jellyfish",
 		size = Vector2(94, 94), sway = 30.0, range = 250.0, speed = 250.0, vertical = true,
 		from_start = true, mover = true},

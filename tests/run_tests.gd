@@ -801,7 +801,7 @@ func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
 		_check(count == 0 or count >= 4, "%s tem ao menos quatro mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 88, "são 87 mecânicas e o botão")
+	_check(Mechanics.ALL.size() == 89, "são 88 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -994,6 +994,28 @@ func test_mechanic_crab() -> void:
 	_check(level.ball.holder == crab, "o caranguejo pega a bola")
 	await _until(func() -> bool: return level.ball.holder == null, 3.0)
 	_check(level.ball.linear_velocity.y < -400.0, "e joga no fim do caminho")
+
+
+func test_mechanic_sand() -> void:
+	var level := await _open_mechanic("sand", Vector2(-700, -200), {range = 400.0})
+	var sand: Mechanic = level.get_node("Sand")
+	_draw_line([-100, 200, 0, 150, 100, 100])
+	_check(sand._points.size() == 3 and sand._left < 200.0, "o dedo desenha a areia e gasta o balde")
+	_check(level.attempts == 3 and not level.ball.kicked, "desenhar não chuta a bola")
+	_draw_line([-100, 0, 900, 0])
+	_check(sand._points.size() == 2 and is_equal_approx(sand._points[1].x - sand._points[0].x, 400.0),
+			"outro desenho apaga o primeiro e para quando a areia acaba")
+	var ball := level.ball.position
+	_draw_line([ball.x - 200.0, ball.y, ball.x - 100.0, ball.y, ball.x + 150.0, ball.y])
+	_check(sand._points.size() == 2, "a areia não passa por cima da bola")
+	_draw_line([-100, 0, 300, 0])
+	await _shoot(level, Vector2(100, -200), Vector2.ZERO, 1.2)
+	_check(absf(level.ball.position.y + 17.0 + Ball.RADIUS) < 8.0, "a bola se apoia na areia: %.0f" % level.ball.position.y)
+	_draw_line([-100, 200, 100, 100])
+	_check(sand._points.size() == 2 and sand._points[0].y > 150.0, "depois do chute não se desenha mais")
+	level.ball.die()
+	await _seconds(0.8)
+	_check(sand._points.size() == 2, "a areia continua lá na próxima tentativa")
 
 
 func test_mechanic_web() -> void:
