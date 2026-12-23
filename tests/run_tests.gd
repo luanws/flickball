@@ -1127,6 +1127,15 @@ func test_mechanic_lava() -> void:
 	_check(lava.global_position.y == start, "a lava recua para a bola nova")
 
 
+func test_mechanic_hot_rock() -> void:
+	var level := await _open_mechanic("hot_rock", Vector2(100, 100))
+	var hot: Mechanic = level.get_node("HotRock")
+	await _shoot(level, Vector2(100, -80), Vector2(0, 400), 0.3)
+	_check(hot._hits == 1 and not hot._broken, "a rocha racha no primeiro quique")
+	await _shoot(level, Vector2(100, -80), Vector2(0, 400), 0.3)
+	_check(hot._broken, "e quebra no segundo")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
