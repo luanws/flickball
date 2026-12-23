@@ -1084,6 +1084,13 @@ func test_mechanic_shield() -> void:
 	_check(level.ball.position.x < 0.0, "e deixa passar por trás: %s" % level.ball.position)
 
 
+func test_mechanic_crystal() -> void:
+	var level := await _open_mechanic("crystal", Vector2(100, 0))
+	level.ball.gravity_scale = 0.0
+	await _shoot(level, Vector2(-100, 10), Vector2(1000, 0), 0.3)
+	_check(level.ball.linear_velocity.length() > 950.0 and absf(level.ball.linear_velocity.x) < 60.0, "o cristal desvia em 90 graus: %s" % level.ball.linear_velocity)
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
