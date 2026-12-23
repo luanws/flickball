@@ -821,6 +821,7 @@ func test_mechanic_wave() -> void:
 func test_mechanic_parasol() -> void:
 	var level := await _open_mechanic("parasol", Vector2(100, 176))
 	var parasol: Mechanic = level.get_node("Parasol")
+	_check(parasol._solid and parasol._sprite.visible and not parasol._closed_sprite.visible, "o guarda-sol começa só aberto")
 	await _until(func() -> bool: return not parasol._solid, 3.0)
 	await _until(func() -> bool: return parasol._solid, 3.0)
 	await _shoot(level, Vector2(120, -60), Vector2(0, 600), 0.2)
