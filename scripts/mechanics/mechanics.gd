@@ -100,6 +100,9 @@ const ALL := {
 		size = Vector2(120, 144), grounded = true, hold = 0.9},
 	"tombstone": {name = "Lápides gêmeas", world = "haunted", script = "portal", kind = "tombstone", sprite = "tombstone",
 		size = Vector2(150, 160), grounded = true, link = 1},
+	# Selva
+	"plant": {name = "Planta carnívora", world = "jungle", script = "captor", kind = "plant", sprite = "plant",
+		size = Vector2(170, 188), grounded = true, hold = 0.5},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
