@@ -1091,6 +1091,13 @@ func test_mechanic_crystal() -> void:
 	_check(level.ball.linear_velocity.length() > 950.0 and absf(level.ball.linear_velocity.x) < 60.0, "o cristal desvia em 90 graus: %s" % level.ball.linear_velocity)
 
 
+func test_mechanic_darkness() -> void:
+	var level := await _open_mechanic("darkness", Vector2(100, -300))
+	var dark: Polygon2D = level.get_node("Darkness")._dark
+	await _shoot(level, Vector2(200, 100), Vector2.ZERO, 0.1)
+	_check(dark.material.get_shader_parameter("center").distance_to(level.ball.position) < 5.0, "a luz segue a bola")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))

@@ -133,6 +133,8 @@ const ALL := {
 	# Caverna
 	"crystal": {name = "Cristal", world = "cave", script = "bouncer", kind = "crystal", sprite = "crystal",
 		size = Vector2(120, 120), angle = 45.0},
+	"darkness": {name = "Escuridão", world = "cave", script = "world", kind = "darkness", sprite = "lantern",
+		size = Vector2(80, 109), range = 420.0},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
