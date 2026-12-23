@@ -184,6 +184,8 @@ const ALL := {
 		size = Vector2(360, 60), grounded = true},
 	"stalactite": {name = "Estalactite", world = "snow", script = "hazards", kind = "stalactite", sprite = "stalactite",
 		size = Vector2(80, 150), range = 500.0, from_start = true, vertical = true, mover = true},
+	"ice_block": {name = "Bloco de gelo", world = "snow", script = "ice_block", kind = "ice_block", sprite = "ice_block",
+		size = Vector2(100, 100), grounded = true},
 	"snowflake": {name = "Floco cortante", world = "snow", script = "patrol", kind = "patrol", sprite = "snowflake",
 		size = Vector2(116, 116), spin = 160.0, range = 250.0, speed = 250.0, vertical = true,
 		from_start = true, mover = true},
