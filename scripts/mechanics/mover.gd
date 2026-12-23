@@ -7,6 +7,7 @@ const RUN_PAUSE := 1.4
 
 var _body: Node2D
 var _sprite: Sprite2D
+var _players: Array[Sprite2D] = []
 var _going := false
 var _wait := 0.0
 
@@ -22,6 +23,7 @@ func _build() -> void:
 			_body = add_solid(box(size * Vector2(0.95, 0.96)), true)
 			for i in 3:
 				_sprite = add_sprite(info.sprite, Vector2(size.x / 3.0 + 14.0, size.y), _body, Vector2((i - 1) * size.x / 3.0, 0.0))
+				_players.append(_sprite)
 		"windmill":
 			_body = add_solid(box(Vector2(size.x * 0.96, 34.0)), true)
 			add_shape(_body as CollisionObject2D, box(Vector2(34.0, size.y * 0.96)))
@@ -62,6 +64,10 @@ func _step(delta: float, _ball: Ball) -> void:
 		"barrier":
 			var beat := fmod(time, HOP_TIME * 2.0) / HOP_TIME
 			_body.position.y = -sin(beat * PI) * reach if beat < 1.0 else 0.0
+			# Agacha antes de pular e amortece na volta.
+			var pose := 2 if beat < 0.92 else 3 if beat < 1.2 else 1 if beat > 1.8 else 0
+			for player in _players:
+				player.frame = pose
 		"windmill":
 			_body.rotation += deg_to_rad(speed) * delta
 		"giraffe":
