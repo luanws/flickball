@@ -50,6 +50,8 @@ const ALL := {
 		size = Vector2(280, 116), hold = 0.35, speed = 900.0, angle = 0.0},
 	"beehive": {name = "Colmeia", world = "grove", script = "hazards", kind = "beehive", sprite = "beehive",
 		size = Vector2(110, 134)},
+	"frog": {name = "Sapo", world = "grove", script = "frog", kind = "frog", sprite = "frog",
+		size = Vector2(170, 128), grounded = true, speed = 1400.0, angle = 60.0},
 	"spider": {name = "Aranha", world = "grove", script = "patrol", kind = "patrol", sprite = "spider",
 		size = Vector2(140, 108), thread = true, range = 250.0, speed = 250.0, vertical = true,
 		from_start = true, mover = true},
