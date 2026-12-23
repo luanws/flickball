@@ -159,6 +159,8 @@ const ALL := {
 		size = Vector2(120, 144), grounded = true, hold = 0.9},
 	"tombstone": {name = "Lápides gêmeas", world = "haunted", script = "portal", kind = "tombstone", sprite = "tombstone",
 		size = Vector2(150, 160), grounded = true, link = 1},
+	"ghost_potion": {name = "Poção fantasma", world = "haunted", script = "ghost_potion", kind = "ghost_potion",
+		sprite = "ghost_potion", size = Vector2(80, 111)},
 	"skull": {name = "Caveira flamejante", world = "haunted", script = "patrol", kind = "patrol", sprite = "skull",
 		size = Vector2(122, 122), sway = 25.0, range = 250.0, speed = 250.0, vertical = true,
 		from_start = true, mover = true},
