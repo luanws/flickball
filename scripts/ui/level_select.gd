@@ -14,12 +14,17 @@ func _ready() -> void:
 		label.text = str(number)
 		button.disabled = not Progress.is_level_unlocked(number)
 		label.visible = not button.disabled
+		button.get_node("Padlock").visible = button.disabled
 		var stars: StarRow = button.get_node("Stars")
 		stars.visible = not button.disabled
 		stars.show_stars(Progress.stars(number))
 		button.pressed.connect(func() -> void:
 			get_tree().change_scene_to_file(Progress.level_path(number)))
 		_grid.add_child(button)
+
+
+func _on_back_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/ui/menu.tscn")
 
 
 func _on_shop_pressed() -> void:

@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://scripts/ui/coins_label.gd" id="3_coins_label"]
 [ext_resource type="Texture2D" path="res://assets/ui/icon_menu.png" id="4_icon_menu"]
 [ext_resource type="Script" path="res://scripts/ui/tint_button.gd" id="5_tint_button"]
+[ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/stadium.webp" id="n_stadium"]
+[ext_resource type="Script" path="res://scripts/ui/back_action.gd" id="n_back_action"]
 
 [node name="Shop" type="Control"]
 layout_mode = 3
@@ -22,6 +24,16 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.1922, 0.302, 0.4745, 1)
+
+[node name="Scenery" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("n_stadium")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Coins" type="TextureRect" parent="."]
 layout_mode = 1
@@ -96,4 +108,8 @@ stretch_mode = 5
 script = ExtResource("5_tint_button")
 tint = Color(0.8118, 0, 0.1961, 1)
 
+[node name="BackAction" type="Node" parent="."]
+script = ExtResource("n_back_action")
+
 [connection signal="pressed" from="BackButton" to="." method="_on_back_pressed"]
+[connection signal="requested" from="BackAction" to="." method="_on_back_pressed"]

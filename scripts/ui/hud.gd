@@ -58,6 +58,16 @@ func _on_resume_pressed() -> void:
 	get_tree().paused = false
 
 
+## Voltar abre a pausa, fecha a pausa ou, com a fase encerrada, sai para o menu.
+func _on_back_requested() -> void:
+	if get_tree().paused:
+		_on_resume_pressed()
+	elif _level.finished:
+		_on_menu_pressed()
+	else:
+		_on_pause_pressed()
+
+
 func _on_restart_pressed() -> void:
 	_go_to(Progress.level_path(_level.number))
 

@@ -60,6 +60,47 @@ func test_menu_sound_toggle() -> void:
 	_check(Progress.sound_enabled and not AudioServer.is_bus_mute(0), "o botão religa o som")
 
 
+func test_info_panel() -> void:
+	await _open(MENU)
+	await _seconds(0.6)
+	await _click_control("Settings/OptionsMask/Options/InfoButton")
+	var panel: Control = _scene().get_node("InfoPanel")
+	_check(panel.visible, "o ícone de informações abre o painel")
+	await _click_control("InfoPanel/Panel/CloseButton")
+	_check(not panel.visible, "Fechar fecha o painel")
+
+
+func test_back_navigation() -> void:
+	await _open(LEVEL_SELECT)
+	await _click_control("BackButton")
+	await _scene_change()
+	_check(_scene().name == "Menu", "o botão volta para o menu")
+	await _open(SHOP)
+	_press_escape()
+	await _scene_change()
+	_check(_scene().name == "LevelSelect", "Esc sai da loja")
+	await _open_level(1)
+	_press_escape()
+	_check(get_tree().paused, "Esc pausa a fase")
+	await _seconds(0.6)
+	_press_escape()
+	_check(not get_tree().paused, "Esc de novo continua")
+
+
+func test_narrow_screen_shows_whole_level() -> void:
+	var level := await _open_level(1)
+	var window := get_window()
+	var old_size := window.size
+	window.size = Vector2i(1024, 768)
+	await _seconds(0.1)
+	var to_screen := get_viewport().get_canvas_transform()
+	var screen := get_viewport().get_visible_rect().grow(1.0)
+	for point: Vector2 in [Vector2(level.limit_left, 499.0), Vector2(level.limit_right, 499.0)]:
+		_check(screen.has_point(to_screen * point), "%s aparece em 4:3: %s em %s" % [point, to_screen * point, screen])
+	window.size = old_size
+	await _seconds(0.1)
+
+
 func test_shop_navigation() -> void:
 	await _open(LEVEL_SELECT)
 	await _click_control("ShopButton")
@@ -405,6 +446,13 @@ func _mouse_button(screen_position: Vector2, pressed: bool) -> void:
 	event.position = screen_position
 	event.global_position = screen_position
 	get_viewport().push_input(event, true)
+
+
+func _press_escape() -> void:
+	var key := InputEventKey.new()
+	key.keycode = KEY_ESCAPE
+	key.pressed = true
+	get_viewport().push_input(key, true)
 
 
 func _seconds(duration: float) -> void:

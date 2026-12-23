@@ -124,7 +124,13 @@ func _earned_stars() -> int:
 
 
 func _update_view() -> void:
-	_camera.zoom = Vector2.ONE * get_viewport_rect().size.y / VIEW_HEIGHT
+	var screen := get_viewport_rect().size
+	var zoom := screen.y / VIEW_HEIGHT
+	if not follow_ball:
+		# Em telas estreitas, afasta a câmera até a fase caber inteira e mantém o chão no rodapé.
+		zoom = minf(zoom, screen.x / (2.0 * maxf(-limit_left, limit_right)))
+	_camera.zoom = Vector2.ONE * zoom
+	_camera.position.y = (VIEW_HEIGHT - screen.y / zoom) / 2.0
 
 
 func _camera_target() -> float:
