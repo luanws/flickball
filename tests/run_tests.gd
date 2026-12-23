@@ -711,7 +711,7 @@ func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
 		_check(count == 0 or count >= 4, "%s tem ao menos quatro mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 84, "são 83 mecânicas e o botão")
+	_check(Mechanics.ALL.size() == 85, "são 84 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -1281,6 +1281,22 @@ func test_mechanic_elevator() -> void:
 	_check(level.ball.position.y < low - 150.0, "o elevador sobe com a bola: %.0f" % (low - level.ball.position.y))
 
 
+func test_mechanic_spring() -> void:
+	var level := await _open_mechanic("spring", Vector2(0, 255))
+	var spring: Mechanic = level.get_node("Spring")
+	_drag(spring._body.global_position, Vector2(200, 0))
+	_check(is_equal_approx(spring._body.position.x, 200.0) and spring._body.position.y == 0.0, "a mola corre só pelo trilho")
+	_drag(spring._body.global_position, Vector2(900, 255))
+	_check(spring._body.position.x == 500.0, "e para no fim dele")
+	_check(level.attempts == 3 and not level.ball.kicked, "arrastar não chuta nem gasta a bola")
+	await _shoot(level, Vector2(500, 0), Vector2(0, 100), 0.6)
+	_check(level.ball.linear_velocity.y < -500.0, "a mola lança a bola para cima")
+	_drag(spring._body.global_position, Vector2(0, 255))
+	_check(spring._body.position.x == 500.0 and level.attempts == 2, "depois do chute ela não se move mais")
+	await _seconds(0.8)
+	_check(spring._body.position.x == 500.0, "a bola nova encontra a mola onde ela ficou")
+
+
 func test_mechanic_hydrant() -> void:
 	var level := await _open_mechanic("hydrant", Vector2(100, 243))
 	var hydrant: Mechanic = level.get_node("Hydrant")
@@ -1473,8 +1489,12 @@ func _win_levels(first: int, last: int) -> void:
 func _win(number: int, check_panel := true) -> void:
 	var solution: Array = _solutions[number - 1]
 	var level := await _open_level(number, solution[2])
+	var actions: Array = solution[3] if solution.size() > 3 else []
+	# As sem tempo vêm antes do chute.
+	for action: Array in actions.filter(func(item: Array) -> bool: return item[0] == null):
+		await _act(level, action)
 	await _kick(level, solution[0], solution[1])
-	for action: Array in solution[3] if solution.size() > 3 else []:
+	for action: Array in actions.filter(func(item: Array) -> bool: return item[0] != null):
 		await _act(level, action)
 	await _until(func() -> bool: return level.finished or level.attempts < 3, 6.0)
 	_check(level.finished and level.attempts == 3, "o chute faz o gol na fase %d" % number)
@@ -1487,11 +1507,21 @@ func _win(number: int, check_panel := true) -> void:
 
 
 ## Espera os segundos da ação e a executa.
-func _act(_level: Level, action: Array) -> void:
-	await _seconds(action[0])
+func _act(level: Level, action: Array) -> void:
+	await _seconds(action[0] if action[0] else 0.0)
 	match action[1]:
 		"tap":
 			await _click(Vector2(400, 300))
+		"drag":
+			_drag(level.get_node(action[2])._body.global_position, Vector2(action[3], action[4]))
+
+
+## Arrasta de um ponto da fase até outro.
+func _drag(from: Vector2, to: Vector2) -> void:
+	var to_screen := get_viewport().get_canvas_transform()
+	_mouse_button(to_screen * from, true)
+	_mouse_motion(to_screen * to)
+	_mouse_button(to_screen * to, false)
 
 
 func _open(path: String) -> void:
