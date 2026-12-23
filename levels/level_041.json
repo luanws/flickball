@@ -12,9 +12,9 @@
 		{"range": 300, "speed": 200, "type": "skewer", "vertical": false, "x": 450, "y": -150},
 		{"type": "crate", "x": 100, "y": 250},
 		{"type": "crate", "x": 100, "y": 150},
-		{"type": "tnt", "x": 250, "y": 238},
 		{"type": "coin_bronze", "x": 228, "y": 71},
 		{"type": "coin_silver", "x": 211, "y": -271},
-		{"type": "coin_gold", "x": -353, "y": 125}
+		{"type": "coin_gold", "x": -353, "y": 125},
+		{"type": "leaf_pile", "x": 300, "y": 254}
 	]
 }

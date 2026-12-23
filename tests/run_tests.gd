@@ -842,6 +842,12 @@ func test_mechanic_giraffe() -> void:
 	_check(level.ball.position.y < 200.0, "e segura a bola")
 
 
+func test_mechanic_leaf_pile() -> void:
+	var level := await _open_mechanic("leaf_pile", Vector2(100, 254))
+	await _shoot(level, Vector2(-150, 200), Vector2(1200, 0), 0.6)
+	_check(level.ball.linear_velocity.x < 350.0, "as folhas freiam a bola: %s" % level.ball.linear_velocity)
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
