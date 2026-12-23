@@ -72,6 +72,9 @@ const ALL := {
 		size = Vector2(190, 174), hold = 0.7, speed = 1000.0, angle = 45.0},
 	"dry_branch": {name = "Galho seco", world = "autumn", script = "breakable", kind = "branch", sprite = "dry_branch",
 		size = Vector2(320, 79)},
+	# Estádio
+	"keeper": {name = "Goleiro", world = "stadium", script = "mover", kind = "keeper", sprite = "keeper",
+		size = Vector2(92, 170), grounded = true, bounce = 0.7, range = 200.0, speed = 200.0, vertical = false, mover = true},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},

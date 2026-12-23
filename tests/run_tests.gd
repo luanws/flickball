@@ -863,6 +863,16 @@ func test_mechanic_dry_branch() -> void:
 	_check(level.ball.linear_velocity.x > 100.0, "e a bola desce por ele")
 
 
+func test_mechanic_keeper() -> void:
+	var level := await _open_mechanic("keeper", Vector2(100, 215))
+	var keeper: Node2D = level.get_node("Keeper")._body
+	var start := keeper.position.x
+	await _seconds(0.5)
+	_check(absf(keeper.position.x - start) > 30.0, "o goleiro vai e vem")
+	await _shoot(level, keeper.global_position + Vector2(-250, 0), Vector2(1200, 0), 0.25)
+	_check(level.ball.linear_velocity.x < -300.0, "e defende")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
