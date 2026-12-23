@@ -68,6 +68,8 @@ const ALL := {
 	# Outono
 	"leaf_pile": {name = "Monte de folhas", world = "autumn", script = "surface", kind = "leaves", sprite = "leaf_pile",
 		size = Vector2(260, 92), grounded = true},
+	"leaf_whirl": {name = "Redemoinho", world = "autumn", script = "captor", kind = "whirl", sprite = "leaf_whirl",
+		size = Vector2(190, 174), hold = 0.7, speed = 1000.0, angle = 45.0},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},

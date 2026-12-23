@@ -11,9 +11,10 @@
 		{"type": "crate", "x": 150, "y": -250},
 		{"range": 250, "speed": 350, "type": "saw", "vertical": false, "x": 150, "y": 150},
 		{"type": "crate", "x": 0, "y": -250},
-		{"range": 200, "speed": 350, "type": "saw", "vertical": false, "x": 200, "y": 250},
 		{"type": "coin_bronze", "x": -134, "y": -49},
 		{"type": "coin_silver", "x": 496, "y": 66},
-		{"type": "coin_gold", "x": -449, "y": -263}
+		{"type": "coin_gold", "x": -449, "y": -263},
+		{"type": "leaf_pile", "x": 350, "y": 254},
+		{"angle": 330, "speed": 800, "type": "leaf_whirl", "x": 300, "y": -50}
 	]
 }

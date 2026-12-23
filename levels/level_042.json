@@ -11,6 +11,7 @@
 		{"range": 200, "speed": 350, "type": "saw", "vertical": true, "x": -250, "y": 50},
 		{"type": "coin_bronze", "x": -264, "y": -84},
 		{"type": "coin_silver", "x": -480, "y": 101},
-		{"type": "coin_gold", "x": 5, "y": 31}
+		{"type": "coin_gold", "x": 5, "y": 31},
+		{"angle": 0, "speed": 1000, "type": "leaf_whirl", "x": 100, "y": 50}
 	]
 }
