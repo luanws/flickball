@@ -801,7 +801,7 @@ func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
 		_check(count == 0 or count >= 4, "%s tem ao menos quatro mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 89, "são 88 mecânicas e o botão")
+	_check(Mechanics.ALL.size() == 90, "são 89 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -1044,6 +1044,24 @@ func test_mechanic_beehive() -> void:
 	await _shoot(level, Vector2(-100, -100), Vector2(700, -100), 0.4)
 	await _until(func() -> bool: return level.attempts < 2, 6.0)
 	_check(level.attempts == 1, "a colmeia continua funcionando com a bola seguinte")
+
+
+func test_mechanic_frog() -> void:
+	var level := await _open_mechanic("frog", Vector2(0, 236))
+	var frog: Mechanic = level.get_node("Frog")
+	await _shoot(level, Vector2(0, 50), Vector2.ZERO, 1.2)
+	_check(level.ball.holder == frog, "o sapo engole a bola e espera")
+	_mouse_button(Vector2(400, 300), true)
+	await _seconds(0.2)
+	_check(level.ball.holder == frog, "segurar só carrega a força")
+	_mouse_button(Vector2(400, 300), false)
+	var weak := level.ball.linear_velocity.length()
+	_check(level.ball.holder == null and level.ball.linear_velocity.y < -200.0, "soltar cospe a bola")
+	level.ball.die()
+	await _seconds(0.8)
+	await _shoot(level, Vector2(0, 50), Vector2.ZERO, 1.0)
+	await _act(level, [0.0, "hold", 1.0])
+	_check(level.ball.linear_velocity.length() > weak + 300.0, "segurar mais tempo cospe mais forte")
 
 
 func test_mechanic_clothesline() -> void:
