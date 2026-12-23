@@ -83,10 +83,9 @@ func ball_hit(_ball: Ball, _velocity: Vector2) -> void:
 	pass
 
 
-## O jogador tocou na tela enquanto esta mecânica segurava a bola. Devolve se usou o toque.
-## Sem isso, o toque desiste do chute.
-func tapped() -> bool:
-	return false
+## O jogador tocou na tela enquanto esta mecânica segurava a bola.
+func tapped() -> void:
+	pass
 
 
 ## Um botão com a mesma ligação foi apertado.

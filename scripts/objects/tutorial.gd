@@ -4,7 +4,7 @@ extends Node2D
 
 const PULL := Vector2(-140.0, 55.0)
 const AIM_TEXT := "Puxe a bola para trás e solte para chutar"
-const GIVE_UP_TEXT := "Toque na tela para desistir do chute"
+const GIVE_UP_TEXT := "Use o botão ao lado da pausa para reiniciar a bola"
 
 @onready var _level: Level = owner
 @onready var _hand: Sprite2D = $Hand

@@ -81,9 +81,9 @@ func _forget() -> void:
 	_preview.clear()
 
 
-func tapped() -> bool:
+func tapped() -> void:
 	if _held == null:
-		return false
+		return
 	var ball := _held
 	_forget()
 	_lock = 0.7
@@ -94,4 +94,3 @@ func tapped() -> bool:
 	if level():
 		level().shake(6.0)
 	Audio.play(THROW_SOUND, 0.0, 0.6)
-	return true

@@ -93,8 +93,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_start_aim()
 	elif kicked:
 		var mechanic := holder as Mechanic
-		if mechanic == null or not mechanic.tapped():
-			die()
+		if mechanic:
+			mechanic.tapped()
 	elif _spawned and _to_world(button.position).distance_to(global_position) <= RADIUS:
 		_pointer = button.position
 		_start_aim()
