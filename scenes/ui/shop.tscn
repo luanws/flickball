@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/ui/tint_button.gd" id="5_tint_button"]
 [ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/stadium.webp" id="n_stadium"]
 [ext_resource type="Script" path="res://scripts/ui/back_action.gd" id="n_back_action"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_resume.png" id="n_arrow"]
 
 [node name="Shop" type="Control"]
 layout_mode = 3
@@ -79,15 +80,73 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -693
-offset_top = -317
-offset_right = 693
-offset_bottom = 417
+offset_left = -870
+offset_top = -357
+offset_right = 870
+offset_bottom = 377
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/h_separation = 30
 theme_override_constants/v_separation = 30
-columns = 4
+columns = 5
+
+[node name="PreviousButton" type="TextureButton" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -330.0
+offset_top = 400.0
+offset_right = -210.0
+offset_bottom = 510.0
+texture_normal = ExtResource("n_arrow")
+ignore_texture_size = true
+stretch_mode = 5
+flip_h = true
+script = ExtResource("5_tint_button")
+tint = Color(1, 1, 1, 1)
+
+[node name="PageLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -190.0
+offset_top = 405.0
+offset_right = 190.0
+offset_bottom = 505.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.1, 0.2, 1)
+theme_override_constants/outline_size = 16
+theme_override_font_sizes/font_size = 64
+text = "1 a 10"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NextButton" type="TextureButton" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 210.0
+offset_top = 400.0
+offset_right = 330.0
+offset_bottom = 510.0
+texture_normal = ExtResource("n_arrow")
+ignore_texture_size = true
+stretch_mode = 5
+flip_h = false
+script = ExtResource("5_tint_button")
+tint = Color(1, 1, 1, 1)
 
 [node name="BackButton" type="TextureButton" parent="."]
 layout_mode = 1
@@ -113,3 +172,5 @@ script = ExtResource("n_back_action")
 
 [connection signal="pressed" from="BackButton" to="." method="_on_back_pressed"]
 [connection signal="requested" from="BackAction" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="PreviousButton" to="." method="_on_previous_pressed"]
+[connection signal="pressed" from="NextButton" to="." method="_on_next_pressed"]
