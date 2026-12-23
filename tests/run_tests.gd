@@ -899,6 +899,19 @@ func test_mechanic_vine() -> void:
 	_check(level.ball.position.x > 200.0 and level.ball.linear_velocity.y < -300.0, "e é solta do outro lado: %s" % level.ball.position)
 
 
+func test_mechanic_beaver() -> void:
+	var level := await _open_mechanic("beaver", Vector2(100, 185))
+	var beaver: Mechanic = level.get_node("Beaver")
+	var standing := func() -> int: return beaver._blocks.filter(func(block: Node2D) -> bool: return block.visible).size()
+	await _until(func() -> bool: return standing.call() == 0, 6.0)
+	await _until(func() -> bool: return standing.call() == 3, 6.0)
+	_check(standing.call() == 3, "o castor constrói o muro")
+	await _shoot(level, Vector2(-50, 200), Vector2(700, 0), 0.3)
+	_check(level.ball.position.x < 100.0, "que barra a bola")
+	await _until(func() -> bool: return standing.call() == 0, 6.0)
+	_check(standing.call() == 0, "e depois o derruba")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
