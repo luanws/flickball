@@ -35,6 +35,13 @@ func _process(_delta: float) -> void:
 	_reset_button.modulate.a = DISABLED_ALPHA if _reset_button.disabled else 1.0
 
 
+## O botão direito do mouse é um atalho para reiniciar a bola.
+func _unhandled_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button and button.button_index == MOUSE_BUTTON_RIGHT and button.pressed:
+		_on_reset_pressed()
+
+
 ## Só há o que reiniciar com a bola em jogo.
 func _can_reset_ball() -> bool:
 	return not get_tree().paused and not _level.finished \

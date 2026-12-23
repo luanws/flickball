@@ -422,6 +422,23 @@ func test_lose_after_three_deaths() -> void:
 	_check((_scene() as Level).number == 1 and (_scene() as Level).attempts == 3, "reiniciar devolve as tentativas")
 
 
+func test_right_click_resets_ball() -> void:
+	var level := await _open_level(1)
+	_mouse_button(Vector2(960, 500), true, MOUSE_BUTTON_RIGHT)
+	_check(level.attempts == 3, "antes do chute, o botão direito não faz nada")
+	await _kick(level, 80.0, 0.8)
+	await _seconds(0.1)
+	_press_escape()
+	_mouse_button(Vector2(960, 500), true, MOUSE_BUTTON_RIGHT)
+	_check(level.attempts == 3, "na pausa também não")
+	await _seconds(0.6)
+	_press_escape()
+	_mouse_button(Vector2(960, 500), true, MOUSE_BUTTON_RIGHT)
+	_check(level.attempts == 2, "com a bola em jogo, ele reinicia a bola")
+	await _seconds(0.8)
+	_check(is_instance_valid(level.ball) and not level.ball.kicked, "e surge uma bola nova")
+
+
 func test_weak_pull_cancels_kick() -> void:
 	var level := await _open_level(1)
 	await _kick(level, 45.0, 0.05)
