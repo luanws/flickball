@@ -81,6 +81,5 @@ Testes, exportação para web e Android e organização do código estão no [gu
 ## Créditos
 
 - Versão em Godot do [football-game](https://github.com/luanws/football-game), feito originalmente em Unity.
-- Músicas do menu: "Cute" e "Ukulele", por [Bensound](https://www.bensound.com).
-- Músicas das fases: sintetizadas por código para este jogo.
+- Músicas do menu e das fases: sintetizadas por código para este jogo.
 - Parte das imagens, como a maioria dos cenários, dos pisos, das bolas e das mecânicas, foi gerada com o Codex.
