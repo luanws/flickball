@@ -856,6 +856,13 @@ func test_mechanic_leaf_whirl() -> void:
 	_check(level.ball.linear_velocity.angle_to(Vector2(1, -1)) < 0.1 and level.ball.linear_velocity.length() > 900.0, "e a arremessa")
 
 
+func test_mechanic_dry_branch() -> void:
+	var level := await _open_mechanic("dry_branch", Vector2(100, 0))
+	await _shoot(level, Vector2(150, -120), Vector2.ZERO, 1.0)
+	_check(level.get_node("DryBranch")._body.rotation > 0.5, "o galho quebra e vira rampa")
+	_check(level.ball.linear_velocity.x > 100.0, "e a bola desce por ele")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
