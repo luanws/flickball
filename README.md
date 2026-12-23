@@ -1,101 +1,78 @@
 <p align="center">
-  <img src="icon.png" alt="" width="128">
+  <img src="docs/images/banner.webp" alt="Flickball">
 </p>
 
-<h1 align="center">Flickball</h1>
+<p align="center">
+  <b>Puxe, mire e solte.</b><br>
+  Um jogo de chute a gol em que há serras, espetos e barris de TNT no caminho da rede.
+</p>
 
-Jogo de chute a gol em 2D: puxe a bola, mire, solte e desvie de serras, espetos e barris de TNT até a rede. Feito em Godot, para navegador e Android, a partir do [football-game](https://github.com/luanws/football-game), o original em Unity.
+<p align="center">
+  <img src="docs/images/gameplay.webp" alt="Três chutes a gol: derrubando caixas, por cima da TNT e com uma explosão no espaço" width="800">
+</p>
 
-| | |
-| --- | --- |
-| ![Fase na praia](docs/images/beach.webp) | ![Fase entre cerejeiras](docs/images/blossom.webp) |
-| ![Fase na caverna](docs/images/cave.webp) | ![Editor de fases](docs/images/editor.webp) |
+## O jogo
 
-- **100 fases** de uma tela só, com um cenário novo a cada cinco.
-- **Três estrelas por fase:** fazer o gol, acertar na primeira tentativa e pegar todas as moedas.
-- **Loja** com sete bolas novas, compradas com o que você ganha nas fases.
-- **Editor de fases** com 24 cenários.
+- ⚽ **100 fases**, cada uma inteira na tela
+- 🌄 **Cenário e música novos** a cada cinco fases
+- ⭐ **Três estrelas por fase:** faça o gol, acerte de primeira e pegue todas as moedas
+- 🛒 **Loja** para trocar suas moedas por bolas novas
+- 🛠️ **Editor** para criar as suas próprias fases
+
+## Cenários
+
+Da praia ao espaço, são 20 cenários ao longo das fases.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/canyon.webp" alt="Cânion"><br>Cânion</td>
+    <td align="center"><img src="docs/images/stadium.webp" alt="Estádio"><br>Estádio</td>
+    <td align="center"><img src="docs/images/jungle.webp" alt="Selva"><br>Selva</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/snow.webp" alt="Neve"><br>Neve</td>
+    <td align="center"><img src="docs/images/castle.webp" alt="Castelo"><br>Castelo</td>
+    <td align="center"><img src="docs/images/volcano.webp" alt="Vulcão"><br>Vulcão</td>
+  </tr>
+</table>
 
 ## Como jogar
 
-1. Pressione sobre a bola, puxe para o lado oposto ao do chute e solte. Quanto maior o puxão, mais forte o chute.
-2. Se o chute saiu errado, clique em qualquer lugar para desistir dele.
-3. Você tem três tentativas por fase. Desistir, encostar em um obstáculo mortal ou sair do campo gasta uma.
+1. **Puxe** a bola para o lado oposto ao do chute. Quanto maior o puxão, mais forte ela vai.
+2. **Solte** para chutar. Se saiu errado, clique em qualquer lugar para desistir do chute.
+3. **Faça o gol** em até três tentativas. Bater em serras ou espetos, sair do campo ou desistir gasta uma.
 
-## Como rodar
+## Crie suas fases
 
-Com o [Godot 4.8](https://godotengine.org/) instalado, abra a pasta no editor e aperte F5, ou rode:
+<p align="center">
+  <img src="docs/images/editor.webp" alt="Editor de fases" width="800">
+</p>
+
+Pinte o terreno, espalhe obstáculos, escolha um dos 24 cenários e teste na hora com F5. Os atalhos estão no [guia do editor](docs/editor.md).
+
+## Mais telas
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/menu.webp" alt="Menu"><br>Menu</td>
+    <td align="center"><img src="docs/images/level_select.webp" alt="Seleção de fases"><br>Seleção de fases</td>
+    <td align="center"><img src="docs/images/shop.webp" alt="Loja"><br>Loja</td>
+  </tr>
+</table>
+
+## Rode na sua máquina
+
+Instale o [Godot 4.8](https://godotengine.org/), baixe este repositório e rode na pasta dele:
 
 ```shell
 godot --path .
 ```
 
-## Editor de fases
-
-Abra pelo menu do jogo. Escolha uma ferramenta no painel e clique na fase, ou arraste para pintar terreno. No cartão "Fase" ficam o nome, o cenário, a largura e o número de tentativas. Selecione uma serra ou um espeto para mudar o percurso, a velocidade e a direção.
-
-| Ação | Atalho |
-| --- | --- |
-| Testar a fase | F5 |
-| Salvar | Ctrl+S |
-| Desfazer / refazer | Ctrl+Z / Ctrl+Y |
-| Copiar / recortar / colar | Ctrl+C / Ctrl+X / Ctrl+V |
-| Apagar a seleção | Delete |
-| Apagar o que está sob o mouse | Botão direito |
-| Mover a vista | Espaço ou botão do meio |
-| Aproximar / afastar | Roda do mouse |
-
-Cada ferramenta também tem uma tecla, que aparece ao passar o mouse sobre ela. Para voltar do teste, pause e toque no botão de menu.
-
-As fases criadas ficam em `user://levels` e não dão moedas nem estrelas.
-
-## Desenvolvimento
-
-### Estrutura
-
-| Pasta | Conteúdo |
-| --- | --- |
-| `levels` | As 100 fases, um JSON para cada uma, no mesmo formato do editor |
-| `scenes/levels` | A cena que monta qualquer fase a partir do JSON |
-| `scenes/objects` | Bola, gol, moedas, obstáculos e efeitos |
-| `scenes/ui` | Menu, seleção de fases, loja e interface da fase |
-| `scenes/editor` | Editor e a cena que testa a fase aberta nele |
-| `scripts` | Código, com a mesma divisão das cenas. Em `autoload` ficam o progresso salvo e o áudio |
-| `tests` | Testes e um chute vencedor de cada fase |
-
-### Testes
-
-Os testes abrem as cenas reais e jogam com eventos de mouse, sem alterar o progresso salvo. Eles também vencem as 100 fases com os chutes de `tests/solutions.json` (ângulo em graus, força de 0 a 1 e segundos de espera). Quem mudar uma fase precisa conferir o chute dela.
-
-```shell
-godot --headless --path . --import
-godot --headless --path . --fixed-fps 120 res://tests/run_tests.tscn
-```
-
-Para rodar só uma parte, passe trechos dos nomes no final, por exemplo `-- pause tnt`.
-
-### Exportação
-
-Instale antes os templates de exportação do Godot 4.8, em Editor > Gerenciar templates de exportação. Crie também as pastas `build/web` e `build/android`, que ficam fora do git.
-
-**Web**
-
-```shell
-godot --headless --path . --export-release Web build/web/index.html
-python -m http.server -d build/web
-```
-
-O jogo não abre direto do arquivo, por isso o servidor local.
-
-**Android**
-
-```shell
-godot --headless --path . --export-debug Android build/android/flickball.apk
-```
-
-Exige o JDK 17 ou mais novo e o Android SDK com `build-tools;36.1.0` e `platforms;android-36`, configurados nas preferências do editor do Godot. Esse APK é só para teste. Para publicar em loja, é preciso uma chave de assinatura própria.
+Testes, exportação para web e Android e organização do código estão no [guia de desenvolvimento](docs/development.md).
 
 ## Créditos
 
-- Músicas "Cute" e "Ukulele", por [Bensound](https://www.bensound.com).
+- Versão em Godot do [football-game](https://github.com/luanws/football-game), feito originalmente em Unity.
+- Músicas do menu: "Cute" e "Ukulele", por [Bensound](https://www.bensound.com).
+- Músicas das fases: sintetizadas por código para este jogo.
 - Parte das imagens, como a maioria dos cenários, foi gerada com o Codex.

@@ -1,0 +1,48 @@
+# Desenvolvimento
+
+[Voltar ao README](../README.md)
+
+## Estrutura
+
+| Pasta | Conteúdo |
+| --- | --- |
+| `levels` | As 100 fases, um JSON para cada uma, no mesmo formato do editor |
+| `scenes/levels` | A cena que monta qualquer fase a partir do JSON |
+| `scenes/objects` | Bola, gol, moedas, obstáculos e efeitos |
+| `scenes/ui` | Menu, seleção de fases, loja e interface da fase |
+| `scenes/editor` | Editor e a cena que testa a fase aberta nele |
+| `assets/audio/sceneries` | A música de cada cenário, com o mesmo nome do fundo em `assets/sprites/backgrounds` |
+| `scripts` | Código, com a mesma divisão das cenas. Em `autoload` ficam o progresso salvo e o áudio |
+| `tests` | Testes e um chute vencedor de cada fase |
+
+## Testes
+
+Os testes abrem as cenas reais e jogam com eventos de mouse, sem alterar o progresso salvo. Eles também vencem as 100 fases com os chutes de `tests/solutions.json` (ângulo em graus, força de 0 a 1 e segundos de espera). Quem mudar uma fase precisa conferir o chute dela.
+
+```shell
+godot --headless --path . --import
+godot --headless --path . --fixed-fps 120 res://tests/run_tests.tscn
+```
+
+Para rodar só uma parte, passe trechos dos nomes no final, por exemplo `-- pause tnt`.
+
+## Exportação
+
+Instale antes os templates de exportação do Godot 4.8, em Editor > Gerenciar templates de exportação. Crie também as pastas `build/web` e `build/android`, que ficam fora do git.
+
+**Web**
+
+```shell
+godot --headless --path . --export-release Web build/web/index.html
+python -m http.server -d build/web
+```
+
+O jogo não abre direto do arquivo, por isso o servidor local.
+
+**Android**
+
+```shell
+godot --headless --path . --export-debug Android build/android/flickball.apk
+```
+
+Exige o JDK 17 ou mais novo e o Android SDK com `build-tools;36.1.0` e `platforms;android-36`, configurados nas preferências do editor do Godot. Esse APK é só para teste. Para publicar em loja, é preciso uma chave de assinatura própria.
