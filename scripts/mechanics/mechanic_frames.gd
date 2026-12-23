@@ -7,7 +7,9 @@ class_name MechanicFrames
 
 const COUNT := 4
 
-const ALL := {}
+const ALL := {
+	"mole": {fill = Vector2(0.831, 0.989), fps = 6.0},
+}
 
 
 ## Tamanho do desenho no primeiro quadro, sem a sobra.
