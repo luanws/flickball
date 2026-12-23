@@ -642,6 +642,34 @@ func test_mechanics_table() -> void:
 		_check(Mechanics.icon(id) != null, "%s tem ícone" % id)
 
 
+func test_mechanic_frames() -> void:
+	for file: String in MechanicFrames.ALL:
+		var texture: Texture2D = load(Mechanic.SPRITES % file)
+		var fill: Vector2 = MechanicFrames.ALL[file].fill
+		_check(texture.get_width() % MechanicFrames.COUNT == 0, "%s tem quadros de largura igual" % file)
+		_check(fill.x > 0.4 and fill.y > 0.4 and fill.x <= 1.0 and fill.y <= 1.0, "%s ocupa boa parte do quadro" % file)
+	for id in ["mole", "crab", "keeper", "geyser"]:
+		var level := await _open_mechanic(id, Vector2(200, 200))
+		var sprite: Sprite2D = _animated(level)
+		var seen := {}
+		for i in 60:
+			seen[sprite.frame] = true
+			await _seconds(0.02)
+		_check(seen.size() == MechanicFrames.COUNT, "%s passa por todos os quadros" % id)
+	var level := await _open_mechanic("plant", Vector2(100, 206))
+	var plant := _animated(level)
+	await _shoot(level, Vector2(-100, 200), Vector2(1000, 0), 0.35)
+	_check(level.ball.holder != null and plant.frame >= 2, "a planta fecha a boca ao engolir")
+
+
+## Primeiro sprite com quadros de animação da fase.
+func _animated(level: Level) -> Sprite2D:
+	for sprite: Sprite2D in level.find_children("*", "Sprite2D", true, false):
+		if sprite.hframes > 1:
+			return sprite
+	return null
+
+
 func test_editor_places_mechanics() -> void:
 	await _open(EDITOR)
 	var editor := _scene()
