@@ -13,9 +13,9 @@
 		{"type": "crate", "x": -100, "y": 50},
 		{"type": "crate", "x": -100, "y": -50},
 		{"range": 200, "speed": 350, "type": "saw", "vertical": false, "x": 100, "y": 250},
-		{"type": "tnt", "x": -250, "y": 238},
 		{"type": "coin_bronze", "x": -119, "y": -316},
 		{"type": "coin_silver", "x": -423, "y": -161},
-		{"type": "coin_gold", "x": -340, "y": 203}
+		{"type": "coin_gold", "x": -340, "y": 203},
+		{"type": "beaver", "x": -250, "y": 185}
 	]
 }
