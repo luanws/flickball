@@ -16,7 +16,7 @@
 
 - ⚽ **100 fases**, cada uma inteira na tela
 - 🌄 **Cenário e música novos** a cada cinco fases, com pisos que combinam
-- 🌀 **93 mecânicas**, pelo menos quatro em cada mundo: cogumelos que lançam a bola, portais, canhões, gols trancados, alvos em ordem, molas que você posiciona, um segundo chute no ar, gravidade baixa e muito mais
+- 🌀 **94 mecânicas**, pelo menos quatro em cada mundo: cogumelos que lançam a bola, portais, canhões, gols trancados, alvos em ordem, molas que você posiciona, um segundo chute no ar, gravidade baixa e muito mais
 - ⭐ **Três estrelas por fase:** faça o gol, acerte de primeira e pegue todas as moedas
 - 🛒 **Loja com 100 bolas** para comprar com suas moedas: seleções, frutas, bichos, planetas e muito mais
 - ☄️ **100 rastros** para a bola, também na loja: fogo, bolhas, raios, arco-íris, galáxias e muito mais

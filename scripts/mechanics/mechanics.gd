@@ -147,6 +147,8 @@ const ALL := {
 		icon = "res://assets/sprites/goal.png", size = Vector2(252, 262), grounded = true},
 	"cactus": {name = "Cacto", world = "desert", script = "captor", kind = "cactus", sprite = "cactus",
 		size = Vector2(120, 119), hold = 0.0},
+	"carpet": {name = "Tapete voador", world = "desert", script = "carpet", kind = "carpet", sprite = "carpet",
+		size = Vector2(220, 67), range = 900.0, speed = 420.0},
 	"tumbleweed": {name = "Arbusto seco", world = "desert", script = "patrol", kind = "patrol", sprite = "tumbleweed",
 		size = Vector2(116, 116), spin = 220.0, hop = 50.0, range = 250.0, speed = 250.0, vertical = false,
 		from_start = true, mover = true},

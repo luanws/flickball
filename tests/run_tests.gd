@@ -801,7 +801,7 @@ func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
 		_check(count == 0 or count >= 4, "%s tem ao menos quatro mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 94, "são 93 mecânicas e o botão")
+	_check(Mechanics.ALL.size() == 95, "são 94 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -1449,6 +1449,26 @@ func test_mechanic_cactus() -> void:
 	await _kick(level, 20.0, 0.8)
 	await _seconds(0.3)
 	_check(level.ball.kicked and level.ball.position.x > 300.0, "que pode ser chutada dali")
+
+
+func test_mechanic_carpet() -> void:
+	var level := await _open_mechanic("carpet", Vector2(0, 100), {range = 600.0})
+	var carpet: Mechanic = level.get_node("Carpet")
+	await _shoot(level, Vector2(0, -50), Vector2.ZERO, 0.6)
+	_check(level.ball.holder == carpet, "a bola pousa no tapete")
+	var start := level.ball.position
+	var to_screen := get_viewport().get_canvas_transform()
+	_mouse_button(to_screen * Vector2(300, -200), true)
+	await _seconds(0.5)
+	_check(level.ball.position.x > start.x + 60.0 and level.ball.position.y < start.y - 40.0, "e vai para onde está o dedo")
+	_mouse_motion(to_screen * Vector2(-300, 0))
+	await _seconds(0.6)
+	_check(carpet._velocity.x < -200.0, "e muda de rumo quando ele se move")
+	_mouse_button(to_screen * Vector2(-300, 0), false)
+	await _seconds(0.7)
+	_check(level.ball.holder == carpet and carpet._velocity.length() < 10.0, "sem o dedo, ele para no ar")
+	await _until(func() -> bool: return level.ball.holder == null, 8.0)
+	_check(level.ball.holder == null, "a magia acaba e a bola cai")
 
 
 func test_mechanic_ghost() -> void:
