@@ -148,6 +148,8 @@ const ALL := {
 	# Espaço
 	"gravity": {name = "Gravidade baixa", world = "space", script = "world", kind = "gravity", sprite = "gravity",
 		size = Vector2(80, 82), range = 600.0},
+	"planet": {name = "Planeta", world = "space", script = "world", kind = "planet", sprite = "planet",
+		size = Vector2(150, 152), range = 600.0},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
