@@ -72,6 +72,8 @@ func _step(delta: float, _ball: Ball) -> void:
 			_body.rotation += deg_to_rad(speed) * delta
 		"giraffe":
 			_body.rotation = deg_to_rad(lerpf(20.0, -45.0, 0.5 - 0.5 * cos(time * TAU / 3.4)))
+			# Come embaixo e sorri no alto, piscando de vez em quando.
+			_sprite.frame = 1 if fmod(time, 2.3) < 0.15 else 2 if _body.rotation > 0.1 else 3 if _body.rotation < -0.55 else 0
 		"stampede":
 			var run_time := reach / speed
 			var beat := fmod(time, run_time + RUN_PAUSE) - RUN_PAUSE
