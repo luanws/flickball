@@ -1048,6 +1048,15 @@ func test_mechanic_elevator() -> void:
 	_check(level.ball.position.y < low - 150.0, "o elevador sobe com a bola: %.0f" % (low - level.ball.position.y))
 
 
+func test_mechanic_hydrant() -> void:
+	var level := await _open_mechanic("hydrant", Vector2(100, 243))
+	var hydrant: Mechanic = level.get_node("Hydrant")
+	await _until(func() -> bool: return not hydrant.is_blowing(), 3.0)
+	await _until(func() -> bool: return hydrant.is_blowing(), 3.0)
+	await _shoot(level, Vector2(100, 150), Vector2.ZERO, 0.5)
+	_check(level.ball.position.y < 50.0, "o jato levanta a bola")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))

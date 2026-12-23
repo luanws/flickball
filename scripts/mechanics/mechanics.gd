@@ -120,6 +120,9 @@ const ALL := {
 		size = Vector2(44, 260), grounded = true, on = 1.8, off = 1.6},
 	"elevator": {name = "Elevador", world = "city", script = "mover", kind = "elevator", sprite = "elevator",
 		size = Vector2(240, 122), range = 350.0, speed = 200.0, vertical = true, mover = true},
+	"hydrant": {name = "Hidrante", world = "city", script = "wind", kind = "hydrant", sprite = "hydrant",
+		size = Vector2(80, 114), grounded = true, width = 120.0, force = 3200.0, on = 1.5, off = 1.0,
+		range = 450.0, angle = 90.0, color = Color(0.55, 0.85, 1.0, 0.9)},
 	# Botão, usado pelo portão e pela ponte levadiça.
 	"button": {name = "Botão", world = "village", script = "gate", kind = "button", sprite = "button",
 		size = Vector2(110, 41), grounded = true, link = 1},
