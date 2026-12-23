@@ -1008,6 +1008,15 @@ func test_mechanic_ice() -> void:
 	_check(level.ball.linear_velocity.x > 450.0, "a bola dispara no gelo: %s" % level.ball.linear_velocity)
 
 
+func test_mechanic_snow_patch() -> void:
+	var level := await _open_mechanic("snow_patch", Vector2(100, 270))
+	await _shoot(level, Vector2(-120, 245), Vector2(800, 0), 0.6)
+	_check(level.ball.mass > 1.3 and level.ball.get_node("Shape").shape.radius > 55.0, "a bola cresce na neve: %.2f" % level.ball.mass)
+	level.ball.die()
+	await _seconds(0.8)
+	_check(is_equal_approx(level.ball.get_node("Shape").shape.radius, Ball.RADIUS), "a bola nova tem o tamanho normal")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
