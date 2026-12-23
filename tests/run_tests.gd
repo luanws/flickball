@@ -1025,6 +1025,19 @@ func test_mechanic_stalactite() -> void:
 	_check(level.attempts == 2, "e cai em quem passa embaixo")
 
 
+func test_mechanic_traffic_light() -> void:
+	var level := await _open_mechanic("traffic_light", Vector2(100, 170))
+	var light: Mechanic = level.get_node("TrafficLight")
+	await _until(func() -> bool: return not light._solid, 3.0)
+	await _seconds(0.1)
+	await _shoot(level, Vector2(-50, 240), Vector2(1000, 0), 0.3)
+	_check(level.ball.position.x > 180.0, "no verde a bola passa")
+	await _until(func() -> bool: return light._solid, 3.0)
+	await _seconds(0.1)
+	await _shoot(level, Vector2(-50, 240), Vector2(1000, 0), 0.3)
+	_check(level.ball.position.x < 80.0, "no vermelho ela para")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
