@@ -935,6 +935,13 @@ func test_mechanic_quicksand() -> void:
 	_check(level.attempts == 2, "até engolir a bola")
 
 
+func test_mechanic_mirage() -> void:
+	var level := await _open_mechanic("mirage", Vector2(100, 169))
+	await _shoot(level, Vector2(-150, 200), Vector2(800, 0), 0.7)
+	_check(not level.finished and level.ball.position.x > 200.0, "o gol falso não vale nem segura a bola")
+	_check(level.get_node("Mirage")._sprite.modulate.a < 0.4, "e se desfaz")
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
