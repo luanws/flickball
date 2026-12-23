@@ -664,6 +664,8 @@ func test_editor_places_mechanics() -> void:
 	await _click(_editor_point(Vector2(300, 250)))
 	_check(editor.data.objects.size() == 2, "as mecânicas são colocadas com um clique")
 	_check(editor.data.objects[0].y + 160.0 == 300.0, "e as de chão encaixam nele")
+	await _seconds(0.2)
+	_check(editor.get_node("Canvas/Objects").get_child(0)._body.rotation < -1.5, "a ponte levadiça aparece em pé")
 	editor._select_tool("select")
 	await _click(_editor_point(Vector2(300, 250)))
 	_check(editor.get_node("%AngleRow").visible and not editor.get_node("%LinkRow").visible, "só aparecem as opções do objeto")
