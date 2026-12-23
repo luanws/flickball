@@ -113,7 +113,8 @@ func add_sprite(file: String, area: Vector2, parent: Node = self, at := Vector2.
 
 ## Corpo sólido. Os que se mexem precisam ser `moving` para empurrarem a bola.
 func add_solid(shape: Shape2D, moving := false, at := Vector2.ZERO, friction := FRICTION) -> StaticBody2D:
-	var body: StaticBody2D = AnimatableBody2D.new() if moving else StaticBody2D.new()
+	# Parado no editor, um corpo animado perderia a posição e a rotação iniciais.
+	var body: StaticBody2D = AnimatableBody2D.new() if moving and level() else StaticBody2D.new()
 	body.collision_layer = WORLD_LAYER
 	body.collision_mask = WORLD_LAYER | BALL_LAYER
 	body.physics_material_override = PhysicsMaterial.new()
