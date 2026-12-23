@@ -669,6 +669,13 @@ func test_mechanic_mole() -> void:
 	_check(level.ball.linear_velocity.x < -500.0, "a toupeira rebate a bola")
 
 
+func test_mechanic_windmill() -> void:
+	var level := await _open_mechanic("windmill", Vector2(100, 0), {speed = 200.0})
+	level.ball.gravity_scale = 0.0
+	await _shoot(level, Vector2(200, -100), Vector2.ZERO, 1.2)
+	_check(level.ball.linear_velocity.length() > 200.0, "as pás empurram a bola: %s" % level.ball.linear_velocity)
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
