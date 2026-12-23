@@ -11,6 +11,7 @@
 		{"type": "tnt", "x": 450, "y": 38},
 		{"type": "coin_bronze", "x": 419, "y": -109},
 		{"type": "coin_silver", "x": 180, "y": -39},
-		{"type": "coin_gold", "x": -332, "y": 251}
+		{"type": "coin_gold", "x": -332, "y": 251},
+		{"angle": 0, "speed": 900, "type": "log", "x": 250, "y": 0}
 	]
 }

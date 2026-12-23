@@ -715,6 +715,15 @@ func test_mechanic_web() -> void:
 	_check(level.ball.holder == null and absf(level.ball.position.x - 100.0) < 25.0, "e a solta no lugar: %s" % level.ball.position)
 
 
+func test_mechanic_log() -> void:
+	var level := await _open_mechanic("log", Vector2(100, 0), {angle = 30.0})
+	await _shoot(level, Vector2(-200, 170), Vector2(900, -560), 0.35)
+	_check(level.ball.holder != null and not level.ball.visible, "a bola entra no tronco")
+	await _until(func() -> bool: return level.ball.holder == null, 2.0)
+	await _seconds(0.05)
+	_check(level.ball.position.x > 230.0 and level.ball.linear_velocity.angle_to(Vector2.from_angle(-PI / 6)) < 0.2, "e sai pela outra ponta: %s" % level.ball.position)
+
+
 func _open_mechanic(id: String, at: Vector2, options := {}) -> Level:
 	var data := LevelData.create_empty()
 	data.objects.append(LevelData.new_object(id, at).merged(options, true))
