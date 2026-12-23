@@ -14,8 +14,17 @@
 | `assets/audio/sceneries` | A música de cada cenário, com o mesmo nome do fundo em `assets/sprites/backgrounds` |
 | `assets/tiles` | Uma imagem para cada piso, com todas as peças e rampas. Os nomes estão em `Terrain.GROUNDS` |
 | `scripts` | Código, com a mesma divisão das cenas. Em `autoload` ficam o progresso salvo e o áudio |
+| `scripts/mechanics` | As mecânicas dos mundos. A tabela de todas está em `mechanics.gd`, e cada script cuida de uma família parecida |
 | `web` | A página da versão web, com a tela de carregamento. As imagens e a fonte ficam embutidas no fim do arquivo |
 | `tests` | Testes e um chute vencedor de cada fase |
+
+## Criar uma mecânica
+
+1. Acrescente a entrada em `Mechanics.ALL`, com nome, mundo, tamanho, script, `kind` e as opções que ela usa.
+2. Trate o `kind` novo no script da família ou crie um que estenda `Mechanic`, com `_build` (desenhos e colisões) e `_step` (cada passo da física).
+3. Ponha a imagem em `assets/sprites/mechanics`.
+
+O editor, o formato das fases e os ícones usam a tabela, então não precisam de mudança. Para segurar, soltar ou transportar a bola, use `hold`, `release`, `stick` e `teleport` de `Ball`.
 
 ## Testes
 
