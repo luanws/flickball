@@ -135,6 +135,8 @@ const ALL := {
 		size = Vector2(190, 230), grounded = true},
 	"fireflies": {name = "Vaga-lumes", world = "forest", script = "toggler", kind = "fireflies", sprite = "glow_platform",
 		size = Vector2(230, 60)},
+	"liana": {name = "Liana", world = "forest", script = "liana", kind = "liana", sprite = "liana",
+		size = Vector2(60, 60), range = 350.0, hanging = true},
 	"owl": {name = "Coruja", world = "forest", script = "patrol", kind = "patrol", sprite = "owl",
 		size = Vector2(150, 112), range = 250.0, speed = 250.0, vertical = true,
 		from_start = true, mover = true},

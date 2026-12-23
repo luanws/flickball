@@ -801,7 +801,7 @@ func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
 		_check(count == 0 or count >= 4, "%s tem ao menos quatro mecânicas, e não %d" % [scenery, count])
-	_check(Mechanics.ALL.size() == 93, "são 92 mecânicas e o botão")
+	_check(Mechanics.ALL.size() == 94, "são 93 mecânicas e o botão")
 	for id: String in Mechanics.ALL:
 		var object := LevelData.new_object(id, Vector2(50, 0))
 		for key in LevelData.OPTIONS:
@@ -1382,6 +1382,21 @@ func test_mechanic_vine() -> void:
 	_check(level.ball.holder != null, "a bola agarra o cipó")
 	await _until(func() -> bool: return level.ball.holder == null, 2.0)
 	_check(level.ball.position.x > 200.0 and level.ball.linear_velocity.y < -300.0, "e é solta do outro lado: %s" % level.ball.position)
+
+
+func test_mechanic_liana() -> void:
+	var level := await _open_mechanic("liana", Vector2(0, -400))
+	var liana: Mechanic = level.get_node("Liana")
+	await _shoot(level, Vector2(-250, -50), Vector2(900, -100), 0.5)
+	_check(level.ball.holder == liana, "a bola agarra a argola")
+	await _seconds(3.0)
+	_check(level.ball.holder == liana, "e balança até o toque")
+	var next := level.ball.position
+	await _seconds(1.0 / FPS)
+	var way := level.ball.position - next
+	await _click(Vector2(400, 300))
+	_check(level.ball.holder == null and level.ball.linear_velocity.normalized().dot(way.normalized()) > 0.9,
+			"o toque solta a bola na direção do balanço")
 
 
 func test_mechanic_beaver() -> void:
