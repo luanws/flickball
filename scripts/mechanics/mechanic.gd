@@ -296,11 +296,15 @@ func touches(area: Area2D, ball: Ball) -> bool:
 
 ## A bola cabe neste ponto sem entrar em nada sólido.
 func fits(at: Vector2) -> bool:
+	return ball_fits(get_world_2d(), at)
+
+
+static func ball_fits(world: World2D, at: Vector2) -> bool:
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = circle(Ball.RADIUS * 0.9)
 	query.transform = Transform2D(0.0, at)
 	query.collision_mask = WORLD_LAYER
-	return get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+	return world.direct_space_state.intersect_shape(query, 1).is_empty()
 
 
 func to_world(screen_position: Vector2) -> Vector2:

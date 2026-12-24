@@ -953,6 +953,20 @@ func test_special_freeze() -> void:
 	_check(eagle.time > time, "depois ela volta a se mover")
 
 
+func test_special_ghost() -> void:
+	_stock("ghost", 1)
+	var data := LevelData.create_empty()
+	for y in [0, 1, 2]:
+		data.terrain[Vector2i(2, y)] = Terrain.BLOCK
+	var level := await _open_custom(data)
+	await _shoot(level, Vector2(-100, 100), Vector2(1400, -250), 0.05)
+	_check(level.use_special("ghost") and level.ball.is_ghost(), "a bola vira fantasma")
+	await _seconds(0.35)
+	_check(level.ball.position.x > 330.0, "ela atravessa a parede: %.0f" % level.ball.position.x)
+	await _shoot(level, Vector2(0, -300), Vector2.ZERO, 0.7)
+	_check(not level.ball.is_ghost() and level.ball.modulate == Color.WHITE, "depois ela volta a ser sólida")
+
+
 func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
