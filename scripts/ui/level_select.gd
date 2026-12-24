@@ -1,7 +1,6 @@
 extends Control
 
 const LEVEL_BUTTON := preload("res://scenes/ui/level_button.tscn")
-const LEVELS_PER_WORLD := 5
 const LONG_NUMBER_FONT_SIZE := 60
 
 ## Mundo na tela, a partir de 0. Cada mundo reúne as fases seguidas de um mesmo cenário.
@@ -20,13 +19,13 @@ func _ready() -> void:
 	Audio.play_menu_music()
 	_total_stars.text = "%d/%d" % [Progress.total_stars(), Progress.LEVEL_COUNT * 3]
 	var level := Level.selected if Level.selected else Progress.last_unlocked_level()
-	_show_world((level - 1) / LEVELS_PER_WORLD)
+	_show_world((level - 1) / Progress.LEVELS_PER_WORLD)
 
 
 func _show_world(world: int) -> void:
 	_world = world
-	var first := world * LEVELS_PER_WORLD + 1
-	var last := mini(first + LEVELS_PER_WORLD - 1, Progress.LEVEL_COUNT)
+	var first := world * Progress.LEVELS_PER_WORLD + 1
+	var last := mini(first + Progress.LEVELS_PER_WORLD - 1, Progress.LEVEL_COUNT)
 	var data := LevelFiles.read(Level.data_path(first))
 	_world_name.text = LevelData.BACKGROUNDS[data.background]
 	_page_label.text = "Mundo %d" % (world + 1)

@@ -9,7 +9,7 @@ const MENU := "res://scenes/ui/menu.tscn"
 const EDITOR := "res://scenes/editor/level_editor.tscn"
 const LEVEL_SELECT := "res://scenes/ui/level_select.tscn"
 const SOLUTIONS := "res://tests/solutions.json"
-const LEVELS_PER_SCENERY := 5
+const LEVELS_PER_SCENERY := 10
 const SHOP := "res://scenes/ui/shop.tscn"
 
 var _failures := 0
@@ -331,6 +331,22 @@ func test_win_levels_76_to_100() -> void:
 	await _win_levels(76, 100)
 
 
+func test_win_levels_101_to_125() -> void:
+	await _win_levels(101, 125)
+
+
+func test_win_levels_126_to_150() -> void:
+	await _win_levels(126, 150)
+
+
+func test_win_levels_151_to_175() -> void:
+	await _win_levels(151, 175)
+
+
+func test_win_levels_176_to_200() -> void:
+	await _win_levels(176, 200)
+
+
 func test_last_level_ends_in_level_select() -> void:
 	await _win(Progress.LEVEL_COUNT)
 	await _click_control("Hud/WinPanel/NextButton")
@@ -383,11 +399,11 @@ func test_crates_match_scenery() -> void:
 
 func test_level_select_worlds() -> void:
 	Level.selected = 0
-	Progress.unlock_level(23)
+	Progress.unlock_level(43)
 	await _open(LEVEL_SELECT)
 	_check(_scene().get_node("%PageLabel").text == "Mundo 5", "abre no mundo da última fase liberada")
 	_check(_scene().get_node("%WorldName").text == "Vilarejo", "mostra o nome do mundo")
-	_check(_scene().get_node("%Grid").get_child(0).get_node("Number").text == "21", "o mundo começa na primeira fase dele")
+	_check(_scene().get_node("%Grid").get_child(0).get_node("Number").text == "41", "o mundo começa na primeira fase dele")
 	for world in 4:
 		await _click_control("PreviousButton")
 	_check(_scene().get_node("%WorldName").text == "Montanhas", "a seta volta os mundos")
@@ -547,12 +563,12 @@ func test_music_follows_scenery() -> void:
 	await _seconds(0.6)
 	_check(playing.call() == "mountains" and Audio._music.playing, "a fase 1 toca a música das montanhas")
 	var started: float = Audio._music.get_playback_position()
-	await _open_level(5)
+	await _open_level(10)
 	await _seconds(0.6)
-	_check(playing.call() == "mountains" and Audio._music.get_playback_position() >= started, "a música continua até a fase 5")
-	await _open_level(6)
+	_check(playing.call() == "mountains" and Audio._music.get_playback_position() >= started, "a música continua até a fase 10")
+	await _open_level(11)
 	await _seconds(0.6)
-	_check(playing.call() == "meadow" and Audio._music.playing, "a fase 6 muda a música")
+	_check(playing.call() == "meadow" and Audio._music.playing, "a fase 11 muda a música")
 	_check(is_equal_approx(Audio._music.volume_db, Audio.MUSIC_VOLUME_DB), "o volume volta depois da troca")
 	await _open(LEVEL_SELECT)
 	await _seconds(0.6)
@@ -717,7 +733,7 @@ func test_stars() -> void:
 	await _win(1)
 	_check(Progress.star_count(1) == 3, "com todas as moedas a fase tem três estrelas")
 	await _open(LEVEL_SELECT)
-	_check(_scene().get_node("%TotalStars").text == "3/300", "a seleção de fases mostra o total")
+	_check(_scene().get_node("%TotalStars").text == "3/600", "a seleção de fases mostra o total")
 	Progress.earn_stars(2, Progress.Star.GOAL)
 	var level := await _open_level(2, _solutions[1][2])
 	level.attempts = 2
@@ -864,12 +880,36 @@ func test_old_stars_are_paid() -> void:
 	_check(Progress.coins == 40 + 375 + 75 - 4 * 75 + 125, "a segunda estrela da fase paga mais que a primeira")
 
 
+## O progresso de quando cada mundo tinha cinco fases vai para os números novos, uma vez só.
+func test_old_levels_are_moved() -> void:
+	var old := ConfigFile.new()
+	old.set_value("player", "star_reward", Progress.STAR_REWARDS)
+	for number in range(2, 9):
+		old.set_value("levels", str(number), true)
+	old.set_value("stars", "5", 7)
+	old.set_value("stars", "7", 3)
+	old.set_value("level_coins", "7", ["CoinGold"])
+	old.save(Progress.save_path)
+	Progress.reload()
+	Progress.reload()
+	_check(Progress.stars(5) == 7 and Progress.stars(12) == 3 and Progress.stars(7) == 0, "as estrelas acompanham as fases")
+	_check(Progress.is_coin_taken(12, "CoinGold") and not Progress.is_coin_taken(7, "CoinGold"), "as moedas pegas também")
+	_check(Progress.is_level_unlocked(13) and not Progress.is_level_unlocked(14), "o mundo seguinte continua aberto até onde estava")
+	_check(Progress.is_level_unlocked(6) and not Progress.is_level_unlocked(7), "a primeira fase nova do mundo vencido fica aberta")
+	_check(Progress.last_unlocked_level() == 13, "a seleção abre no mundo em que o jogador parou")
+	_check(Progress.coins == Progress.INITIAL_COINS, "mudar os números não paga nada")
+	_reset_progress()
+	Progress.earn_stars(7, Progress.Star.GOAL)
+	Progress.reload()
+	_check(Progress.stars(7) == Progress.Star.GOAL, "o progresso novo não muda de lugar")
+
+
 ## Todas as estrelas pagam o prêmio uma vez só, inclusive a quem já as tinha.
 func test_all_stars_prize() -> void:
 	for number in range(2, Progress.LEVEL_COUNT + 1):
 		Progress.earn_stars(number, 7)
 	Progress.earn_stars(1, Progress.Star.GOAL | Progress.Star.ALL_COINS)
-	_check(not Progress.has_prize() and Progress.coins < Progress.ALL_STARS_PRIZE, "com 299 estrelas ainda não há prêmio")
+	_check(not Progress.has_prize() and Progress.coins < Progress.ALL_STARS_PRIZE, "com 599 estrelas ainda não há prêmio")
 	var balance := Progress.coins
 	await _win(1)
 	_check(Progress.coins >= balance + Progress.ALL_STARS_PRIZE, "a última estrela paga o prêmio")

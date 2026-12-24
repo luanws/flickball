@@ -4,7 +4,10 @@ extends Node
 signal coins_changed(coins: int)
 signal sound_changed
 
-const LEVEL_COUNT := 100
+const LEVEL_COUNT := 200
+const LEVELS_PER_WORLD := 10
+## Fases por mundo no progresso salvo antes de os mundos dobrarem de tamanho.
+const OLD_LEVELS_PER_WORLD := 5
 const INITIAL_COINS := 100
 ## Moedas ganhas pela primeira, segunda e terceira estrela de cada fase.
 const STAR_REWARDS: Array[int] = [75, 125, 175]
@@ -66,6 +69,7 @@ func reload() -> void:
 	var error := _config.load(save_path)
 	if error != OK and error != ERR_FILE_NOT_FOUND:
 		push_warning("Não foi possível ler o progresso: %s" % error_string(error))
+	_move_old_levels()
 	_pay_old_stars()
 	_pay_prize()
 
@@ -188,6 +192,34 @@ func _pay_old_stars() -> void:
 		difference += stars_value(star_count(level)) - star_count(level) * int(paid)
 	_store("player", "star_reward", STAR_REWARDS)
 	coins += difference
+
+
+## Leva o progresso de quando cada mundo tinha menos fases para os números que elas têm hoje.
+func _move_old_levels() -> void:
+	if _config.get_value("player", "levels_per_world", OLD_LEVELS_PER_WORLD) == LEVELS_PER_WORLD:
+		return
+	# Sem salvar ainda: quem está começando grava junto com o primeiro progresso.
+	_config.set_value("player", "levels_per_world", LEVELS_PER_WORLD)
+	var had_progress := false
+	for section: String in ["levels", "stars", "level_coins"]:
+		if not _config.has_section(section):
+			continue
+		had_progress = true
+		var moved := {}
+		for key in _config.get_section_keys(section):
+			var index := int(key) - 1
+			var world := index / OLD_LEVELS_PER_WORLD
+			moved[world * LEVELS_PER_WORLD + index % OLD_LEVELS_PER_WORLD + 1] = _config.get_value(section, key)
+		_config.erase_section(section)
+		for number: int in moved:
+			_config.set_value(section, str(number), moved[number])
+	if not had_progress:
+		return
+	# Quem já venceu a antiga última fase de um mundo, e por isso abriu o seguinte, recebe a primeira das novas.
+	for last in range(OLD_LEVELS_PER_WORLD, LEVEL_COUNT + 1, LEVELS_PER_WORLD):
+		if stars(last) & Star.GOAL or _config.get_value("levels", str(last + OLD_LEVELS_PER_WORLD + 1), false):
+			_config.set_value("levels", str(last + 1), true)
+	_store("player", "levels_per_world", LEVELS_PER_WORLD)
 
 
 func _is_level_earned(number: int) -> bool:

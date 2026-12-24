@@ -14,14 +14,14 @@
 
 ## O jogo
 
-- ⚽ **100 fases**, cada uma inteira na tela
-- 🌄 **Cenário e música novos** a cada cinco fases, com pisos que combinam
+- ⚽ **200 fases**, cada uma inteira na tela
+- 🌄 **Cenário e música novos** a cada dez fases, com pisos que combinam
 - 🌀 **100 mecânicas**, pelo menos quatro em cada mundo: cogumelos que lançam a bola, portais, canhões, gols trancados, alvos em ordem, molas que você posiciona, um segundo chute no ar, tirolesas, tapetes voadores que seguem o dedo, rampas de areia que você desenha, gravidade baixa e muito mais
 - ⭐ **Três estrelas por fase:** faça o gol, acerte de primeira e pegue todas as moedas
 - 🛒 **Loja com 100 bolas** para comprar com suas moedas: seleções, frutas, bichos, planetas e muito mais
 - ☄️ **100 rastros** para a bola, também na loja: fogo, bolhas, raios, arco-íris, galáxias e muito mais
 - ✨ **Especiais** para comprar com moedas e usar quando quiser, como segundo chute, congelar, fantasma e câmera lenta
-- 🏆 **Prêmio de 1 milhão de moedas** para quem consegue as 300 estrelas
+- 🏆 **Prêmio de 1 milhão de moedas** para quem consegue as 600 estrelas
 - 🛠️ **Editor** para criar as suas próprias fases
 
 ## Trailer
