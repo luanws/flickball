@@ -10,6 +10,8 @@ const INITIAL_COINS := 100
 const STAR_REWARDS: Array[int] = [75, 125, 175]
 ## Quanto cada estrela pagava antes de existirem os rastros. Depois disso, o valor pago fica no progresso salvo.
 const OLD_STAR_REWARD := 25
+## Moedas de quem consegue todas as estrelas do jogo, uma única vez.
+const ALL_STARS_PRIZE := 1_000_000
 ## O que a loja vende. Cada chave é também o nome da propriedade com o item em uso.
 const SHOP_ITEMS := {&"ball": BallSkins.ALL, &"trail": BallTrails.ALL}
 ## Onde ficam salvos os itens comprados de cada tipo.
@@ -65,6 +67,7 @@ func reload() -> void:
 	if error != OK and error != ERR_FILE_NOT_FOUND:
 		push_warning("Não foi possível ler o progresso: %s" % error_string(error))
 	_pay_old_stars()
+	_pay_prize()
 
 
 ## Volume de 0 a 1 de um canal de áudio: Master, Music ou Effects.
@@ -144,6 +147,20 @@ func earn_stars(level: int, earned: int) -> void:
 	_store("stars", str(level), stars(level) | earned)
 	_store("player", "star_reward", STAR_REWARDS)
 	coins += stars_value(star_count(level)) - stars_value(before)
+	_pay_prize()
+
+
+## O prêmio por todas as estrelas já foi pago.
+func has_prize() -> bool:
+	return _config.get_value("player", "all_stars_prize", false)
+
+
+## Também paga, ao abrir o jogo, quem já tinha todas as estrelas.
+func _pay_prize() -> void:
+	if has_prize() or total_stars() < LEVEL_COUNT * Star.size():
+		return
+	_store("player", "all_stars_prize", true)
+	coins += ALL_STARS_PRIZE
 
 
 ## Paga a diferença das estrelas ganhas quando valiam menos, uma única vez.

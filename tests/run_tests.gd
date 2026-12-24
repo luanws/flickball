@@ -851,6 +851,27 @@ func test_old_stars_are_paid() -> void:
 	_check(Progress.coins == 40 + 375 + 75 - 4 * 75 + 125, "a segunda estrela da fase paga mais que a primeira")
 
 
+## Todas as estrelas pagam o prêmio uma vez só, inclusive a quem já as tinha.
+func test_all_stars_prize() -> void:
+	for number in range(2, Progress.LEVEL_COUNT + 1):
+		Progress.earn_stars(number, 7)
+	Progress.earn_stars(1, Progress.Star.GOAL | Progress.Star.ALL_COINS)
+	_check(not Progress.has_prize() and Progress.coins < Progress.ALL_STARS_PRIZE, "com 299 estrelas ainda não há prêmio")
+	var balance := Progress.coins
+	await _win(1)
+	_check(Progress.coins >= balance + Progress.ALL_STARS_PRIZE, "a última estrela paga o prêmio")
+	_check(_scene().get_node("Hud/%Prize").visible, "o painel de vitória mostra o prêmio")
+	balance = Progress.coins
+	Progress.reload()
+	await _win(1)
+	_check(Progress.coins == balance, "o prêmio não é pago de novo")
+	_check(not _scene().get_node("Hud/%Prize").visible, "nem aparece de novo no painel")
+	Progress._config.erase_section_key("player", "all_stars_prize")
+	Progress._config.save(Progress.save_path)
+	Progress.reload()
+	_check(Progress.coins == balance + Progress.ALL_STARS_PRIZE, "quem já tinha todas recebe ao abrir o jogo")
+
+
 func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
