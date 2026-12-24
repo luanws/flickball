@@ -1143,6 +1143,28 @@ func test_special_light_gravity() -> void:
 	_check(ball.global_position.distance_to(last) < 25.0, "a bola segue a mira: %s e %s" % [ball.global_position, last])
 
 
+func test_special_coin_magnet() -> void:
+	_stock("coin_magnet", 2)
+	var level := await _open_custom(LevelData.create_empty())
+	_check(not level.use_special("coin_magnet") and Progress.special_count("coin_magnet") == 2, "sem moedas na fase, ele não é gasto")
+	var data := LevelData.create_empty()
+	data.objects.append(LevelData.new_object("coin_gold", Vector2(0, -300)))
+	data.objects.append(LevelData.new_object("coin_silver", Vector2(700, -300)))
+	level = await _open_custom(data)
+	var near: Coin = level.get_node("CoinGold")
+	var far: Coin = level.get_node("CoinSilver")
+	await _shoot(level, Vector2(-250, -300), Vector2.ZERO, 0.02)
+	_check(level.use_special("coin_magnet"), "o ímã vale em voo")
+	await _seconds(0.5)
+	_check(not is_instance_valid(near), "a moeda próxima vem até a bola")
+	_check(is_instance_valid(far) and far.position == Vector2(700, -300), "a distante fica no lugar")
+	await _shoot(level, Vector2(440, -300), Vector2(0, -300), 0.08)
+	_check(far.position != Vector2(700, -300), "ao se aproximar, ela também é puxada")
+	level.ball.die()
+	await _seconds(0.8)
+	_check(far.position.distance_to(Vector2(700, -300)) < 1.0, "a moeda que não chegou volta para o lugar")
+
+
 func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
