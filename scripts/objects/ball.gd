@@ -15,6 +15,9 @@ const MIN_POWER := 0.1
 ## Em voo é mais difícil acertar a bola, então vale tocar perto dela.
 const REKICK_RADIUS := RADIUS * 2.0
 const MAX_GROWTH := 1.5
+## Pontos da linha da mira.
+const AIM_DOTS := 9
+const LONG_AIM_DOTS := 40
 ## Mudança de velocidade a partir da qual a batida faz som e a que toca no volume máximo.
 const MIN_IMPACT := 120.0
 const LOUD_IMPACT := 1200.0
@@ -29,6 +32,8 @@ var kicked := false
 var can_rekick := false
 ## Quando verdadeiro, a bola já fez o gol e não pode mais morrer.
 var immortal := false
+## Quando verdadeiro, a mira mostra bem mais da trajetória.
+var long_aim := false
 var power := 0.0
 var aim_angle := 0.0
 ## Quem segura a bola agora, como a teia ou o carrinho, ou null.
@@ -212,7 +217,7 @@ func _update_aim() -> void:
 	var texture_size := _arrow_fill.texture.get_size()
 	_arrow_fill.region_rect = Rect2(0.0, 0.0, texture_size.x * power, texture_size.y)
 	if power > MIN_POWER:
-		_preview.show_path(global_position, _kick_velocity(), gravity_scale)
+		_preview.show_path(global_position, _kick_velocity(), gravity_scale, LONG_AIM_DOTS if long_aim else AIM_DOTS)
 	else:
 		_preview.clear()
 
