@@ -724,8 +724,7 @@ func test_shop_pages() -> void:
 			seen.append(card.item_id)
 			var texture: Texture2D = card.get_node("%Ball").texture
 			_check(texture == BallSkins.texture(card.item_id) and texture.get_width() >= 256, "%s tem desenho próprio" % card.item_id)
-			var title: Label = card.get_node("%Title")
-			_check(title.get_minimum_size().x <= 262.0, "o nome %s cabe no cartão" % title.text)
+			_check_title(card)
 		if page < 9:
 			await _click_control("NextButton")
 	_check(seen == BallSkins.ALL.keys(), "as páginas mostram todas as bolas, sem repetir")
@@ -789,7 +788,7 @@ func test_trail_pages() -> void:
 			names[card.get_node("%Title").text] = true
 			var material: ShaderMaterial = card.get_node("%Trail").material
 			looks[[material.get_shader_parameter(&"style"), material.get_shader_parameter(&"palette")]] = true
-			_check(card.get_node("%Title").get_minimum_size().x <= 262.0, "o nome %s cabe no cartão" % card.item_id)
+			_check_title(card)
 			var ball: Control = card.get_node("%Ball")
 			var gap := (ball.position + ball.size / 2.0).distance_to(card.get_node("%Trail").get_point_position(0))
 			_check(gap < 1.0, "o rastro %s sai do centro da bola" % card.item_id)
@@ -882,13 +881,17 @@ func test_buy_specials() -> void:
 	var cards := _scene().get_node("%Grid").get_children()
 	_check(cards.map(func(card: ShopCard) -> String: return card.item_id) == Specials.ALL.keys(), "a aba mostra todos os especiais")
 	for card: ShopCard in cards:
-		_check(card.get_node("%Title").get_minimum_size().x <= 262.0, "o nome %s cabe no cartão" % card.item_id)
+		_check_title(card)
 	var id: String = Specials.ALL.keys()[0]
 	var price: int = Specials.ALL[id].price
 	Progress.coins = price * 2 + 1
 	await _click_control("Grid/" + id)
 	_check(Progress.special_count(id) == 0, "o primeiro toque só pede confirmação")
 	_check(_scene().get_node("%Description").text == Specials.ALL[id].description, "e explica o efeito")
+	var price_label: Label = _scene().get_node("%Grid").get_child(0).get_node("%Price")
+	var info: Control = _scene().get_node("%Grid").get_child(0).get_node("%InfoButton")
+	var question := price_label.position.x + (price_label.size.x - price_label.get_minimum_size().x) / 2.0
+	_check(info.position.x + info.size.x <= question, "a pergunta da compra não cobre o botão de informação")
 	await _click_control("Grid/" + id)
 	_check(Progress.special_count(id) == 1 and Progress.coins == price + 1, "o segundo toque compra e desconta")
 	await _click_control("Grid/" + id)
@@ -2279,6 +2282,14 @@ func _shoot(level: Level, from: Vector2, velocity: Vector2, wait: float) -> void
 	level.ball.teleport(from, velocity)
 	level.ball.kicked = true
 	await _seconds(wait)
+
+
+## O nome precisa ficar longe da borda verde, que se fecha para dentro no alto do cartão.
+func _check_title(card: ShopCard) -> void:
+	var title: Label = card.get_node("%Title")
+	var center := title.position.x + title.size.x / 2.0
+	var half := title.get_minimum_size().x / 2.0
+	_check(center - half >= 35.0 and center + half <= 260.0, "o nome %s não encosta na borda do cartão" % title.text)
 
 
 ## Põe especiais no estoque do jogador.

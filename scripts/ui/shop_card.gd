@@ -7,6 +7,9 @@ signal info_requested
 
 const PRICE_COLOR := Color(0.85, 0.45, 0.0)
 const TOO_EXPENSIVE_COLOR := Color(0.7, 0.2, 0.2)
+## A pergunta da compra divide a linha com o botão que explica o especial.
+const PRICE_FONT_SIZE := 50
+const CONFIRM_FONT_SIZE := 42
 const OWNED_COLOR := Color(0.0, 0.5, 0.15)
 ## Amostra do rastro: centro e tamanho da bola, a ponta da linha e a velocidade simulada em pixels por segundo.
 const SAMPLE_HEAD := Vector2(212, 130)
@@ -74,5 +77,7 @@ func refresh(confirming: bool) -> void:
 		_price.add_theme_color_override(&"font_color", OWNED_COLOR)
 	else:
 		_price.text = "Comprar?" if confirming else str(price)
+		_price.add_theme_font_size_override(&"font_size",
+				CONFIRM_FONT_SIZE if is_special and confirming else PRICE_FONT_SIZE)
 		_price.add_theme_color_override(&"font_color",
 				PRICE_COLOR if Progress.coins >= price else TOO_EXPENSIVE_COLOR)
