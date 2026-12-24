@@ -905,10 +905,8 @@ func test_special_buttons() -> void:
 	_stock("second_kick", 2)
 	var level := await _open_level(1)
 	var button: SpecialButton = level.get_node("Hud/%Specials/second_kick")
-	_check(button.visible and button.disabled, "o botão aparece e espera o chute")
+	_check(button.visible and not button.disabled, "o botão aparece e já vale antes do chute")
 	_check(not level.get_node("Hud/%Specials/ghost").visible, "quem não tem o especial não vê o botão")
-	_press_key(KEY_1)
-	_check(Progress.special_count("second_kick") == 2, "antes do chute, a tecla não gasta nada")
 	await _shoot(level, Vector2(0, -300), Vector2.ZERO, 0.05)
 	await _click_control("Hud/TopBar/Specials/second_kick")
 	_check(Progress.special_count("second_kick") == 1 and level.ball.can_rekick, "o botão gasta um e ativa o efeito")
@@ -934,6 +932,55 @@ func test_special_second_kick() -> void:
 	await _kick(level, 90.0, 0.6)
 	await _seconds(0.1)
 	_check(Engine.time_scale == 1.0 and level.ball.linear_velocity.y < -900.0, "o segundo chute sai e solta o tempo")
+
+
+## Antes do chute, o segundo chute e o fantasma ficam guardados para um toque, um de cada vez.
+func test_specials_wait_for_tap() -> void:
+	_stock("second_kick", 1)
+	_stock("ghost", 1)
+	var level := await _open_custom(LevelData.create_empty())
+	_check(level.use_special("ghost") and level.use_special("second_kick"), "os dois são aceitos antes do chute")
+	await _seconds(1.5)
+	_check(not level.ball.is_ghost() and Engine.time_scale == 1.0 and level.attempts == 3, "nada muda enquanto a bola espera")
+	await _kick(level, 80.0, 0.9)
+	await _seconds(0.2)
+	_check(level.ball.kicked and not level.ball.can_rekick and not level.ball.is_ghost(), "o chute sozinho não ativa nenhum")
+	await _click(Vector2(400, 300))
+	_check(level.ball.can_rekick and Engine.time_scale < 0.1 and not level.ball.is_ghost(), "o primeiro toque ativa só o último")
+	await _kick(level, 90.0, 0.6)
+	await _seconds(0.1)
+	_check(level.ball.linear_velocity.y < -900.0 and not level.ball.is_ghost(), "mirar o segundo chute não gasta o outro")
+	await _click(Vector2(400, 300))
+	_check(level.ball.is_ghost(), "o toque seguinte ativa o fantasma")
+	await _until(func() -> bool: return not level.ball.is_ghost(), 2.0)
+	_check(not level.ball.is_ghost(), "e ele acaba sozinho")
+
+
+## Congelar e câmera lenta agem na hora, mas o tempo deles só conta depois do chute.
+func test_specials_before_kick() -> void:
+	_stock("freeze", 1)
+	_stock("slow_motion", 1)
+	var level := await _open_mechanic("eagle", Vector2(300, -100))
+	var eagle: Node2D = level.get_children().filter(func(node: Node) -> bool: return node is Mechanic)[0]
+	_check(level.use_special("freeze"), "congela antes do chute")
+	var time: float = eagle.time
+	await _seconds(6.0)
+	_check(eagle.time == time, "a águia espera o chute parada")
+	# Outra parada mais curta no meio não encerra esta.
+	level.stop_obstacles(0.5)
+	await _seconds(1.0)
+	_check(eagle.time == time, "o gongo não encurta o efeito")
+	await _shoot(level, Vector2(-400, 100), Vector2.ZERO, 4.0)
+	_check(eagle.time == time, "depois do chute, ela ainda fica parada")
+	await _seconds(1.5)
+	_check(eagle.time > time, "e volta a se mover no fim do tempo")
+	level.ball.die()
+	await _seconds(0.8)
+	_check(level.use_special("slow_motion"), "a câmera lenta também vale antes do chute")
+	await _seconds(6.0)
+	_check(is_equal_approx(Engine.time_scale, 0.35), "ela espera o chute")
+	await _shoot(level, Vector2(-400, -300), Vector2.ZERO, 5.5)
+	_check(Engine.time_scale == 1.0, "e acaba depois dele")
 
 
 func test_special_freeze() -> void:

@@ -9,6 +9,7 @@ func _init() -> void:
 	duration = 0.9
 	color = Color(0.5, 1.0, 0.85)
 	radius = 68.0
+	tap_hint = "Toque para atravessar"
 
 
 static func can_start(level: Level) -> bool:
@@ -30,4 +31,5 @@ func _end() -> void:
 
 ## Se o tempo acabar dentro de uma parede, a bola só volta ao normal do outro lado.
 func _is_over() -> bool:
-	return not _has_ball() or (_left <= 0.0 and Mechanic.ball_fits(get_world_2d(), ball.global_position))
+	return not _has_ball() or (not _acting and level().finished) \
+			or (_left <= 0.0 and Mechanic.ball_fits(get_world_2d(), ball.global_position))

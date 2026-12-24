@@ -38,7 +38,8 @@ var won_prize := false
 var _camera_offset := 0.0
 var _first_attempts := 0
 var _shake := 0.0
-var _stops := 0
+## Quantos efeitos mantêm os obstáculos parados agora.
+var _holds := 0
 var _coins: Array[String] = []
 
 @onready var _spawn: Marker2D = $BallSpawn
@@ -106,22 +107,25 @@ func shake(strength: float) -> void:
 
 ## Congela serras, espetos e mecânicas que se movem por um tempo.
 func stop_obstacles(duration: float) -> void:
-	_set_obstacles_running(false)
-	_stops += 1
-	var stop := _stops
+	hold_obstacles(true)
 	await get_tree().create_timer(duration, false, true).timeout
-	# Se houve outra parada no meio, é ela que decide a hora de voltar.
-	if stop == _stops:
-		_set_obstacles_running(true)
+	hold_obstacles(false)
+
+
+## Para os obstáculos ou desfaz uma parada. Eles só voltam quando a última acaba.
+func hold_obstacles(held: bool) -> void:
+	_holds += 1 if held else -1
+	_set_obstacles_running(_holds == 0)
 
 
 func has_moving_obstacles() -> bool:
 	return get_children().any(func(node: Node) -> bool: return node.is_in_group(Mechanic.MOVERS))
 
 
-## Os especiais só valem com a bola em jogo, e o mesmo não se acumula.
+## Os especiais valem antes ou depois do chute, e o mesmo não se acumula.
 func can_use_special(id: String) -> bool:
-	if finished or get_tree().paused or not is_instance_valid(ball) or ball.is_queued_for_deletion() or not ball.kicked:
+	if finished or get_tree().paused or not is_instance_valid(ball) or ball.is_queued_for_deletion() \
+			or not (ball.kicked or ball.can_aim()):
 		return false
 	var effect: GDScript = Specials.ALL[id].effect
 	return Progress.special_count(id) > 0 and not _is_special_running(effect) and effect.can_start(self)

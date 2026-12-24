@@ -2,6 +2,9 @@ class_name Special
 extends Node2D
 ## Efeito que dura um tempo sobre a bola em jogo, com um anel que mostra quanto falta.
 ## Pode vir de um especial comprado na loja ou de uma mecânica da fase.
+##
+## Usado antes do chute, ele já age, mas o tempo só conta depois que a bola sai. Os que têm
+## `tap_hint` esperam um toque na tela com a bola em voo, para o jogador escolher o momento.
 
 const HINT_HEIGHT := 170.0
 
@@ -17,8 +20,11 @@ var radius := 78.0
 ## Cor que cobre a fase durante o efeito.
 var tint := Color.TRANSPARENT
 var hint_text := ""
+var tap_hint := ""
 
 var _left := 0.0
+var _acting := false
+var _counting := false
 var _hint: Label
 
 
@@ -37,7 +43,8 @@ func start(target: Ball) -> void:
 func finish() -> void:
 	set_physics_process(false)
 	_release_time()
-	_end()
+	if _acting:
+		_end()
 	queue_free()
 
 
@@ -46,23 +53,33 @@ func level() -> Level:
 
 
 func _ready() -> void:
-	if hint_text:
-		_hint = Mechanic.hint_label(hint_text)
-		add_child(_hint)
-	if time_scale < 1.0:
-		_slowing.append(self)
-		_update_time()
-	_begin()
+	_hint = Mechanic.hint_label(tap_hint)
+	add_child(_hint)
+	if ball.kicked or not tap_hint:
+		_act()
 	_follow_ball()
 
 
 func _physics_process(delta: float) -> void:
-	# O passo da física encolhe junto com o tempo.
-	_left -= delta / Engine.time_scale if time_scale < 1.0 else delta
+	_counting = _counting or (_has_ball() and ball.kicked)
+	if _acting and _counting:
+		# O passo da física encolhe junto com o tempo.
+		_left -= delta / Engine.time_scale if time_scale < 1.0 else delta
 	if _is_over():
 		finish()
 	else:
 		_follow_ball()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button == null or button.button_index != MOUSE_BUTTON_LEFT or not button.pressed:
+		return
+	if is_waiting_tap() and get_script().can_start(level()):
+		# Um toque ativa um especial só, e nenhuma mecânica junto.
+		get_viewport().set_input_as_handled()
+		_act()
+		Audio.play(Mechanic.THROW_SOUND, -4.0, 0.6)
 
 
 func _exit_tree() -> void:
@@ -79,13 +96,27 @@ func _notification(what: int) -> void:
 
 
 func _draw() -> void:
-	if tint.a > 0.0:
+	if _acting and tint.a > 0.0:
 		draw_rect(Rect2(-9000.0, -5000.0, 18000.0, 10000.0), tint)
 	if not _has_ball():
 		return
 	var center := to_local(ball.global_position)
 	draw_arc(center, radius, 0.0, TAU, 48, Color(0.0, 0.0, 0.0, 0.4), 13.0, true)
 	draw_arc(center, radius, -PI / 2.0, -PI / 2.0 + TAU * maxf(_left / duration, 0.0), 48, color, 8.0, true)
+
+
+## Guardado para um toque, com a bola já em voo. No segundo chute, o toque é para mirar.
+func is_waiting_tap() -> bool:
+	return not _acting and _has_ball() and ball.kicked and not ball.can_rekick and not level().finished
+
+
+func _act() -> void:
+	_acting = true
+	_hint.text = hint_text
+	if time_scale < 1.0:
+		_slowing.append(self)
+		_update_time()
+	_begin()
 
 
 ## O efeito entrou em ação.
@@ -107,9 +138,16 @@ func _has_ball() -> bool:
 
 
 func _follow_ball() -> void:
-	if _hint and _has_ball():
+	_hint.visible = _has_ball() and (_acting or _is_next_tap())
+	if _has_ball():
 		_hint.global_position = ball.global_position + Vector2(-_hint.size.x / 2.0, -HINT_HEIGHT)
 	queue_redraw()
+
+
+## O toque vai para o último especial guardado, então só a dica dele aparece.
+func _is_next_tap() -> bool:
+	var waiting := level().get_children().filter(func(node: Node) -> bool: return node is Special and node.is_waiting_tap())
+	return not waiting.is_empty() and waiting.back() == self
 
 
 func _release_time() -> void:
