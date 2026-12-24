@@ -934,6 +934,25 @@ func test_special_second_kick() -> void:
 	_check(Engine.time_scale == 1.0 and level.ball.linear_velocity.y < -900.0, "o segundo chute sai e solta o tempo")
 
 
+func test_special_freeze() -> void:
+	_stock("freeze", 2)
+	var level := await _open_custom(LevelData.create_empty())
+	await _shoot(level, Vector2(-250, -100), Vector2.ZERO, 0.1)
+	_check(not level.use_special("freeze") and Progress.special_count("freeze") == 2, "sem nada para parar, ele não é gasto")
+	level = await _open_mechanic("eagle", Vector2(300, -100))
+	var eagle: Node2D = level.get_children().filter(func(node: Node) -> bool: return node is Mechanic)[0]
+	await _shoot(level, Vector2(-400, 100), Vector2.ZERO, 0.1)
+	_check(level.use_special("freeze"), "congela a águia")
+	var time: float = eagle.time
+	await _seconds(2.0)
+	_check(eagle.time == time, "ela fica parada")
+	level.ball.die()
+	await _seconds(1.0)
+	_check(eagle.time == time, "e continua parada para a próxima bola")
+	await _seconds(2.5)
+	_check(eagle.time > time, "depois ela volta a se mover")
+
+
 func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
