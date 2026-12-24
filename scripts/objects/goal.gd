@@ -4,7 +4,8 @@ extends Node2D
 signal scored(ball: Ball)
 
 const LOCK := preload("res://assets/sprites/mechanics/goal_lock.webp")
-const LOCK_WIDTH := 230.0
+## A imagem cobre a goleira inteira, com as correntes recortadas no contorno da rede.
+const LOCK_WIDTH := 256.0
 const CONFETTI := preload("res://scenes/objects/confetti.tscn")
 
 @export var goal_sound: AudioStream
