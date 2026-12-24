@@ -115,6 +115,10 @@ func stop_obstacles(duration: float) -> void:
 		_set_obstacles_running(true)
 
 
+func has_moving_obstacles() -> bool:
+	return get_children().any(func(node: Node) -> bool: return node.is_in_group(Mechanic.MOVERS))
+
+
 ## Os especiais só valem com a bola em jogo, e o mesmo não se acumula.
 func can_use_special(id: String) -> bool:
 	if finished or get_tree().paused or not is_instance_valid(ball) or ball.is_queued_for_deletion() or not ball.kicked:
