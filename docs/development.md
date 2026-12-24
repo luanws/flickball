@@ -46,7 +46,7 @@ Para rodar só uma parte, passe trechos dos nomes no final, por exemplo `-- paus
 
 ## Publicação
 
-Cada push na `main` roda os testes, exporta a versão web e publica em https://luanws.github.io/flickball/ (`.github/workflows/pages.yml`). Se um teste falhar, a versão anterior continua no ar. O trailer do README (`docs/video/trailer.mp4`) é publicado junto, porque o GitHub não toca vídeos do repositório dentro do README.
+Cada push na `main` roda os testes, exporta a versão web e publica em https://luanws.github.io/flickball/ (`.github/workflows/pages.yml`). Se um teste falhar, a versão anterior continua no ar.
 
 Cada tag enviada roda os testes, gera as versões de Windows, Android e Web e as anexa na release do GitHub com o nome da tag (`.github/workflows/release.yml`). A versão do APK vem da tag, sem o `v` inicial.
 

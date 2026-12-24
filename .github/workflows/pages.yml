@@ -54,7 +54,6 @@ jobs:
           mkdir -p build/web
           ~/godot/godot --headless --path . --export-release Web build/web/index.html
           test -f build/web/index.pck
-          cp docs/video/trailer.mp4 build/web/
 
       - uses: actions/upload-pages-artifact@v5
         with:

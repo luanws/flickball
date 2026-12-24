@@ -27,7 +27,7 @@
 ## Trailer
 
 <p align="center">
-  <a href="https://luanws.github.io/flickball/trailer.mp4"><img src="docs/images/trailer.webp" alt="Assistir ao trailer" width="800"></a>
+  <a href="https://youtu.be/lszBAG7wGKM"><img src="docs/images/trailer.webp" alt="Assistir ao trailer" width="800"></a>
 </p>
 
 ## Cenários
