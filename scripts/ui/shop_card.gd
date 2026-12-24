@@ -2,6 +2,9 @@ class_name ShopCard
 extends TextureButton
 ## Cartão de uma bola, um rastro ou um especial na loja: preço, comprado, em uso ou quantos o jogador tem.
 
+## Tocou no botão que explica o especial.
+signal info_requested
+
 const PRICE_COLOR := Color(0.85, 0.45, 0.0)
 const TOO_EXPENSIVE_COLOR := Color(0.7, 0.2, 0.2)
 const OWNED_COLOR := Color(0.0, 0.5, 0.15)
@@ -23,6 +26,7 @@ var _travelled := 0.0
 @onready var _trail: Line2D = %Trail
 @onready var _padlock: Control = %Padlock
 @onready var _count: Label = %Count
+@onready var _info_button: Control = %InfoButton
 @onready var _title: Label = %Title
 @onready var _ok: Control = %Ok
 @onready var _price: Label = %Price
@@ -35,6 +39,7 @@ func _ready() -> void:
 	else:
 		_ball.texture = BallSkins.texture(Progress.ball if is_trail else item_id)
 	_title.text = Progress.SHOP_ITEMS[kind][item_id].name
+	_info_button.visible = kind == &"special"
 	_trail.visible = is_trail
 	set_process(is_trail)
 	if is_trail:

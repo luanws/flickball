@@ -19,6 +19,7 @@ var _confirming := ""
 @onready var _next_button: BaseButton = %NextButton
 @onready var _tabs := {&"ball": %BallsTab, &"trail": %TrailsTab, &"special": %SpecialsTab}
 @onready var _description: Label = %Description
+@onready var _special_info: SpecialInfo = %SpecialInfo
 
 
 func _ready() -> void:
@@ -56,6 +57,7 @@ func _show_page(page: int) -> void:
 		card.kind = _kind
 		card.item_id = id
 		card.pressed.connect(_on_card_pressed.bind(id))
+		card.info_requested.connect(func() -> void: _special_info.open(id))
 		_grid.add_child(card)
 
 
@@ -83,6 +85,14 @@ func _on_previous_pressed() -> void:
 
 func _on_next_pressed() -> void:
 	_show_page(_page + 1)
+
+
+## Voltar fecha a explicação ou sai da loja.
+func _on_back_requested() -> void:
+	if _special_info.visible:
+		_special_info.hide()
+	else:
+		_on_back_pressed()
 
 
 func _on_back_pressed() -> void:
