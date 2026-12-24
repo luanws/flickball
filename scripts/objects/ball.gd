@@ -188,6 +188,11 @@ func is_aiming() -> bool:
 	return _aiming
 
 
+## Está atravessando o que é sólido.
+func is_ghost() -> bool:
+	return collision_mask == 0
+
+
 func _start_aim() -> void:
 	_aiming = true
 	# No segundo chute, a bola continua o voo enquanto o jogador mira.

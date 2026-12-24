@@ -6,6 +6,8 @@ const ALL := {
 		icon = "res://assets/sprites/mechanics/hourglass.webp", description = "Quase para o tempo e deixa chutar de novo no ar."},
 	"freeze": {name = "Congelar", price = 80, effect = preload("res://scripts/specials/freeze.gd"),
 		icon = "res://assets/sprites/mechanics/snowflake.webp", description = "Para os obstáculos que se movem por 5 segundos."},
+	"ghost": {name = "Fantasma", price = 150, effect = preload("res://scripts/specials/ghost.gd"),
+		icon = "res://assets/sprites/mechanics/ghost_potion.webp", description = "A bola atravessa paredes e chão por um instante."},
 }
 
 
