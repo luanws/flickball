@@ -23,7 +23,7 @@ static func save(data: LevelData, path: String) -> Error:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
-	file.store_string(data.to_json())
+	file.store_string(data.to_text())
 	return file.get_error()
 
 

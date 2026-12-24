@@ -307,7 +307,8 @@ func _new_level() -> void:
 
 
 func _save() -> void:
-	var path := LevelFiles.path_for(data.name)
+	# As fases do jogo têm arquivo fixo, qualquer que seja o nome.
+	var path := EditorSession.path if EditorSession.path.begins_with("res://") else LevelFiles.path_for(data.name)
 	# Só pergunta quando o arquivo é de outra fase.
 	if path != EditorSession.path and FileAccess.file_exists(path):
 		_ask("Já existe uma fase chamada \"%s\". Substituir?" % data.name, "Substituir", _save_to.bind(path))

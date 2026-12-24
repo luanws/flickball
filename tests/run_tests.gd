@@ -574,14 +574,44 @@ func test_pause() -> void:
 	var frozen_at := level.ball.position
 	await _seconds(0.7)
 	_check(level.ball.position == frozen_at, "a bola fica parada na pausa")
-	await _click_control("Hud/PausePanel/ResumeButton")
+	await _click_control("Hud/PausePanel/Buttons/ResumeButton")
 	await _seconds(0.1)
 	_check(not get_tree().paused and level.ball.position != frozen_at, "continuar retoma a física")
 	await _click_control("Hud/TopBar/PauseButton")
 	await _seconds(0.7)
-	await _click_control("Hud/PausePanel/MenuButton")
+	await _click_control("Hud/PausePanel/Buttons/MenuButton")
 	await _scene_change()
 	_check(_scene().name == "Menu" and not get_tree().paused, "menu sai da pausa")
+
+
+func test_pause_edits_level() -> void:
+	await _open_level(7)
+	await _click_control("Hud/TopBar/PauseButton")
+	await _seconds(0.7)
+	await _click_control("Hud/PausePanel/Buttons/EditButton")
+	await _scene_change()
+	var editor := _scene()
+	_check(editor.name == "LevelEditor" and not get_tree().paused, "Editar abre o editor")
+	var path := Level.data_path(7)
+	_check(editor.data.to_json() == LevelFiles.read(path).to_json(), "o editor mostra a fase pausada")
+	_check(EditorSession.path == path and not EditorSession.has_unsaved_changes(), "a fase fica ligada ao arquivo dela")
+	# Salva de verdade e devolve o arquivo original.
+	var original := FileAccess.get_file_as_string(path)
+	editor._name.text = "Outro nome"
+	editor._name.text_changed.emit("Outro nome")
+	editor._save()
+	_check(LevelFiles.read(path).name == "Outro nome" and LevelFiles.list().is_empty(), "Salvar grava na fase do jogo")
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(original)
+	file.close()
+	var custom := await _open_custom(LevelData.create_empty())
+	_check(not custom.get_node("Hud").get_node("%EditButton").visible, "o teste do editor não mostra Editar")
+
+
+func test_saved_text_keeps_level() -> void:
+	for number in range(1, Progress.LEVEL_COUNT + 1):
+		var data := LevelFiles.read(Level.data_path(number))
+		_check(LevelData.from_json(data.to_text()).to_json() == data.to_json(), "salvar preserva a fase %d" % number)
 
 
 func test_tnt_and_crates() -> void:
