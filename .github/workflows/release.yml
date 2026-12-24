@@ -1,0 +1,112 @@
+name: Release
+
+on:
+  push:
+    tags: ['**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+
+env:
+  GODOT_VERSION: 4.8
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Godot and export templates
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          templates=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p ~/godot "$templates"
+          wget -q "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -O /tmp/godot.zip &
+          engine=$!
+          wget -q "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -O /tmp/templates.tpz
+          wait "$engine"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          unzip -qj /tmp/templates.tpz 'templates/web_*' 'templates/android_*' 'templates/windows_*' 'templates/icudt*' templates/version.txt -d "$templates"
+
+      - name: Configure Android SDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.1.0' 'platforms;android-36' > /dev/null
+          test -d "$ANDROID_HOME/build-tools/36.1.0"
+          mkdir -p ~/.config/godot
+          cat > ~/.config/godot/editor_settings-${GODOT_VERSION}.tres <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME_21_X64"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          EOF
+
+      # O Android só atualiza um app se a chave for a mesma e o código da versão for maior.
+      - name: Set Android version
+        run: |
+          sed -i \
+            -e "s:^version/name=.*:version/name=\"${TAG#v}\":" \
+            -e "s:^version/code=.*:version/code=${GITHUB_RUN_NUMBER}:" \
+            export_presets.cfg
+          grep '^version/' export_presets.cfg
+
+      - name: Import assets
+        run: ~/godot/godot --headless --path . --import
+
+      - name: Run tests
+        run: ~/godot/godot --headless --path . --fixed-fps 120 res://tests/run_tests.tscn
+
+      - name: Export Windows build
+        run: |
+          mkdir -p build/windows
+          ~/godot/godot --headless --path . --export-release Windows build/windows/flickball.exe
+          test -s build/windows/flickball.exe
+
+      - name: Export web build
+        run: |
+          mkdir -p build/web
+          ~/godot/godot --headless --path . --export-release Web build/web/index.html
+          test -s build/web/index.pck
+          (cd build/web && zip -qr ../flickball-web.zip .)
+
+      # Sem os secrets, o APK sai em modo debug com uma chave descartável.
+      - name: Export Android build
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_USER: ${{ secrets.ANDROID_KEYSTORE_USER }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p build/android
+          keystore="$RUNNER_TEMP/flickball.keystore"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            mode=release
+            echo "$KEYSTORE_BASE64" | base64 -d > "$keystore"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$keystore"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_USER="$KEYSTORE_USER"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$KEYSTORE_PASSWORD"
+          else
+            mode=debug
+            echo "::warning::APK assinado com chave descartável. Quem já tem o jogo precisará desinstalar para atualizar."
+            "$JAVA_HOME_21_X64/bin/keytool" -genkeypair -keystore "$keystore" -alias androiddebugkey \
+              -storepass android -keypass android -keyalg RSA -validity 10000 -dname 'CN=Android Debug,O=Android,C=US'
+            export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$keystore"
+            export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
+            export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+          fi
+          ~/godot/godot --headless --path . --export-$mode Android build/android/flickball.apk
+          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify build/android/flickball.apk
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+          gh release upload "$TAG" --clobber \
+            build/windows/flickball.exe build/android/flickball.apk build/flickball-web.zip

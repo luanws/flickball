@@ -46,6 +46,15 @@ Para rodar só uma parte, passe trechos dos nomes no final, por exemplo `-- paus
 
 Cada push na `main` roda os testes, exporta a versão web e publica em https://luanws.github.io/flickball/ (`.github/workflows/pages.yml`). Se um teste falhar, a versão anterior continua no ar. O trailer do README (`docs/video/trailer.mp4`) é publicado junto, porque o GitHub não toca vídeos do repositório dentro do README.
 
+Cada tag enviada roda os testes, gera as versões de Windows, Android e Web e as anexa na release do GitHub com o nome da tag (`.github/workflows/release.yml`). A versão do APK vem da tag, sem o `v` inicial.
+
+```shell
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+Sem uma chave própria, o APK é assinado com uma chave nova a cada release, e quem já tem o jogo precisa desinstalar para atualizar. Para usar uma chave fixa, crie no repositório os secrets `ANDROID_KEYSTORE_BASE64` (o arquivo da chave em base64), `ANDROID_KEYSTORE_USER` (o alias) e `ANDROID_KEYSTORE_PASSWORD`.
+
 ## Exportação
 
 Instale antes os templates de exportação do Godot 4.8, em Editor > Gerenciar templates de exportação. No VS Code, `Ctrl+Shift+B` roda a task `Compilar: tudo (Windows, Android e Web)`, que gera as três versões em `build`. Há também uma task para cada plataforma. Elas usam o comando `godot` do PATH.
