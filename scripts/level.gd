@@ -17,7 +17,7 @@ const DEATH_SHAKE := 10.0
 ## Cair abaixo desta altura também custa uma tentativa.
 const LIMIT_BOTTOM := 700.0
 ## Colunas a mais de cada lado, que só aparecem em telas largas.
-const EDGE_COLUMNS := 8
+const EDGE_COLUMNS := 12
 
 ## Última fase escolhida. 0 enquanto nenhuma foi aberta.
 static var selected := 0
