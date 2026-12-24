@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/gameplay.webp" alt="Três chutes a gol: derrubando caixas, por cima da TNT e com uma explosão no espaço" width="800">
+  <img src="docs/images/gameplay.webp" alt="Três chutes a gol: quicando em um cogumelo, lançado por uma dinamite e atravessando um buraco de minhoca" width="800">
 </p>
 
 ## O jogo
@@ -20,7 +20,7 @@
 - ⭐ **Três estrelas por fase:** faça o gol, acerte de primeira e pegue todas as moedas
 - 🛒 **Loja com 100 bolas** para comprar com suas moedas: seleções, frutas, bichos, planetas e muito mais
 - ☄️ **100 rastros** para a bola, também na loja: fogo, bolhas, raios, arco-íris, galáxias e muito mais
-- ✨ **Especiais** para comprar com moedas e usar quando quiser, como segundo chute, congelar, fantasma e câmera lenta
+- ✨ **9 especiais** para comprar com moedas e usar antes ou depois do chute: segundo chute, congelar, fantasma, câmera lenta, mira longa, freio, escudo, gravidade leve e ímã de moedas
 - 🏆 **Prêmio de 1 milhão de moedas** para quem consegue as 600 estrelas
 - 🛠️ **Editor** para criar as suas próprias fases
 
@@ -67,7 +67,12 @@ Pinte o terreno, espalhe obstáculos e as mecânicas de qualquer mundo, escolha 
   <tr>
     <td align="center"><img src="docs/images/menu.webp" alt="Menu"><br>Menu</td>
     <td align="center"><img src="docs/images/level_select.webp" alt="Seleção de fases"><br>Seleção de fases</td>
-    <td align="center"><img src="docs/images/shop.webp" alt="Loja"><br>Loja</td>
+    <td align="center"><img src="docs/images/shop.webp" alt="Loja de bolas"><br>Bolas</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/trails.webp" alt="Loja de rastros"><br>Rastros</td>
+    <td align="center"><img src="docs/images/specials.webp" alt="Loja de especiais"><br>Especiais</td>
+    <td align="center"><img src="docs/images/specials_level.webp" alt="Bola com escudo, ímã de moedas e mira longa em uma fase"><br>Especiais na fase</td>
   </tr>
 </table>
 
