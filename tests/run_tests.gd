@@ -1075,6 +1075,25 @@ func test_special_long_aim() -> void:
 	_check(not level.use_special("long_aim") and Progress.special_count("long_aim") == 1, "com a bola em voo, não é gasta à toa")
 
 
+func test_special_brake() -> void:
+	_stock("brake", 2)
+	var level := await _open_custom(LevelData.create_empty())
+	await _shoot(level, Vector2(-300, -300), Vector2(1200, -300), 0.2)
+	_check(level.use_special("brake"), "o freio vale em voo")
+	var start := level.ball.position
+	await _seconds(0.4)
+	_check(absf(level.ball.position.x - start.x) < 25.0 and level.ball.position.y > start.y + 30.0, "a bola cai reta")
+	level.ball.die()
+	await _seconds(0.8)
+	_check(level.use_special("brake"), "ele também pode ser guardado antes do chute")
+	await _kick(level, 60.0, 0.8)
+	await _seconds(0.2)
+	_check(level.ball.linear_velocity.x > 300.0, "o chute sai normal")
+	await _click(Vector2(400, 300))
+	await _seconds(0.05)
+	_check(absf(level.ball.linear_velocity.x) < 30.0, "o toque freia a bola")
+
+
 func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
