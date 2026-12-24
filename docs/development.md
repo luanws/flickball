@@ -16,6 +16,7 @@
 | `assets/tiles` | Uma imagem para cada piso, com todas as peças e rampas. Os nomes estão em `Terrain.GROUNDS` |
 | `scripts` | Código, com a mesma divisão das cenas. Em `autoload` ficam o progresso salvo e o áudio |
 | `scripts/mechanics` | As mecânicas dos mundos. A tabela de todas está em `mechanics.gd`, e cada script cuida de uma família parecida |
+| `scripts/specials` | Os especiais vendidos na loja. A tabela está em `specials.gd`, e cada efeito estende `Special` |
 | `web` | A página da versão web, com a tela de carregamento. As imagens e a fonte ficam embutidas no fim do arquivo |
 | `tests` | Testes e um chute vencedor de cada fase |
 

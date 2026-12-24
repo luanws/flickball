@@ -1,6 +1,6 @@
 class_name ShopCard
 extends TextureButton
-## Cartão de uma bola ou de um rastro na loja: preço, comprado ou em uso.
+## Cartão de uma bola, um rastro ou um especial na loja: preço, comprado, em uso ou quantos o jogador tem.
 
 const PRICE_COLOR := Color(0.85, 0.45, 0.0)
 const TOO_EXPENSIVE_COLOR := Color(0.7, 0.2, 0.2)
@@ -22,6 +22,7 @@ var _travelled := 0.0
 @onready var _ball: TextureRect = %Ball
 @onready var _trail: Line2D = %Trail
 @onready var _padlock: Control = %Padlock
+@onready var _count: Label = %Count
 @onready var _title: Label = %Title
 @onready var _ok: Control = %Ok
 @onready var _price: Label = %Price
@@ -29,7 +30,10 @@ var _travelled := 0.0
 
 func _ready() -> void:
 	var is_trail := kind == &"trail"
-	_ball.texture = BallSkins.texture(Progress.ball if is_trail else item_id)
+	if kind == &"special":
+		_ball.texture = Specials.icon(item_id)
+	else:
+		_ball.texture = BallSkins.texture(Progress.ball if is_trail else item_id)
 	_title.text = Progress.SHOP_ITEMS[kind][item_id].name
 	_trail.visible = is_trail
 	set_process(is_trail)
@@ -51,8 +55,13 @@ func _process(delta: float) -> void:
 func refresh(confirming: bool) -> void:
 	var price: int = Progress.SHOP_ITEMS[kind][item_id].price
 	var is_owned := Progress.is_owned(kind, item_id)
-	var in_use: bool = Progress.get(kind) == item_id
-	_padlock.visible = not is_owned
+	var is_special := kind == &"special"
+	var in_use: bool = not is_special and Progress.get(kind) == item_id
+	_padlock.visible = not is_owned and not is_special
+	if is_special:
+		var count := Progress.special_count(item_id)
+		_count.visible = count > 0
+		_count.text = "x%d" % count
 	_ok.visible = in_use
 	_price.visible = not in_use
 	if is_owned:
