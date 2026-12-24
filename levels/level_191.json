@@ -1,0 +1,19 @@
+{
+	"version": 1,
+	"name": "Fase 191",
+	"background": "space",
+	"columns": 18,
+	"attempts": 3,
+	"ball": [-650, 250],
+	"goal": [700, 169],
+	"terrain": [[-9,3,"#"],[-8,3,"#"],[-7,3,"#"],[-6,3,"#"],[-5,3,"#"],[-2,0,"#"],[0,-2,"#"],[1,-2,"#"],[1,2,"#"],[2,2,"#"],[5,3,"#"],[5,4,"#"],[6,3,"#"],[6,4,"#"],[7,3,"#"],[7,4,"#"],[8,3,"#"],[8,4,"#"]],
+	"objects": [
+		{"range": 300, "speed": 200, "type": "asteroid", "vertical": true, "x": 450, "y": 100},
+		{"type": "crate", "x": 50, "y": -250},
+		{"range": 100, "speed": 400, "type": "asteroid", "vertical": true, "x": -50, "y": -100},
+		{"type": "coin_bronze", "x": 107, "y": 151},
+		{"type": "coin_silver", "x": -360, "y": 185},
+		{"type": "coin_gold", "x": -392, "y": -86},
+		{"range": 500, "type": "gravity", "x": 150, "y": 0}
+	]
+}
