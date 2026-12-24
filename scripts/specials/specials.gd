@@ -18,6 +18,8 @@ const ALL := {
 		icon = "res://assets/sprites/shield.png", description = "Protege a bola de uma batida em perigo."},
 	"light_gravity": {name = "Gravidade leve", price = 70, effect = preload("res://scripts/specials/light_gravity.gd"),
 		icon = "res://assets/sprites/mechanics/gravity.webp", description = "A bola cai mais devagar por 5 segundos."},
+	"coin_magnet": {name = "Ímã de moedas", price = 90, effect = preload("res://scripts/specials/coin_magnet.gd"),
+		icon = "res://assets/sprites/mechanics/magnet.webp", description = "Puxa as moedas próximas da bola por 6 segundos."},
 }
 
 
