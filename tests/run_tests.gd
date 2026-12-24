@@ -872,6 +872,68 @@ func test_all_stars_prize() -> void:
 	_check(Progress.coins == balance + Progress.ALL_STARS_PRIZE, "quem já tinha todas recebe ao abrir o jogo")
 
 
+func test_buy_specials() -> void:
+	Progress.coins = 200
+	await _open(SHOP)
+	await _click_control("SpecialsTab")
+	await get_tree().process_frame
+	var cards := _scene().get_node("%Grid").get_children()
+	_check(cards.map(func(card: ShopCard) -> String: return card.item_id) == Specials.ALL.keys(), "a aba mostra todos os especiais")
+	for card: ShopCard in cards:
+		_check(card.get_node("%Title").get_minimum_size().x <= 262.0, "o nome %s cabe no cartão" % card.item_id)
+	var id: String = Specials.ALL.keys()[0]
+	var price: int = Specials.ALL[id].price
+	Progress.coins = price * 2 + 1
+	await _click_control("Grid/" + id)
+	_check(Progress.special_count(id) == 0, "o primeiro toque só pede confirmação")
+	_check(_scene().get_node("%Description").text == Specials.ALL[id].description, "e explica o efeito")
+	await _click_control("Grid/" + id)
+	_check(Progress.special_count(id) == 1 and Progress.coins == price + 1, "o segundo toque compra e desconta")
+	await _click_control("Grid/" + id)
+	await _click_control("Grid/" + id)
+	_check(Progress.special_count(id) == 2 and Progress.coins == 1, "o especial pode ser comprado de novo")
+	await _click_control("Grid/" + id)
+	await _click_control("Grid/" + id)
+	_check(Progress.special_count(id) == 2 and Progress.coins == 1, "sem moedas suficientes não compra")
+	Progress.reload()
+	_check(Progress.special_count(id) == 2, "o estoque fica salvo")
+
+
+func test_special_buttons() -> void:
+	_stock("second_kick", 2)
+	var level := await _open_level(1)
+	var button: SpecialButton = level.get_node("Hud/%Specials/second_kick")
+	_check(button.visible and button.disabled, "o botão aparece e espera o chute")
+	_check(not level.get_node("Hud/%Specials/ghost").visible, "quem não tem o especial não vê o botão")
+	_press_key(KEY_1)
+	_check(Progress.special_count("second_kick") == 2, "antes do chute, a tecla não gasta nada")
+	await _shoot(level, Vector2(0, -300), Vector2.ZERO, 0.05)
+	await _click_control("Hud/TopBar/Specials/second_kick")
+	_check(Progress.special_count("second_kick") == 1 and level.ball.can_rekick, "o botão gasta um e ativa o efeito")
+	await _seconds(0.05)
+	_check(button.disabled, "o mesmo especial não se acumula")
+	level.ball.die()
+	await _seconds(0.8)
+	_check(Progress.special_count("second_kick") == 1, "perder a bola não devolve o especial")
+	await _shoot(level, Vector2(0, -300), Vector2.ZERO, 0.05)
+	_press_key(KEY_1)
+	_check(Progress.special_count("second_kick") == 0 and level.ball.can_rekick, "a tecla 1 usa o primeiro especial")
+	level.ball.die()
+	await _seconds(0.8)
+	await _shoot(level, Vector2(0, -300), Vector2.ZERO, 0.05)
+	_check(not level.use_special("second_kick"), "sem estoque não há efeito")
+
+
+func test_special_second_kick() -> void:
+	_stock("second_kick", 1)
+	var level := await _open_custom(LevelData.create_empty())
+	await _shoot(level, Vector2(-250, -100), Vector2(1000, -100), 0.2)
+	_check(level.use_special("second_kick") and Engine.time_scale < 0.1, "o tempo quase para")
+	await _kick(level, 90.0, 0.6)
+	await _seconds(0.1)
+	_check(Engine.time_scale == 1.0 and level.ball.linear_velocity.y < -900.0, "o segundo chute sai e solta o tempo")
+
+
 func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
