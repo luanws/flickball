@@ -5,6 +5,8 @@ extends RigidBody2D
 signal died
 ## Levou o segundo chute, já em voo.
 signal kicked_again
+## O escudo segurou a batida em um perigo.
+signal shield_hit
 
 const RADIUS := 49.38
 const SPAWN_TIME := 0.5
@@ -32,6 +34,8 @@ var kicked := false
 var can_rekick := false
 ## Quando verdadeiro, a bola já fez o gol e não pode mais morrer.
 var immortal := false
+## Quando verdadeiro, encostar em um perigo não mata a bola.
+var shielded := false
 ## Quando verdadeiro, a mira mostra bem mais da trajetória.
 var long_aim := false
 var power := 0.0
@@ -113,6 +117,14 @@ func _input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button and button.button_index == MOUSE_BUTTON_LEFT and not button.pressed:
 		_release_aim()
+
+
+## Encostou em um perigo.
+func hurt() -> void:
+	if shielded:
+		shield_hit.emit()
+	else:
+		die()
 
 
 func die() -> void:

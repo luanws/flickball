@@ -14,6 +14,8 @@ const ALL := {
 		icon = "res://assets/sprites/long_aim.png", description = "Mostra bem mais da trajetória do próximo chute."},
 	"brake": {name = "Freio", price = 70, effect = preload("res://scripts/specials/brake.gd"),
 		icon = "res://assets/sprites/brake.png", description = "A bola para no ar e cai reta."},
+	"shield": {name = "Escudo", price = 130, effect = preload("res://scripts/specials/shield.gd"),
+		icon = "res://assets/sprites/shield.png", description = "Protege a bola de uma batida em perigo."},
 }
 
 

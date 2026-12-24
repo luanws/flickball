@@ -9,4 +9,4 @@ func _ready() -> void:
 
 func _on_body_entered(body: Node2D) -> void:
 	if body is Ball:
-		body.die()
+		body.hurt()
