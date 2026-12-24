@@ -1051,6 +1051,30 @@ func test_special_slow_motion() -> void:
 	_check(Engine.time_scale == 1.0, "sair da fase solta o tempo")
 
 
+func test_special_long_aim() -> void:
+	_stock("long_aim", 2)
+	var level := await _open_custom(LevelData.create_empty())
+	var ball := level.ball
+	var preview: Node2D = ball.get_node("AimPreview")
+	var dots := func() -> int:
+		var to_screen := get_viewport().get_canvas_transform()
+		_mouse_button(to_screen * ball.global_position, true)
+		_mouse_motion(to_screen * (ball.global_position + Vector2(-60, 100)))
+		await get_tree().process_frame
+		var count: int = preview._dots.size()
+		# Voltar o dedo à bola cancela o chute.
+		_mouse_button(to_screen * ball.global_position, false)
+		return count
+	var short: int = await dots.call()
+	_check(level.use_special("long_aim"), "a mira longa vale antes do chute")
+	await _seconds(6.0)
+	_check(await dots.call() > short * 3, "a linha fica bem mais longa e espera o chute")
+	await _kick(level, 60.0, 0.6)
+	await _seconds(0.1)
+	_check(not ball.long_aim, "ela acaba no chute")
+	_check(not level.use_special("long_aim") and Progress.special_count("long_aim") == 1, "com a bola em voo, não é gasta à toa")
+
+
 func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()

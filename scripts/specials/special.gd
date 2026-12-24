@@ -61,7 +61,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_counting = _counting or (_has_ball() and ball.kicked)
+	_counting = _counting or _is_counting()
 	if _acting and _counting:
 		# O passo da física encolhe junto com o tempo.
 		_left -= delta / Engine.time_scale if time_scale < 1.0 else delta
@@ -127,6 +127,11 @@ func _begin() -> void:
 ## Hora de desfazer o que o efeito mudou. A bola pode não existir mais.
 func _end() -> void:
 	pass
+
+
+## O tempo começou a contar. Depois disso, ele não para mais.
+func _is_counting() -> bool:
+	return _has_ball() and ball.kicked
 
 
 func _is_over() -> bool:

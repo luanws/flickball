@@ -10,6 +10,8 @@ const ALL := {
 		icon = "res://assets/sprites/mechanics/ghost_potion.webp", description = "A bola atravessa paredes e chão por um instante."},
 	"slow_motion": {name = "Câmera lenta", price = 60, effect = preload("res://scripts/specials/slow_motion.gd"),
 		icon = "res://assets/sprites/stopwatch.png", description = "Deixa tudo mais devagar por 5 segundos."},
+	"long_aim": {name = "Mira longa", price = 50, effect = preload("res://scripts/specials/long_aim.gd"),
+		icon = "res://assets/sprites/long_aim.png", description = "Mostra bem mais da trajetória do próximo chute."},
 }
 
 
