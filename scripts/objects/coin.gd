@@ -11,7 +11,7 @@ const FLOAT_SPEED := 2.6
 ## Atraso por pixel entre moedas vizinhas, para o giro correr como uma onda.
 const WAVE_DELAY := 0.0015
 
-@export var value := 100
+@export var value := 10
 @export var collect_sound: AudioStream
 
 var _time := 0.0

@@ -674,22 +674,22 @@ func test_coins_are_worth_once() -> void:
 	coin.position = level.ball.position
 	await _seconds(0.1)
 	_check(not is_instance_valid(coin), "a moeda some ao ser coletada")
-	_check(level.get_node("Hud/TopBar/Coins/Amount").text == "150", "a barra mostra o novo saldo")
+	_check(level.get_node("Hud/TopBar/Coins/Amount").text == "105", "a barra mostra o novo saldo")
 	Progress.unlock_level(2)
 	Progress.reload()
-	_check(Progress.coins == 150 and Progress.is_level_unlocked(2), "o progresso sobrevive a reabrir o jogo")
+	_check(Progress.coins == 105 and Progress.is_level_unlocked(2), "o progresso sobrevive a reabrir o jogo")
 	level = await _open_level(1)
 	coin = level.get_node("CoinSilver")
 	_check(coin.modulate.a < 0.5, "a moeda já coletada aparece apagada")
 	coin.position = level.ball.position
 	await _seconds(0.1)
-	_check(Progress.coins == 150 and is_instance_valid(coin), "a moeda já coletada não vale de novo")
+	_check(Progress.coins == 105 and is_instance_valid(coin), "a moeda já coletada não vale de novo")
 
 
 func test_stars() -> void:
 	await _win(1)
 	# O chute vencedor também pode pegar moedas no caminho.
-	var values := {CoinBronze = 10, CoinSilver = 50, CoinGold = 100}
+	var values := {CoinBronze = 1, CoinSilver = 5, CoinGold = 10}
 	var balance := 100 + 2 * Progress.STAR_REWARD
 	for coin: String in values:
 		if Progress.is_coin_taken(1, coin):
@@ -738,7 +738,7 @@ func test_whole_shop_is_affordable() -> void:
 	for number in range(1, Progress.LEVEL_COUNT + 1):
 		for object in LevelFiles.read(Level.data_path(number)).objects:
 			if object.type.begins_with("coin_"):
-				income += {"coin_gold": 100, "coin_silver": 50, "coin_bronze": 10}[object.type]
+				income += {"coin_gold": 10, "coin_silver": 5, "coin_bronze": 1}[object.type]
 	var total := 0
 	for items: Dictionary in Progress.SHOP_ITEMS.values():
 		for id: String in items:

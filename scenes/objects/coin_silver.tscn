@@ -11,7 +11,7 @@ radius = 41.3184
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("1_coin")
-value = 50
+value = 5
 collect_sound = ExtResource("2_coin")
 
 [node name="Sprite" type="Sprite2D" parent="."]
