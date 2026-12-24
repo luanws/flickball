@@ -967,6 +967,29 @@ func test_special_ghost() -> void:
 	_check(not level.ball.is_ghost() and level.ball.modulate == Color.WHITE, "depois ela volta a ser sólida")
 
 
+func test_special_slow_motion() -> void:
+	_stock("slow_motion", 2)
+	_stock("second_kick", 1)
+	var level := await _open_custom(LevelData.create_empty())
+	await _shoot(level, Vector2(0, -300), Vector2.ZERO, 0.05)
+	_check(level.use_special("slow_motion") and is_equal_approx(Engine.time_scale, 0.35), "o tempo fica mais lento")
+	_check(level.use_special("second_kick") and Engine.time_scale < 0.1, "dá para somar outro especial, e vale o tempo mais lento")
+	await _kick(level, 90.0, 0.6)
+	await _seconds(0.1)
+	_check(is_equal_approx(Engine.time_scale, 0.35), "depois do segundo chute, a câmera lenta continua")
+	_press_escape()
+	_check(Engine.time_scale == 1.0, "a pausa anima na velocidade normal")
+	await _seconds(0.6)
+	_press_escape()
+	_check(is_equal_approx(Engine.time_scale, 0.35), "e a câmera lenta volta depois dela")
+	await _seconds(5.0)
+	_check(Engine.time_scale == 1.0, "o tempo volta ao normal sozinho")
+	await _shoot(level, Vector2(0, -300), Vector2.ZERO, 0.05)
+	level.use_special("slow_motion")
+	await _open(MENU)
+	_check(Engine.time_scale == 1.0, "sair da fase solta o tempo")
+
+
 func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
