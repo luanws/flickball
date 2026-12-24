@@ -1,0 +1,20 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // O Godot regrava arquivos com LF e o Git os marca como modificados sem haver diff.
+      // O "git add" só roda em arquivos sem diff, então atualiza o índice sem preparar nada para commit.
+      "label": "Git: limpar mudanças falsas",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "foreach ($f in git diff-files --name-only) { if (-not (git -c core.safecrlf=false diff --numstat -- $f)) { git -c core.safecrlf=false add -- $f; Write-Host \u0027Limpo:\u0027 $f } }"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "silent", "clear": true },
+      "problemMatcher": []
+    }
+  ]
+}
