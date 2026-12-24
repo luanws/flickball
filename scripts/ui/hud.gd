@@ -20,11 +20,14 @@ var _panel_tween: Tween
 @onready var _stars: StarRow = %Stars
 @onready var _lose_panel: Control = %LosePanel
 @onready var _pause_panel: Control = %PausePanel
+@onready var _edit_button: TextureButton = %EditButton
 
 
 func _ready() -> void:
 	_attempts.text = str(_level.attempts)
 	_ball.texture = BallSkins.texture(Progress.ball)
+	# Só ao rodar pelo Godot, onde dá para gravar em res://. No teste do editor, o menu já volta para ele.
+	_edit_button.visible = OS.has_feature("editor") and not _level is CustomLevel
 	_level.attempts_changed.connect(_on_attempts_changed)
 	_level.won.connect(_finish.bind(_win_panel, WIN_DELAY))
 	_level.lost.connect(_finish.bind(_lose_panel, LOSE_DELAY))
@@ -102,6 +105,13 @@ func _on_back_requested() -> void:
 
 func _on_restart_pressed() -> void:
 	_go_to(_level.restart_scene())
+
+
+## Abre no editor a fase do jogo. Salvar lá grava no arquivo dela.
+func _on_edit_pressed() -> void:
+	var path := Level.data_path(_level.number)
+	EditorSession.open(LevelFiles.read(path), path)
+	_go_to(CustomLevel.EDITOR_SCENE)
 
 
 func _on_next_pressed() -> void:

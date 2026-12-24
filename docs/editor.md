@@ -24,4 +24,6 @@ O cartão "Mecânicas" mostra as do cenário da fase, e a lista ao lado do títu
 
 Cada ferramenta também tem uma tecla, que aparece ao passar o mouse sobre ela. Para voltar do teste, pause e toque no botão de menu.
 
+Ao rodar o jogo pelo Godot, a pausa de cada fase tem um botão de lápis que a abre no editor. Nesse caso, salvar grava direto no arquivo da fase em `levels`. Confira depois o chute dela em `tests/solutions.json`.
+
 As fases criadas ficam em `user://levels` e não dão moedas nem estrelas.

@@ -146,6 +146,43 @@ func to_json() -> String:
 	})
 
 
+## O mesmo conteúdo de to_json no formato dos arquivos de `levels`, com um objeto por linha.
+func to_text() -> String:
+	var source: Dictionary = _whole_numbers(JSON.parse_string(to_json()))
+	var lines: PackedStringArray = []
+	for key: String in ["version", "name", "background", "ground", "columns", "attempts", "ball", "goal"]:
+		if key != "ground" or ground:
+			lines.append("\t\"%s\": %s" % [key, _spaced(source[key])])
+	lines.append("\t\"terrain\": %s" % JSON.stringify(source.terrain))
+	var rows: PackedStringArray = []
+	for object: Dictionary in source.objects:
+		var fields: PackedStringArray = []
+		for key: String in ["type", "x", "y"] + OPTIONS:
+			if key in object:
+				fields.append("\"%s\": %s" % [key, JSON.stringify(object[key])])
+		rows.append("\t\t{%s}" % ", ".join(fields))
+	lines.append("\t\"objects\": [\n%s\n\t]" % ",\n".join(rows) if rows else "\t\"objects\": []")
+	return "{\n%s\n}\n" % ",\n".join(lines)
+
+
+static func _spaced(value: Variant) -> String:
+	if value is Array:
+		return "[%s]" % ", ".join(value.map(func(item: Variant) -> String: return JSON.stringify(item)))
+	return JSON.stringify(value)
+
+
+## Troca 246.0 por 246, também dentro de listas e dicionários.
+static func _whole_numbers(value: Variant) -> Variant:
+	if value is float and value == roundf(value):
+		return int(value)
+	if value is Array:
+		return value.map(_whole_numbers)
+	if value is Dictionary:
+		for key: Variant in value:
+			value[key] = _whole_numbers(value[key])
+	return value
+
+
 func right() -> float:
 	return LEFT + columns * CELL
 
