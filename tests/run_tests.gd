@@ -1113,6 +1113,36 @@ func test_special_shield() -> void:
 	_check(level.attempts == 1, "ele não segura a bola que sai do campo")
 
 
+func test_special_light_gravity() -> void:
+	_stock("light_gravity", 2)
+	var level := await _open_custom(LevelData.create_empty())
+	await _shoot(level, Vector2(0, -400), Vector2.ZERO, 0.5)
+	var normal := level.ball.position.y + 400.0
+	level.ball.die()
+	await _seconds(0.8)
+	_check(level.use_special("light_gravity"), "a gravidade leve vale antes do chute")
+	await _shoot(level, Vector2(0, -400), Vector2.ZERO, 0.5)
+	var light := level.ball.position.y + 400.0
+	_check(absf(light / normal - LightGravity.FACTOR) < 0.05, "a bola cai mais devagar: %.0f em vez de %.0f" % [light, normal])
+	await _seconds(5.0)
+	_check(level.ball.gravity_factor == 1.0, "a gravidade volta ao normal")
+	level.ball.die()
+	await _seconds(0.8)
+	level.use_special("light_gravity")
+	# A mira precisa contar com a queda mais lenta.
+	var ball := level.ball
+	var preview: Node2D = ball.get_node("AimPreview")
+	var to_screen := get_viewport().get_canvas_transform()
+	_mouse_button(to_screen * ball.global_position, true)
+	_mouse_motion(to_screen * (ball.global_position + Vector2(-80, 120)))
+	await get_tree().process_frame
+	var last: Vector2 = preview._dots[-1]
+	var time: float = preview._dots.size() * preview.DOT_INTERVAL
+	_mouse_button(to_screen * (ball.global_position + Vector2(-80, 120)), false)
+	await _seconds(time)
+	_check(ball.global_position.distance_to(last) < 25.0, "a bola segue a mira: %s e %s" % [ball.global_position, last])
+
+
 func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
