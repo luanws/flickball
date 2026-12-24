@@ -12,6 +12,7 @@
 | `scenes/ui` | Menu, seleção de fases, loja e interface da fase |
 | `scenes/editor` | Editor e a cena que testa a fase aberta nele |
 | `assets/audio/sceneries` | A música de cada cenário, com o mesmo nome do fundo em `assets/sprites/backgrounds` |
+| `assets/sprites/backgrounds` | O fundo de cada cenário, em 3840x2160 para ficar nítido em monitores 4K. O jogo reduz a imagem nas telas menores, e `Backdrop` a ajusta à fase em qualquer proporção |
 | `assets/sprites/crates` | O desenho da caixa em cada cenário, com o mesmo nome do fundo. Os cenários sem um usam a de madeira |
 | `assets/tiles` | Uma imagem para cada piso, com todas as peças e rampas. Os nomes estão em `Terrain.GROUNDS` |
 | `scripts` | Código, com a mesma divisão das cenas. Em `autoload` ficam o progresso salvo e o áudio |

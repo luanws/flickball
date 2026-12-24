@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scripts/ui/tint_button.gd" id="4_tint_button"]
 [ext_resource type="PackedScene" path="res://scenes/ui/coins_badge.tscn" id="coins_badge"]
 [ext_resource type="Texture2D" path="res://assets/ui/star.png" id="star"]
-[ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/meadow.webp" id="n_meadow"]
 [ext_resource type="PackedScene" path="res://scenes/ui/back_button.tscn" id="back_button"]
 [ext_resource type="Script" path="res://scripts/ui/back_action.gd" id="n_back_action"]
 [ext_resource type="Texture2D" path="res://assets/ui/icon_resume.png" id="n_arrow"]
@@ -34,7 +33,6 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-texture = ExtResource("n_meadow")
 expand_mode = 1
 stretch_mode = 6
 

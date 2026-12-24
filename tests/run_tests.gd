@@ -273,11 +273,23 @@ func test_editor_saves_plays_and_returns() -> void:
 	_check(_scene().data.objects.size() == 1, "Abrir recupera a fase salva")
 
 
+func test_sceneries_are_4k() -> void:
+	var backdrop := Backdrop.new()
+	add_child(backdrop)
+	for scenery: String in LevelData.BACKGROUNDS:
+		var data := LevelData.new()
+		data.background = scenery
+		backdrop.texture = data.background_texture()
+		_check(backdrop.texture.get_size() == Vector2(3840.0, 2160.0), "%s tem 3840x2160" % scenery)
+		_check((backdrop.texture.get_size() * backdrop.scale).is_equal_approx(Backdrop.AREA), "%s ocupa a mesma área na fase" % scenery)
+	backdrop.queue_free()
+
+
 func test_editor_level_fills_wide_screens() -> void:
 	EditorSession.open(LevelData.create_empty(), "")
 	await _open(CustomLevel.EDITOR_SCENE.get_base_dir() + "/custom_level.tscn")
 	var terrain: Terrain = _scene().get_node("Terrain")
-	for column: int in [-10, 9]:
+	for column: int in [-21, -10, 9, 20]:
 		_check(terrain.tile_at(Vector2i(column, LevelData.GROUND_ROW)) == Terrain.Tile.SURFACE,
 				"o chão continua fora do campo na coluna %d" % column)
 
