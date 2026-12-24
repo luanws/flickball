@@ -20,7 +20,7 @@
 - ⭐ **Três estrelas por fase:** faça o gol, acerte de primeira e pegue todas as moedas
 - 🛒 **Loja com 100 bolas** para comprar com suas moedas: seleções, frutas, bichos, planetas e muito mais
 - ☄️ **100 rastros** para a bola, também na loja: fogo, bolhas, raios, arco-íris, galáxias e muito mais
-- ✨ **Quatro especiais** para comprar com moedas e usar quando quiser: segundo chute, congelar, fantasma e câmera lenta
+- ✨ **Especiais** para comprar com moedas e usar quando quiser, como segundo chute, congelar, fantasma e câmera lenta
 - 🏆 **Prêmio de 1 milhão de moedas** para quem consegue as 300 estrelas
 - 🛠️ **Editor** para criar as suas próprias fases
 

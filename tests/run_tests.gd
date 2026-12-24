@@ -924,6 +924,18 @@ func test_special_buttons() -> void:
 	_check(not level.use_special("second_kick"), "sem estoque não há efeito")
 
 
+func test_special_keys_follow_the_screen() -> void:
+	_stock("freeze", 1)
+	_stock("slow_motion", 1)
+	var level := await _open_level(1)
+	_press_key(KEY_3)
+	_press_key(KEY_2)
+	_check(Progress.special_count("slow_motion") == 0 and Progress.special_count("freeze") == 1,
+			"a tecla 2 usa o segundo botão que aparece")
+	level.ball.die()
+	await _seconds(0.1)
+
+
 func test_special_second_kick() -> void:
 	_stock("second_kick", 1)
 	var level := await _open_custom(LevelData.create_empty())
