@@ -105,6 +105,35 @@ text = "Rastros"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="SpecialsTab" type="TextureButton" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 490.0
+offset_top = 20.0
+offset_right = 870.0
+offset_bottom = 133.0
+texture_normal = ExtResource("n_button")
+ignore_texture_size = true
+stretch_mode = 0
+script = ExtResource("5_tint_button")
+tint = Color(0.1417, 0.6672, 0.8585, 1)
+
+[node name="Text" type="Label" parent="SpecialsTab"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 68
+text = "Especiais"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="Grid" type="GridContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
@@ -162,6 +191,27 @@ text = "1 a 10"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Description" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -780.0
+offset_top = 90.0
+offset_right = 780.0
+offset_bottom = 290.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.1, 0.2, 1)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 52
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
 [node name="NextButton" type="TextureButton" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
@@ -206,6 +256,7 @@ script = ExtResource("n_back_action")
 [connection signal="pressed" from="BackButton" to="." method="_on_back_pressed"]
 [connection signal="pressed" from="BallsTab" to="." method="_show_kind" binds= [&"ball"]]
 [connection signal="pressed" from="TrailsTab" to="." method="_show_kind" binds= [&"trail"]]
+[connection signal="pressed" from="SpecialsTab" to="." method="_show_kind" binds= [&"special"]]
 [connection signal="requested" from="BackAction" to="." method="_on_back_pressed"]
 [connection signal="pressed" from="PreviousButton" to="." method="_on_previous_pressed"]
 [connection signal="pressed" from="NextButton" to="." method="_on_next_pressed"]

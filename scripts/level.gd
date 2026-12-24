@@ -115,6 +115,29 @@ func stop_obstacles(duration: float) -> void:
 		_set_obstacles_running(true)
 
 
+## Os especiais só valem com a bola em jogo, e o mesmo não se acumula.
+func can_use_special(id: String) -> bool:
+	if finished or get_tree().paused or not is_instance_valid(ball) or ball.is_queued_for_deletion() or not ball.kicked:
+		return false
+	var effect: GDScript = Specials.ALL[id].effect
+	return Progress.special_count(id) > 0 and not _is_special_running(effect) and effect.can_start(self)
+
+
+## Gasta um especial do estoque e devolve se deu para usar.
+func use_special(id: String) -> bool:
+	if not can_use_special(id):
+		return false
+	Progress.spend_special(id)
+	var special: Special = Specials.ALL[id].effect.new()
+	special.start(ball)
+	Audio.play(Mechanic.THROW_SOUND, -4.0, 0.6)
+	return true
+
+
+func _is_special_running(effect: GDScript) -> bool:
+	return get_children().any(func(node: Node) -> bool: return node.get_script() == effect)
+
+
 func _set_obstacles_running(running: bool) -> void:
 	for node in get_children():
 		if node.is_in_group(Mechanic.MOVERS):

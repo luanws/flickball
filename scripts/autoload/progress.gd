@@ -1,5 +1,5 @@
 extends Node
-## Progresso salvo do jogador: moedas, bolas e rastros comprados, fases desbloqueadas e volumes.
+## Progresso salvo do jogador: moedas, bolas, rastros e especiais comprados, fases desbloqueadas e volumes.
 
 signal coins_changed(coins: int)
 signal sound_changed
@@ -12,8 +12,8 @@ const STAR_REWARDS: Array[int] = [75, 125, 175]
 const OLD_STAR_REWARD := 25
 ## Moedas de quem consegue todas as estrelas do jogo, uma única vez.
 const ALL_STARS_PRIZE := 1_000_000
-## O que a loja vende. Cada chave é também o nome da propriedade com o item em uso.
-const SHOP_ITEMS := {&"ball": BallSkins.ALL, &"trail": BallTrails.ALL}
+## O que a loja vende. Nas bolas e nos rastros, a chave é também o nome da propriedade com o item em uso.
+const SHOP_ITEMS := {&"ball": BallSkins.ALL, &"trail": BallTrails.ALL, &"special": Specials.ALL}
 ## Onde ficam salvos os itens comprados de cada tipo.
 const OWNED_KEYS := {&"ball": "owned", &"trail": "owned_trails"}
 
@@ -93,8 +93,10 @@ func unlock_level(number: int) -> void:
 		_store("levels", str(number), true)
 
 
-## O primeiro item de cada tipo já vem com o jogador.
+## O primeiro item de cada tipo já vem com o jogador. Os especiais se gastam, então sempre dá para comprar mais.
 func is_owned(kind: StringName, id: String) -> bool:
+	if kind == &"special":
+		return false
 	return id == SHOP_ITEMS[kind].keys()[0] or id in _config.get_value("shop", OWNED_KEYS[kind], [])
 
 
@@ -103,9 +105,21 @@ func buy(kind: StringName, id: String) -> bool:
 	var price: int = SHOP_ITEMS[kind][id].price
 	if is_owned(kind, id) or coins < price:
 		return false
-	_store("shop", OWNED_KEYS[kind], _config.get_value("shop", OWNED_KEYS[kind], []) + [id])
+	if kind == &"special":
+		_store("specials", id, special_count(id) + 1)
+	else:
+		_store("shop", OWNED_KEYS[kind], _config.get_value("shop", OWNED_KEYS[kind], []) + [id])
 	coins -= price
 	return true
+
+
+## Quantos deste especial o jogador ainda tem.
+func special_count(id: String) -> int:
+	return _config.get_value("specials", id, 0)
+
+
+func spend_special(id: String) -> void:
+	_store("specials", id, maxi(special_count(id) - 1, 0))
 
 
 func is_coin_taken(level: int, coin: String) -> bool:

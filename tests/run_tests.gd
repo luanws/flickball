@@ -740,9 +740,9 @@ func test_whole_shop_is_affordable() -> void:
 			if object.type.begins_with("coin_"):
 				income += {"coin_gold": 10, "coin_silver": 5, "coin_bronze": 1}[object.type]
 	var total := 0
-	for items: Dictionary in Progress.SHOP_ITEMS.values():
-		for id: String in items:
-			total += items[id].price
+	for kind: StringName in Progress.OWNED_KEYS:
+		for id: String in Progress.SHOP_ITEMS[kind]:
+			total += Progress.SHOP_ITEMS[kind][id].price
 	_check(total <= income, "a loja custa %d e o jogo paga %d" % [total, income])
 
 
@@ -1965,6 +1965,11 @@ func _shoot(level: Level, from: Vector2, velocity: Vector2, wait: float) -> void
 	await _seconds(wait)
 
 
+## Põe especiais no estoque do jogador.
+func _stock(id: String, count: int) -> void:
+	Progress._store("specials", id, count)
+
+
 func _show_item(kind: StringName, id: String) -> void:
 	_scene()._show_page(Progress.SHOP_ITEMS[kind].keys().find(id) / 10)
 	await get_tree().process_frame
@@ -2112,8 +2117,12 @@ func _mouse_button(screen_position: Vector2, pressed: bool, button := MOUSE_BUTT
 
 
 func _press_escape() -> void:
+	_press_key(KEY_ESCAPE)
+
+
+func _press_key(keycode: Key) -> void:
 	var key := InputEventKey.new()
-	key.keycode = KEY_ESCAPE
+	key.keycode = keycode
 	key.pressed = true
 	get_viewport().push_input(key, true)
 

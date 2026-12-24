@@ -8,6 +8,7 @@ const WIN_DELAY := 0.9
 const LOSE_DELAY := 0.4
 ## Opacidade do botão de reiniciar a bola quando não há chute para desistir.
 const DISABLED_ALPHA := 0.35
+const SPECIAL_BUTTON := preload("res://scenes/ui/special_button.tscn")
 
 var _panel_tween: Tween
 
@@ -18,6 +19,7 @@ var _panel_tween: Tween
 @onready var _reset_button: TextureButton = %ResetButton
 @onready var _previous_level_button: TextureButton = %PreviousLevelButton
 @onready var _next_level_button: TextureButton = %NextLevelButton
+@onready var _specials: Container = %Specials
 @onready var _win_panel: Control = %WinPanel
 @onready var _prize: Control = %Prize
 @onready var _stars: StarRow = %Stars
@@ -34,6 +36,9 @@ func _ready() -> void:
 	_edit_button.visible = debugging
 	_previous_level_button.visible = debugging and _level.number > 1
 	_next_level_button.visible = debugging and _level.number < Progress.LEVEL_COUNT
+	# A fase do editor não mexe no progresso, então também não gasta especiais.
+	if not _level is CustomLevel:
+		_add_special_buttons()
 	_level.attempts_changed.connect(_on_attempts_changed)
 	_level.won.connect(_finish.bind(_win_panel, WIN_DELAY))
 	_level.lost.connect(_finish.bind(_lose_panel, LOSE_DELAY))
@@ -44,8 +49,22 @@ func _process(_delta: float) -> void:
 	_reset_button.modulate.a = DISABLED_ALPHA if _reset_button.disabled else 1.0
 
 
-## O botão direito do mouse é um atalho para reiniciar a bola.
+func _add_special_buttons() -> void:
+	for id: String in Specials.ALL:
+		var button: SpecialButton = SPECIAL_BUTTON.instantiate()
+		button.name = id
+		button.special_id = id
+		button.level = _level
+		_specials.add_child(button)
+
+
+## O botão direito do mouse é um atalho para reiniciar a bola, e as teclas de número, para os especiais.
 func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key and key.pressed and not key.echo:
+		var index := key.keycode - KEY_1
+		if index >= 0 and index < _specials.get_child_count():
+			_specials.get_child(index).use()
 	var button := event as InputEventMouseButton
 	if button and button.button_index == MOUSE_BUTTON_RIGHT and button.pressed:
 		_on_reset_pressed()
