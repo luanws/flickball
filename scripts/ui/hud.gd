@@ -16,6 +16,8 @@ var _panel_tween: Tween
 @onready var _ball: TextureRect = %Ball
 @onready var _pause_button: TextureButton = %PauseButton
 @onready var _reset_button: TextureButton = %ResetButton
+@onready var _previous_level_button: TextureButton = %PreviousLevelButton
+@onready var _next_level_button: TextureButton = %NextLevelButton
 @onready var _win_panel: Control = %WinPanel
 @onready var _stars: StarRow = %Stars
 @onready var _lose_panel: Control = %LosePanel
@@ -27,7 +29,10 @@ func _ready() -> void:
 	_attempts.text = str(_level.attempts)
 	_ball.texture = BallSkins.texture(Progress.ball)
 	# Só ao rodar pelo Godot, onde dá para gravar em res://. No teste do editor, o menu já volta para ele.
-	_edit_button.visible = OS.has_feature("editor") and not _level is CustomLevel
+	var debugging := OS.has_feature("editor") and not _level is CustomLevel
+	_edit_button.visible = debugging
+	_previous_level_button.visible = debugging and _level.number > 1
+	_next_level_button.visible = debugging and _level.number < Progress.LEVEL_COUNT
 	_level.attempts_changed.connect(_on_attempts_changed)
 	_level.won.connect(_finish.bind(_win_panel, WIN_DELAY))
 	_level.lost.connect(_finish.bind(_lose_panel, LOSE_DELAY))
@@ -112,6 +117,10 @@ func _on_edit_pressed() -> void:
 	var path := Level.data_path(_level.number)
 	EditorSession.open(LevelFiles.read(path), path)
 	_go_to(CustomLevel.EDITOR_SCENE)
+
+
+func _on_previous_level_pressed() -> void:
+	_go_to(Level.select(_level.number - 1))
 
 
 func _on_next_pressed() -> void:

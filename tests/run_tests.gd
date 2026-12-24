@@ -584,6 +584,23 @@ func test_pause() -> void:
 	_check(_scene().name == "Menu" and not get_tree().paused, "menu sai da pausa")
 
 
+func test_debug_level_buttons() -> void:
+	var level := await _open_level(1)
+	_check(not level.get_node("Hud/TopBar/PreviousLevelButton").visible, "a primeira fase não mostra voltar")
+	await _click_control("Hud/TopBar/NextLevelButton")
+	await _scene_change()
+	_check(_scene().number == 2, "avançar abre a fase seguinte")
+	await _click_control("Hud/TopBar/PreviousLevelButton")
+	await _scene_change()
+	_check(_scene().number == 1, "voltar abre a fase anterior")
+	level = await _open_level(Progress.LEVEL_COUNT)
+	_check(level.get_node("Hud/TopBar/PreviousLevelButton").visible, "a última fase mostra voltar")
+	_check(not level.get_node("Hud/TopBar/NextLevelButton").visible, "a última fase não mostra avançar")
+	var custom := await _open_custom(LevelData.create_empty())
+	_check(not custom.get_node("Hud/TopBar/PreviousLevelButton").visible \
+			and not custom.get_node("Hud/TopBar/NextLevelButton").visible, "o teste do editor não mostra as setas")
+
+
 func test_pause_edits_level() -> void:
 	await _open_level(7)
 	await _click_control("Hud/TopBar/PauseButton")
