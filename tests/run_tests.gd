@@ -1094,6 +1094,25 @@ func test_special_brake() -> void:
 	_check(absf(level.ball.linear_velocity.x) < 30.0, "o toque freia a bola")
 
 
+func test_special_shield() -> void:
+	_stock("shield", 2)
+	var level := await _open_mechanic("shuriken", Vector2(0, -100), {range = 0.0})
+	_check(level.use_special("shield"), "o escudo vale antes do chute")
+	await _shoot(level, Vector2(-300, -100), Vector2(1200, -100), 0.45)
+	_check(level.attempts == 3 and level.ball.position.x > 150.0, "a bola passa pelo perigo")
+	level.ball.teleport(Vector2(-300, -400), Vector2.ZERO)
+	await _seconds(0.8)
+	_check(not level.ball.shielded, "e o escudo se quebra")
+	level.ball.teleport(Vector2(-300, -100), Vector2(1200, -100))
+	await _seconds(0.45)
+	_check(level.attempts == 2, "a segunda batida custa a tentativa")
+	await _seconds(0.8)
+	_check(level.use_special("shield"), "a bola nova aceita outro escudo")
+	level.ball.teleport(Vector2(0, 800), Vector2.ZERO)
+	await _seconds(0.1)
+	_check(level.attempts == 1, "ele não segura a bola que sai do campo")
+
+
 func test_mechanics_table() -> void:
 	for scenery: String in LevelData.BACKGROUNDS:
 		var count := Mechanics.ALL.keys().filter(func(id: String) -> bool: return Mechanics.ALL[id].world == scenery and id != "button").size()
