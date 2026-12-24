@@ -32,6 +32,8 @@ var ball: Ball
 var finished := false
 ## Máscara de Progress.Star a mostrar no painel de vitória.
 var earned_stars := 0
+## Esta vitória completou todas as estrelas do jogo.
+var won_prize := false
 
 var _camera_offset := 0.0
 var _first_attempts := 0
@@ -209,7 +211,9 @@ func _is_outside(point: Vector2) -> bool:
 
 func _save_victory() -> void:
 	Progress.unlock_level(number + 1)
+	var had_prize := Progress.has_prize()
 	Progress.earn_stars(number, earned_stars)
+	won_prize = Progress.has_prize() and not had_prize
 	earned_stars = Progress.stars(number)
 
 

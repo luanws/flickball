@@ -19,6 +19,7 @@ var _panel_tween: Tween
 @onready var _previous_level_button: TextureButton = %PreviousLevelButton
 @onready var _next_level_button: TextureButton = %NextLevelButton
 @onready var _win_panel: Control = %WinPanel
+@onready var _prize: Control = %Prize
 @onready var _stars: StarRow = %Stars
 @onready var _lose_panel: Control = %LosePanel
 @onready var _pause_panel: Control = %PausePanel
@@ -67,6 +68,7 @@ func _finish(panel: Control, delay: float) -> void:
 	_open(panel)
 	if panel == _win_panel:
 		_stars.show_stars(_level.earned_stars, true)
+		_prize.visible = _level.won_prize
 
 
 func _open(panel: Control) -> void:
