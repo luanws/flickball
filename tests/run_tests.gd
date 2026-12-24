@@ -901,6 +901,29 @@ func test_buy_specials() -> void:
 	_check(Progress.special_count(id) == 2, "o estoque fica salvo")
 
 
+func test_special_info() -> void:
+	await _open(SHOP)
+	_check(not _scene().get_node("%Grid").get_child(0).get_node("%InfoButton").visible, "bolas não têm explicação")
+	await _click_control("SpecialsTab")
+	await get_tree().process_frame
+	var info: SpecialInfo = _scene().get_node("%SpecialInfo")
+	var text: Label = info.get_node("%Text")
+	for id: String in Specials.ALL:
+		await _click_control("Grid/%s/InfoButton" % id)
+		_check(info.visible and info.get_node("%Title").text == Specials.ALL[id].name, "o botão explica %s" % id)
+		_check(text.text == Specials.ALL[id].details and text.get_minimum_size().y <= 320.0, "o texto de %s cabe no diálogo" % id)
+		await _seconds(0.3)
+		await _click_control("SpecialInfo/Panel/CloseButton")
+		_check(not info.visible, "Fechar fecha a explicação")
+	_check(_scene()._confirming == "", "ver a explicação não inicia a compra")
+	await _click_control("Grid/ghost/InfoButton")
+	_press_escape()
+	_check(not info.visible and _scene().scene_file_path == SHOP, "Esc fecha só a explicação")
+	await _click_control("Grid/ghost/InfoButton")
+	await _click(Vector2(20, 1000))
+	_check(not info.visible, "tocar fora também fecha")
+
+
 func test_special_buttons() -> void:
 	_stock("second_kick", 2)
 	var level := await _open_level(1)

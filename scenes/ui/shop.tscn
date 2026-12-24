@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/back_button.tscn" id="back_button"]
 [ext_resource type="Script" path="res://scripts/ui/tint_button.gd" id="5_tint_button"]
 [ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/stadium.webp" id="n_stadium"]
+[ext_resource type="PackedScene" path="res://scenes/ui/special_info.tscn" id="special_info"]
 [ext_resource type="Script" path="res://scripts/ui/back_action.gd" id="n_back_action"]
 [ext_resource type="Texture2D" path="res://assets/ui/icon_resume.png" id="n_arrow"]
 [ext_resource type="Texture2D" path="res://assets/ui/button.png" id="n_button"]
@@ -234,6 +235,11 @@ tint = Color(1, 1, 1, 1)
 [node name="BackButton" parent="." instance=ExtResource("back_button")]
 layout_mode = 1
 
+[node name="SpecialInfo" parent="." instance=ExtResource("special_info")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
 [node name="BackAction" type="Node" parent="."]
 script = ExtResource("n_back_action")
 
@@ -241,6 +247,6 @@ script = ExtResource("n_back_action")
 [connection signal="pressed" from="BallsTab" to="." method="_show_kind" binds= [&"ball"]]
 [connection signal="pressed" from="TrailsTab" to="." method="_show_kind" binds= [&"trail"]]
 [connection signal="pressed" from="SpecialsTab" to="." method="_show_kind" binds= [&"special"]]
-[connection signal="requested" from="BackAction" to="." method="_on_back_pressed"]
+[connection signal="requested" from="BackAction" to="." method="_on_back_requested"]
 [connection signal="pressed" from="PreviousButton" to="." method="_on_previous_pressed"]
 [connection signal="pressed" from="NextButton" to="." method="_on_next_pressed"]
