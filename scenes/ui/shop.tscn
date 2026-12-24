@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/shop.gd" id="1_shop"]
 [ext_resource type="PackedScene" path="res://scenes/ui/coins_badge.tscn" id="coins_badge"]
-[ext_resource type="Texture2D" path="res://assets/ui/icon_menu.png" id="4_icon_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/back_button.tscn" id="back_button"]
 [ext_resource type="Script" path="res://scripts/ui/tint_button.gd" id="5_tint_button"]
 [ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/stadium.webp" id="n_stadium"]
 [ext_resource type="Script" path="res://scripts/ui/back_action.gd" id="n_back_action"]
@@ -53,9 +53,9 @@ layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -870.0
+offset_left = -770.0
 offset_top = 20.0
-offset_right = -555.0
+offset_right = -455.0
 offset_bottom = 133.0
 texture_normal = ExtResource("n_button")
 ignore_texture_size = true
@@ -82,9 +82,9 @@ layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -525.0
+offset_left = -435.0
 offset_top = 20.0
-offset_right = -210.0
+offset_right = -120.0
 offset_bottom = 133.0
 texture_normal = ExtResource("n_button")
 ignore_texture_size = true
@@ -111,9 +111,9 @@ layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -180.0
+offset_left = -100.0
 offset_top = 20.0
-offset_right = 200.0
+offset_right = 280.0
 offset_bottom = 133.0
 texture_normal = ExtResource("n_button")
 ignore_texture_size = true
@@ -231,24 +231,8 @@ flip_h = false
 script = ExtResource("5_tint_button")
 tint = Color(1, 1, 1, 1)
 
-[node name="BackButton" type="TextureButton" parent="."]
+[node name="BackButton" parent="." instance=ExtResource("back_button")]
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 1
-anchor_top = 1
-anchor_right = 1
-anchor_bottom = 1
-offset_left = -142.5
-offset_top = -134.5
-offset_right = -37.5
-offset_bottom = -29.5
-grow_horizontal = 2
-grow_vertical = 2
-texture_normal = ExtResource("4_icon_menu")
-ignore_texture_size = true
-stretch_mode = 5
-script = ExtResource("5_tint_button")
-tint = Color(0.8118, 0, 0.1961, 1)
 
 [node name="BackAction" type="Node" parent="."]
 script = ExtResource("n_back_action")

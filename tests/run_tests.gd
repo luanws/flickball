@@ -117,10 +117,12 @@ func test_info_panel() -> void:
 
 func test_back_navigation() -> void:
 	await _open(LEVEL_SELECT)
+	var place: Rect2 = _scene().get_node("BackButton").get_global_rect()
 	await _click_control("BackButton")
 	await _scene_change()
 	_check(_scene().name == "Menu", "o botão volta para o menu")
 	await _open(SHOP)
+	_check(_scene().get_node("BackButton").get_global_rect() == place, "o botão fica no mesmo lugar na loja")
 	_press_escape()
 	await _scene_change()
 	_check(_scene().name == "LevelSelect", "Esc sai da loja")
