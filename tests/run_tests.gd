@@ -690,7 +690,7 @@ func test_stars() -> void:
 	await _win(1)
 	# O chute vencedor também pode pegar moedas no caminho.
 	var values := {CoinBronze = 1, CoinSilver = 5, CoinGold = 10}
-	var balance := 100 + 2 * Progress.STAR_REWARD
+	var balance := 100 + 75 + 125
 	for coin: String in values:
 		if Progress.is_coin_taken(1, coin):
 			balance += values[coin]
@@ -734,7 +734,7 @@ func test_shop_pages() -> void:
 
 ## Todas as moedas e estrelas do jogo precisam pagar todas as bolas e rastros.
 func test_whole_shop_is_affordable() -> void:
-	var income := Progress.INITIAL_COINS + Progress.LEVEL_COUNT * 3 * Progress.STAR_REWARD
+	var income := Progress.INITIAL_COINS + Progress.LEVEL_COUNT * Progress.stars_value(3)
 	for number in range(1, Progress.LEVEL_COUNT + 1):
 		for object in LevelFiles.read(Level.data_path(number)).objects:
 			if object.type.begins_with("coin_"):
@@ -832,16 +832,23 @@ func test_buy_and_use_trail() -> void:
 ## Quem ganhou estrelas quando elas valiam menos recebe a diferença, uma vez só.
 func test_old_stars_are_paid() -> void:
 	Progress.earn_stars(1, 7)
-	_check(Progress.coins == Progress.INITIAL_COINS + 3 * Progress.STAR_REWARD, "estrela nova já paga o valor atual")
+	_check(Progress.coins == Progress.INITIAL_COINS + 375, "estrela nova já paga o valor atual")
 	Progress.reload()
-	_check(Progress.coins == Progress.INITIAL_COINS + 3 * Progress.STAR_REWARD, "e não é paga de novo")
-	var old := ConfigFile.new()
-	old.set_value("player", "coins", 40)
-	old.set_value("stars", "1", 7)
-	old.save(Progress.save_path)
-	Progress.reload()
-	Progress.reload()
-	_check(Progress.coins == 40 + 3 * (Progress.STAR_REWARD - Progress.OLD_STAR_REWARD), "o progresso antigo recebe a diferença uma vez")
+	_check(Progress.coins == Progress.INITIAL_COINS + 375, "e não é paga de novo")
+	# Sem o valor salvo, cada estrela tinha pagado 25.
+	for paid: int in [25, 75]:
+		var old := ConfigFile.new()
+		old.set_value("player", "coins", 40)
+		if paid != 25:
+			old.set_value("player", "star_reward", paid)
+		old.set_value("stars", "1", 7)
+		old.set_value("stars", "2", 1)
+		old.save(Progress.save_path)
+		Progress.reload()
+		Progress.reload()
+		_check(Progress.coins == 40 + 375 + 75 - 4 * paid, "o progresso que pagou %d por estrela recebe a diferença uma vez" % paid)
+	Progress.earn_stars(2, Progress.Star.FIRST_TRY)
+	_check(Progress.coins == 40 + 375 + 75 - 4 * 75 + 125, "a segunda estrela da fase paga mais que a primeira")
 
 
 func test_mechanics_table() -> void:
