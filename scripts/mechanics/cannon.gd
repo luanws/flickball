@@ -51,7 +51,7 @@ func _step(delta: float, ball: Ball) -> void:
 		_held_time += delta
 		_held.global_position = _entry.lerp(_barrel.global_position, minf(_held_time / 0.1, 1.0))
 		_held.visible = _held_time < 0.1
-		_preview.show_path(_muzzle(), _aim() * speed, _held.gravity_scale)
+		_preview.show_path(_muzzle(), _aim() * speed, _held.fall_scale())
 		return
 	if _lock <= 0.0 and touches(_area, ball):
 		_held = ball

@@ -38,6 +38,8 @@ var immortal := false
 var shielded := false
 ## Quando verdadeiro, a mira mostra bem mais da trajetória.
 var long_aim := false
+## Quanto da gravidade vale para a bola. Fica fora de `gravity_scale`, que é das mecânicas da fase.
+var gravity_factor := 1.0
 var power := 0.0
 var aim_angle := 0.0
 ## Quem segura a bola agora, como a teia ou o carrinho, ou null.
@@ -89,6 +91,8 @@ func _physics_process(_delta: float) -> void:
 			hit[0].ball_hit(self, hit[1])
 	_hits.clear()
 	_last_velocity = linear_velocity
+	if gravity_factor != 1.0:
+		apply_central_force(get_gravity() * gravity_scale * mass * (gravity_factor - 1.0))
 
 
 # O pressionar só chega aqui quando nenhum botão da interface o consumiu.
@@ -205,6 +209,11 @@ func is_aiming() -> bool:
 	return _aiming
 
 
+## Gravidade que a bola sente, para prever a trajetória.
+func fall_scale() -> float:
+	return gravity_scale * gravity_factor
+
+
 ## Está atravessando o que é sólido.
 func is_ghost() -> bool:
 	return collision_mask == 0
@@ -229,7 +238,7 @@ func _update_aim() -> void:
 	var texture_size := _arrow_fill.texture.get_size()
 	_arrow_fill.region_rect = Rect2(0.0, 0.0, texture_size.x * power, texture_size.y)
 	if power > MIN_POWER:
-		_preview.show_path(global_position, _kick_velocity(), gravity_scale, LONG_AIM_DOTS if long_aim else AIM_DOTS)
+		_preview.show_path(global_position, _kick_velocity(), fall_scale(), LONG_AIM_DOTS if long_aim else AIM_DOTS)
 	else:
 		_preview.clear()
 

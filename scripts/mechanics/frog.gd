@@ -51,7 +51,7 @@ func _step(delta: float, ball: Ball) -> void:
 		_held.visible = _held_time < 0.1
 		if _charging >= 0.0:
 			_charging += delta
-			_preview.show_path(to_global(MOUTH), _launch(), _held.gravity_scale)
+			_preview.show_path(to_global(MOUTH), _launch(), _held.fall_scale())
 		# A barriga incha com a bola e se abaixa com a força.
 		var swell := 0.35 * charge() if _charging >= 0.0 else sin(time * 5.0) * 0.03
 		_stretch(Vector2(1.12 + swell * 0.4, 1.0 - swell))
