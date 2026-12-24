@@ -48,7 +48,15 @@ Cada push na `main` roda os testes, exporta a versão web e publica em https://l
 
 ## Exportação
 
-Instale antes os templates de exportação do Godot 4.8, em Editor > Gerenciar templates de exportação. Crie também as pastas `build/web` e `build/android`, que ficam fora do git.
+Instale antes os templates de exportação do Godot 4.8, em Editor > Gerenciar templates de exportação. No VS Code, `Ctrl+Shift+B` roda a task `Compilar: tudo (Windows, Android e Web)`, que gera as três versões em `build`. Há também uma task para cada plataforma. Elas usam o comando `godot` do PATH.
+
+Para exportar pelo terminal, crie antes as pastas `build/windows`, `build/web` e `build/android`, que ficam fora do git.
+
+**Windows**
+
+```shell
+godot --headless --path . --export-release Windows build/windows/flickball.exe
+```
 
 **Web**
 

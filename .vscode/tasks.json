@@ -15,6 +15,54 @@
       "options": { "cwd": "${workspaceFolder}" },
       "presentation": { "reveal": "silent", "clear": true },
       "problemMatcher": []
+    },
+    {
+      // Em sequência porque os três usam a mesma pasta .godot.
+      "label": "Compilar: tudo (Windows, Android e Web)",
+      "dependsOn": ["Compilar: Windows", "Compilar: Android (APK)", "Compilar: Web"],
+      "dependsOrder": "sequence",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Compilar: Windows",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "New-Item -ItemType Directory -Force build/windows | Out-Null; godot --headless --path . --export-release Windows build/windows/flickball.exe | Out-Host; exit $LASTEXITCODE"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "panel": "shared", "clear": false },
+      "problemMatcher": []
+    },
+    // Exporta em modo debug porque o release exige uma chave de assinatura própria.
+    {
+      "label": "Compilar: Android (APK)",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "New-Item -ItemType Directory -Force build/android | Out-Null; godot --headless --path . --export-debug Android build/android/flickball.apk | Out-Host; exit $LASTEXITCODE"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "panel": "shared", "clear": false },
+      "problemMatcher": []
+    },
+    {
+      "label": "Compilar: Web",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "New-Item -ItemType Directory -Force build/web | Out-Null; godot --headless --path . --export-release Web build/web/index.html | Out-Host; exit $LASTEXITCODE"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "panel": "shared", "clear": false },
+      "problemMatcher": []
     }
   ]
 }
