@@ -9,6 +9,7 @@ func _init() -> void:
 	color = Color(1.0, 0.85, 0.2)
 	tint = Color(1.0, 0.45, 0.7, 0.14)
 	hint_text = "Chute de novo!"
+	tap_hint = "Toque para o segundo chute"
 
 
 static func can_start(level: Level) -> bool:
@@ -28,4 +29,4 @@ func _end() -> void:
 
 
 func _is_over() -> bool:
-	return super() or ball.holder != null
+	return super() or (_acting and ball.holder != null)

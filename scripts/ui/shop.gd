@@ -5,7 +5,7 @@ extends Control
 const CARD := preload("res://scenes/ui/shop_card.tscn")
 const ITEMS_PER_PAGE := 10
 const SELECTED_TAB_COLOR := Color(0.1, 0.72, 0.25)
-const SPECIALS_HELP := "Use na fase, com a bola em jogo. Cada um vale uma vez."
+const SPECIALS_HELP := "Use na fase, antes ou depois do chute. Cada um vale uma vez."
 const TAB_COLOR := Color(0.1417, 0.6672, 0.8585)
 
 ## O que está à venda agora, uma chave de Progress.SHOP_ITEMS.

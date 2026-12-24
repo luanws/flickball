@@ -15,7 +15,11 @@ static func can_start(level: Level) -> bool:
 
 
 func _begin() -> void:
-	level().stop_obstacles(duration)
+	level().hold_obstacles(true)
+
+
+func _end() -> void:
+	level().hold_obstacles(false)
 
 
 ## Vale também para a próxima bola, se esta se perder antes.
