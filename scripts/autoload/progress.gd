@@ -6,9 +6,9 @@ signal sound_changed
 
 const LEVEL_COUNT := 100
 const INITIAL_COINS := 100
-## Moedas ganhas por estrela nova.
-const STAR_REWARD := 75
-## Quanto cada estrela pagava antes de existirem os rastros.
+## Moedas ganhas pela primeira, segunda e terceira estrela de cada fase.
+const STAR_REWARDS: Array[int] = [75, 125, 175]
+## Quanto cada estrela pagava antes de existirem os rastros. Depois disso, o valor pago fica no progresso salvo.
 const OLD_STAR_REWARD := 25
 ## O que a loja vende. Cada chave é também o nome da propriedade com o item em uso.
 const SHOP_ITEMS := {&"ball": BallSkins.ALL, &"trail": BallTrails.ALL}
@@ -130,22 +130,33 @@ func total_stars() -> int:
 	return range(1, LEVEL_COUNT + 1).map(star_count).reduce(func(a: int, b: int) -> int: return a + b)
 
 
+## Quanto uma fase paga, ao todo, por essa quantidade de estrelas.
+func stars_value(count: int) -> int:
+	var total := 0
+	for reward in STAR_REWARDS.slice(0, count):
+		total += reward
+	return total
+
+
 ## Soma as estrelas às que a fase já tem e paga as novas.
 func earn_stars(level: int, earned: int) -> void:
 	var before := star_count(level)
 	_store("stars", str(level), stars(level) | earned)
-	_store("player", "star_reward", STAR_REWARD)
-	coins += (star_count(level) - before) * STAR_REWARD
+	_store("player", "star_reward", STAR_REWARDS)
+	coins += stars_value(star_count(level)) - stars_value(before)
 
 
 ## Paga a diferença das estrelas ganhas quando valiam menos, uma única vez.
 func _pay_old_stars() -> void:
-	var paid: int = _config.get_value("player", "star_reward", OLD_STAR_REWARD)
-	var earned := total_stars()
-	if earned == 0 or paid >= STAR_REWARD:
+	# Um número é o valor único que todas as estrelas tinham. Uma lista já é o valor por estrela.
+	var paid: Variant = _config.get_value("player", "star_reward", OLD_STAR_REWARD)
+	if paid is Array or total_stars() == 0:
 		return
-	_store("player", "star_reward", STAR_REWARD)
-	coins += earned * (STAR_REWARD - paid)
+	var difference := 0
+	for level in range(1, LEVEL_COUNT + 1):
+		difference += stars_value(star_count(level)) - star_count(level) * int(paid)
+	_store("player", "star_reward", STAR_REWARDS)
+	coins += difference
 
 
 func _is_level_earned(number: int) -> bool:
