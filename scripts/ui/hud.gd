@@ -62,9 +62,11 @@ func _add_special_buttons() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key and key.pressed and not key.echo:
+		# A tecla segue a ordem do que está na tela, e não a da tabela.
+		var buttons := _specials.get_children().filter(func(special: SpecialButton) -> bool: return special.visible)
 		var index := key.keycode - KEY_1
-		if index >= 0 and index < _specials.get_child_count():
-			_specials.get_child(index).use()
+		if index >= 0 and index < buttons.size():
+			buttons[index].use()
 	var button := event as InputEventMouseButton
 	if button and button.button_index == MOUSE_BUTTON_RIGHT and button.pressed:
 		_on_reset_pressed()
