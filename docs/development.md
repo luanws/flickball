@@ -50,9 +50,11 @@ Cada push na `main` roda os testes, exporta a versão web e publica em https://l
 
 Cada tag enviada roda os testes, gera as versões de Windows, Android e Web e as anexa na release do GitHub com o nome da tag (`.github/workflows/release.yml`). A versão do APK vem da tag, sem o `v` inicial.
 
+Após publicar a release do GitHub, o workflow envia o mesmo ZIP da versão Web ao itch.io pelo Butler. Em **Settings > Secrets and variables > Actions**, configure a variável `ITCH_WEB_TARGET` no formato `conta/jogo:html5` e o secret `BUTLER_API_KEY` com a chave da conta do itch.io. O Butler usa o nome da tag sem o `v` inicial como versão. Se `ITCH_WEB_TARGET` estiver vazia, o workflow publica apenas no GitHub.
+
 ```shell
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
 Sem uma chave própria, o APK é assinado com uma chave nova a cada release, e quem já tem o jogo precisa desinstalar para atualizar. Para usar uma chave fixa, crie no repositório os secrets `ANDROID_KEYSTORE_BASE64` (o arquivo da chave em base64), `ANDROID_KEYSTORE_USER` (o alias) e `ANDROID_KEYSTORE_PASSWORD`.

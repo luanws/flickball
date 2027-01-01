@@ -110,3 +110,22 @@ jobs:
           gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
           gh release upload "$TAG" --clobber \
             build/windows/flickball.exe build/android/flickball.apk build/flickball-web.zip
+
+      - name: Install itch.io Butler
+        if: ${{ vars.ITCH_WEB_TARGET != '' }}
+        run: |
+          curl --fail --silent --show-error --location \
+            https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default \
+            --output "$RUNNER_TEMP/butler.zip"
+          unzip -oq "$RUNNER_TEMP/butler.zip" -d "$RUNNER_TEMP/butler"
+          chmod +x "$RUNNER_TEMP/butler/butler"
+
+      - name: Publish web build to itch.io
+        if: ${{ vars.ITCH_WEB_TARGET != '' }}
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_WEB_TARGET: ${{ vars.ITCH_WEB_TARGET }}
+        run: |
+          : "${BUTLER_API_KEY:?Configure the BUTLER_API_KEY Actions secret}"
+          "$RUNNER_TEMP/butler/butler" push build/flickball-web.zip "$ITCH_WEB_TARGET" \
+            --userversion "${TAG#v}"
